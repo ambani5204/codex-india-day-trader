@@ -56,6 +56,13 @@ def _apply_env_enables(cfg: dict) -> None:
     raw = os.environ.get("ALGOBANI_ENABLE_STRATEGIES", "").strip()
     if not raw:
         return
+    # "ALL" is a sentinel meaning "enable every known strategy" — matches the
+    # convention in india_trader.strategies.suite_runner.resolve_enabled so the
+    # two paths read the same env without the config path erroring on "ALL".
+    if raw.upper() == "ALL":
+        for s in cfg["strategies"].values():
+            s["enabled"] = True
+        return
     wanted = {x.strip() for x in raw.split(",") if x.strip()}
     unknown = wanted - set(cfg["strategies"])
     if unknown:
