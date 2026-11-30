@@ -29,9 +29,9 @@ jobs:
     env:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
       PYTHONUNBUFFERED: "1"
-      PAPER_SESSION_END: "1220"
-      PAPER_FLAT_BY: "1215"
       RUN_SIDECARS: "1"
+      RUN_STRATEGY_SUITE: "1"
+      ALGOBANI_ENABLE_STRATEGIES: "ALL"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -73,6 +73,8 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET }}
           FIREBASE_PROJECT_ID: stock-market-c5016
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+          PAPER_SESSION_END: "1220"
+          PAPER_FLAT_BY: "1215"
         run: bash scripts/run_paper_session.sh
       - name: Upload detailed journals ONLY to verified PRIVATE repository
         if: always() && steps.gate.outputs.should_run == 'true' && steps.session.outcome != 'skipped'
@@ -108,9 +110,9 @@ jobs:
     env:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
       PYTHONUNBUFFERED: "1"
-      PAPER_SESSION_END: "1522"
-      PAPER_FLAT_BY: "1520"
       RUN_SIDECARS: "0"
+      RUN_STRATEGY_SUITE: "1"
+      ALGOBANI_ENABLE_STRATEGIES: "ALL"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -127,6 +129,8 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET }}
           FIREBASE_PROJECT_ID: stock-market-c5016
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+          PAPER_SESSION_END: "1522"
+          PAPER_FLAT_BY: "1520"
         run: bash scripts/run_paper_session.sh
       - name: Upload detailed journals ONLY to verified PRIVATE repository
         if: always() && steps.session.outcome != 'skipped'

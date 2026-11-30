@@ -68,6 +68,16 @@ if [ "$RUN_SIDECARS" = "1" ]; then
   EMA_PID=$!
 fi
 
+# Multi-strategy suite (owner enabled all strategies 2026-11-30). Only fires when
+# env flag set to "1"; non-fatal (own journal) so a suite failure doesn't break
+# the main worker or other sidecars.
+SUITE_STATUS=0
+SUITE_PID=""
+if [ "${RUN_STRATEGY_SUITE:-0}" = "1" ]; then
+  python -m india_trader.strategies.suite_live_sidecar &
+  SUITE_PID=$!
+fi
+
 set +e
 python -m deploy.cloud_paper_session --market BOTH
 result=$?
@@ -98,6 +108,11 @@ if [ "$RUN_SIDECARS" = "1" ]; then
   wait "$EMA_PUBLISHER_PID" 2>/dev/null || true
 fi
 
+# Suite exit is non-fatal: paper-only research sidecar.
+if [ -n "$SUITE_PID" ]; then
+  wait "$SUITE_PID" || SUITE_STATUS=$?
+fi
+
 {
   echo "### Strategy worker outcomes (sidecars=$RUN_SIDECARS)"
   echo "| Worker | Exit code |"
@@ -106,6 +121,7 @@ fi
   echo "| EMA9 V2 | $EMA9_STATUS |"
   echo "| 3 Candle | $THREE_STATUS |"
   echo "| EMA9/15 | $EMA_STATUS |"
+  echo "| Strategy Suite (S1-S7) | $SUITE_STATUS |"
 } >> "$GITHUB_STEP_SUMMARY"
 if [ -f trader/cloud_paper_summary.json ]; then
   python -c 'import json; r=json.load(open("trader/cloud_paper_summary.json")); print("::notice::Legacy session status="+str(r.get("status"))+" startup="+str(r.get("startup"))+" detail="+str(r.get("failure_detail")))'

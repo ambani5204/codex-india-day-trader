@@ -38,12 +38,21 @@ class SplitWorkflow(unittest.TestCase):
         for name, job in jobs.items():
             self.assertLessEqual(job["timeout-minutes"], 355, name)
         m, a = jobs["paper_morning"]["env"], jobs["paper_afternoon"]["env"]
-        self.assertEqual((m["PAPER_SESSION_END"], m["PAPER_FLAT_BY"], str(m["RUN_SIDECARS"])),
-                         ("1220", "1215", "1"))
-        self.assertEqual((a["PAPER_SESSION_END"], a["PAPER_FLAT_BY"], str(a["RUN_SIDECARS"])),
-                         ("1522", "1520", "0"))
+        # PAPER_SESSION_END / PAPER_FLAT_BY moved from job-env to step-env so they
+        # don't leak into the test step (CHG-20261130-1050). Check them at the
+        # session step instead.
+        self.assertEqual(str(m["RUN_SIDECARS"]), "1")
+        self.assertEqual(str(a["RUN_SIDECARS"]), "0")
+        def _session_env(job):
+            for step in job["steps"]:
+                if "session" == step.get("id"):
+                    return step.get("env", {})
+            return {}
+        m_sess, a_sess = _session_env(jobs["paper_morning"]), _session_env(jobs["paper_afternoon"])
+        self.assertEqual((m_sess["PAPER_SESSION_END"], m_sess["PAPER_FLAT_BY"]), ("1220", "1215"))
+        self.assertEqual((a_sess["PAPER_SESSION_END"], a_sess["PAPER_FLAT_BY"]), ("1522", "1520"))
         # morning end < afternoon end => real split, afternoon continues the day
-        self.assertLess(m["PAPER_SESSION_END"], a["PAPER_SESSION_END"])
+        self.assertLess(m_sess["PAPER_SESSION_END"], a_sess["PAPER_SESSION_END"])
 
     @unittest.skipIf(yaml is None, "pyyaml not installed")
     def test_split_is_the_scheduled_runner_and_single_job_is_not(self):
