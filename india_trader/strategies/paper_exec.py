@@ -41,6 +41,11 @@ class RiskParams:
     trail_step: Optional[float] = None    # points the stop trails behind the high
     day_max_loss: Optional[float] = None  # rupees (positive number); stop strategy for the day
     day_max_profit: Optional[float] = None
+    # PERCENTAGE SL/TP: when set, override the *_points above. Dhansetu's stock-
+    # option configs use this (e.g. HEROMOTOCO 20% SL / 60% TP on premium).
+    # Expressed as percent of entry premium: 20 = 20%. Either both or neither.
+    sl_percent: Optional[float] = None
+    tp_percent: Optional[float] = None
 
 
 @dataclass
@@ -64,8 +69,13 @@ class Book:
     """Per (strategy, underlying) state for one trading day."""
     trades_today: int = 0
     realized_pnl: float = 0.0
-    stopped_reason: Optional[str] = None   # DAY_MAX_LOSS | DAY_MAX_PROFIT | KILL
+    stopped_reason: Optional[str] = None   # DAY_MAX_LOSS | DAY_MAX_PROFIT | KILL | CONSECUTIVE_LOSSES
     position: Optional[Position] = None
+    # Dhansetu 1-Dec lesson: 5 of 6 trades were whipsaw losers. Track
+    # consecutive losers to pause the strategy, and a cooldown timestamp
+    # that blocks re-entries right after a stop-out.
+    consecutive_losses: int = 0
+    cooldown_until: Optional[dt.datetime] = None
 
 
 class PaperExecutionEngine:
@@ -85,6 +95,23 @@ class PaperExecutionEngine:
         self.global_kill = False
         self.capital_inr = float(capital_inr)
         self._committed_inr = 0.0   # sum of entry_premium * qty across all open positions
+        # Per-(strategy|underlying) rules beyond RiskParams (which is per-signal).
+        # Set via set_rules(); defaults mean the rule is OFF, preserving existing
+        # behaviour for tests that don't opt in.
+        self._rules: Dict[str, dict] = {}
+
+    def set_rules(self, strategy: str, underlying: str,
+                  max_consecutive_losses: Optional[int] = None,
+                  cooldown_bars_after_sl: Optional[int] = None,
+                  bar_seconds: int = 300):
+        """Dhansetu-lesson rules. max_consecutive_losses pauses the strategy
+        for the day after N losers in a row. cooldown_bars_after_sl blocks
+        re-entries for N bars (bar_seconds long) after any SL/loss close."""
+        self._rules[self._key(strategy, underlying)] = {
+            "max_consec": max_consecutive_losses,
+            "cooldown_bars": cooldown_bars_after_sl,
+            "bar_seconds": bar_seconds,
+        }
 
     # ------------------------------------------------------------------ utils
     def _key(self, strategy, underlying):
@@ -126,6 +153,13 @@ class PaperExecutionEngine:
             self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
                          action="OPEN_BLOCKED", reason="MAX_TRADES", signal_time=event.bar_time)
             return
+        # Cooldown after a stop-out: block any re-entry while within window.
+        if b.cooldown_until is not None and now < b.cooldown_until:
+            self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
+                         action="OPEN_BLOCKED", reason="COOLDOWN_AFTER_SL",
+                         cooldown_until=b.cooldown_until.isoformat(),
+                         signal_time=event.bar_time)
+            return
         if now.time() >= self.square_off:
             return
         q = self.provider.atm(underlying, event.side, event.price, now)
@@ -144,8 +178,16 @@ class PaperExecutionEngine:
                          capital_inr=self.capital_inr,
                          signal_time=event.bar_time)
             return
+        # SL/TP absolute premium levels. PERCENTAGE mode (Dhansetu stock-option
+        # style) overrides points when both percents are provided.
+        if risk.sl_percent is not None and risk.tp_percent is not None:
+            sl_lvl = entry * (1.0 - risk.sl_percent / 100.0)
+            tp_lvl = entry * (1.0 + risk.tp_percent / 100.0)
+        else:
+            sl_lvl = entry - risk.sl_points
+            tp_lvl = entry + risk.tp_points
         pos = Position(event.strategy, underlying, event.side, q.symbol, q.exchange, entry,
-                       risk.qty, now.isoformat(), entry - risk.sl_points, entry + risk.tp_points, entry)
+                       risk.qty, now.isoformat(), sl_lvl, tp_lvl, entry)
         b.position = pos
         b.trades_today += 1
         self._committed_inr += trade_cost
@@ -211,6 +253,24 @@ class PaperExecutionEngine:
                      capital_total_committed_inr=round(self._committed_inr, 2),
                      signal_time=signal_time)
         b.position = None
+        # Dhansetu lesson: track loser streaks + arm cooldown after any SL/loss.
+        rules = self._rules.get(self._key(pos.strategy, underlying)) or {}
+        if net < 0:
+            b.consecutive_losses += 1
+            cd_bars = rules.get("cooldown_bars")
+            if cd_bars and cd_bars > 0:
+                bar_sec = int(rules.get("bar_seconds") or 300)
+                b.cooldown_until = now + dt.timedelta(seconds=cd_bars * bar_sec)
+        else:
+            b.consecutive_losses = 0
+            b.cooldown_until = None
+        max_consec = rules.get("max_consec")
+        if max_consec and b.consecutive_losses >= max_consec and not b.stopped_reason:
+            b.stopped_reason = "CONSECUTIVE_LOSSES"
+            self._record(ts=now.isoformat(), strategy=pos.strategy, underlying=underlying,
+                         action="STRATEGY_STOPPED", reason="CONSECUTIVE_LOSSES",
+                         consecutive_losses=b.consecutive_losses,
+                         day_realized=b.realized_pnl)
         self._apply_day_caps(b, pos.strategy, underlying, now)
 
     def _apply_day_caps(self, b: Book, strategy, underlying, now):
