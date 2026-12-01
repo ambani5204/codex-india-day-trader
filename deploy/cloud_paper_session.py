@@ -133,6 +133,16 @@ def main() -> int:
                 startup = "INSTRUMENT_SYNC_FAILED"
                 failure_detail = "Instrument sync returned exit code " + str(sync.returncode)
             else:
+                # Wait until 09:14 IST so workers don't need their own pre-open sleep.
+                # The workflow dispatches as early as 09:07; instrument sync takes ~10-30s.
+                import time as _time
+                _now = dt.datetime.now(IST)
+                _target = dt.datetime.combine(_now.date(), dt.time(9, 14), tzinfo=IST)
+                if _now < _target:
+                    _wait = (_target - _now).total_seconds()
+                    if _wait <= 600:  # at most 10 min
+                        print(f"Waiting {int(_wait)}s for 09:14 IST before launching workers", flush=True)
+                        _time.sleep(_wait)
                 try:
                     workers = {}
                     worker_logs = {}
