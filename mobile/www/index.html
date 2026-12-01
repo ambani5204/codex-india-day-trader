@@ -245,14 +245,14 @@
 // P&L / trades come only from the live feed; zero until a real session runs.
 const ROSTER = [
   {name:"EMA 9/15 V2 (Fib pivot)", tag:["ENABLED","p-on"], verdict:["IMPROVED","p-win"]},
-  {name:"3-Candle", tag:["SIDECAR","p-off"], verdict:["RESEARCH","p-off"]},
-  {name:"ORB (S1)", tag:["OFF","p-off"], verdict:["LOSES","p-lose"]},
-  {name:"Supertrend + SMA (S2)", tag:["OFF","p-off"], verdict:["LOSES","p-lose"]},
-  {name:"UT Bot + MACD (S3)", tag:["OFF","p-off"], verdict:["NEW","p-off"]},
-  {name:"Buffer Breakout (S4)", tag:["SWITCHABLE","p-off"], verdict:["NIFTY-ONLY","p-win"]},
-  {name:"SMA + RSI (S5)", tag:["SWITCHABLE","p-off"], verdict:["MIXED","p-off"]},
+  {name:"3-Candle", tag:["ENABLED","p-on"], verdict:["RESEARCH","p-off"]},
+  {name:"ORB (S1)", tag:["ENABLED","p-on"], verdict:["LOSES","p-lose"]},
+  {name:"Supertrend + SMA (S2)", tag:["ENABLED","p-on"], verdict:["LOSES","p-lose"]},
+  {name:"UT Bot + MACD (S3)", tag:["ENABLED","p-on"], verdict:["NEW","p-off"]},
+  {name:"Buffer Breakout (S4)", tag:["ENABLED","p-on"], verdict:["NIFTY-ONLY","p-win"]},
+  {name:"SMA + RSI (S5)", tag:["ENABLED","p-on"], verdict:["MIXED","p-off"]},
   {name:"RSI-MA scanner (S6)", tag:["DAILY","p-off"], verdict:["NEW","p-off"]},
-  {name:"Reversal (S7)", tag:["OFF","p-off"], verdict:["NEW","p-off"]},
+  {name:"Reversal (S7)", tag:["ENABLED","p-on"], verdict:["NEW","p-off"]},
 ];
 const stratPnl = ROSTER.map(s=>({...s, pnl:0, trades:0, wr:"—"}));
 const signals = [];
@@ -260,14 +260,14 @@ const orders = [];
 const history = [];
 const configs = [
   {name:"EMA 9/15 V2 (Fib pivot)", on:true, rows:[["Market","NIFTY + SENSEX"],["Logic","EMA9 + Fibonacci pivot"],["Qty","65 / 20"],["Trades / day","5"],["SL points","30"],["TP points","50"],["Trailing","on · 10 / 6"]]},
-  {name:"3-Candle", on:false, rows:[["Market","NIFTY"],["Type","research sidecar"],["Qty","65"],["SL points","30"],["TP points","50"]]},
-  {name:"ORB (S1)", on:false, rows:[["Market","SENSEX"],["Qty","20"],["Range","09:15–10:00"],["Trades / day","4"],["SL points","30"],["TP points","70"]]},
-  {name:"Supertrend + SMA (S2)", on:false, rows:[["Market","NIFTY"],["Qty","65"],["Trades / day","5"],["SL points","30"],["TP points","50"],["SMA / ST","20 / 10×3"]]},
-  {name:"UT Bot + MACD (S3)", on:false, rows:[["Market","BANKNIFTY"],["Qty","30"],["Trades / day","4"],["SL points","60"],["TP points","80"],["Params","UT 1×10 · MACD 12/26/9"]]},
-  {name:"Buffer Breakout (S4)", on:false, rows:[["Market","NIFTY"],["Qty","65"],["Trades / day","4"],["SL points","30"],["TP points","60"],["Buffer","0.1%"]]},
-  {name:"SMA + RSI (S5)", on:false, rows:[["Market","NIFTY / SENSEX"],["Qty","65 / 20"],["Trades / day","4"],["SL points","30"],["TP points","50"],["Params","SMA 20 · RSI 14 (55/45)"]]},
-  {name:"RSI-MA scanner (S6)", on:false, rows:[["Market","NIFTY 50 stocks"],["Type","daily scan · buy-only"],["Params","RSI 14 · MA 14 · >40"]]},
-  {name:"Reversal (S7)", on:false, rows:[["Market","NIFTY / SENSEX"],["Qty","65 / 20"],["Trades / day","3"],["Levels","prev-day H/L/C + ORB"],["TP","next level / RR 1:2"]]},
+  {name:"3-Candle", on:true, rows:[["Market","NIFTY"],["Type","research sidecar"],["Qty","65"],["SL points","30"],["TP points","50"]]},
+  {name:"ORB (S1)", on:true, rows:[["Market","SENSEX"],["Qty","20"],["Range","09:15–10:00"],["Trades / day","4"],["SL points","30"],["TP points","70"]]},
+  {name:"Supertrend + SMA (S2)", on:true, rows:[["Market","NIFTY"],["Qty","65"],["Trades / day","5"],["SL points","30"],["TP points","50"],["SMA / ST","20 / 10×3"]]},
+  {name:"UT Bot + MACD (S3)", on:true, rows:[["Market","BANKNIFTY"],["Qty","30"],["Trades / day","4"],["SL points","60"],["TP points","80"],["Params","UT 1×10 · MACD 12/26/9"]]},
+  {name:"Buffer Breakout (S4)", on:true, rows:[["Market","NIFTY"],["Qty","65"],["Trades / day","4"],["SL points","30"],["TP points","60"],["Buffer","0.1%"]]},
+  {name:"SMA + RSI (S5)", on:true, rows:[["Market","NIFTY / SENSEX"],["Qty","65 / 20"],["Trades / day","4"],["SL points","30"],["TP points","50"],["Params","SMA 20 · RSI 14 (55/45)"]]},
+  {name:"RSI-MA scanner (S6)", on:true, rows:[["Market","NIFTY 50 stocks"],["Type","daily scan · buy-only"],["Params","RSI 14 · MA 14 · >40"]]},
+  {name:"Reversal (S7)", on:true, rows:[["Market","NIFTY / SENSEX"],["Qty","65 / 20"],["Trades / day","3"],["Levels","prev-day H/L/C + ORB"],["TP","next level / RR 1:2"]]},
 ];
 const money = n => (n>0?"+":n<0?"−":"")+"₹"+Math.abs(n).toLocaleString("en-IN");
 const cls = n => n>0?"pos":n<0?"neg":"";
