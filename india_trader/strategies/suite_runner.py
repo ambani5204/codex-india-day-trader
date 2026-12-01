@@ -1,20 +1,20 @@
 """Multi-strategy paper suite runner (owner mandate: run all strategies always).
 
 Routes each enabled closed-bar detector's signals into one shared
-PaperExecutionEngine, so S2/S4/S5 all trade the same session in paper, each on
-its own (strategy, market) book. The core `step()` loop is pure and fully
+PaperExecutionEngine, so all strategies trade the same session in paper, each
+on its own (strategy, market) book. The core `step()` loop is pure and fully
 testable with a fake quote provider; the live Upstox adapter is a thin wrapper
 built separately (suite_live_sidecar). PAPER ONLY — never places real orders.
 
-Only detectors that actually exist are wired. S1/S3/S6/S7 in config have no
-detector yet and therefore cannot run until one is written.
+All 9 detectors (S1–S9) are implemented and wired.
 """
 from __future__ import annotations
 
 from typing import Dict, List, Sequence
 
-from india_trader.strategies import (buffer_breakout, orb, reversal_v1, rsima_scanner,
-                                      sma_rsi, supertrend_sma, utbot_macd)
+from india_trader.strategies import (buffer_breakout, ema9_ema15, orb, reversal_v1,
+                                      rsima_scanner, sma_rsi, supertrend_sma,
+                                      three_candle, utbot_macd)
 from india_trader.strategies.common import CLOSE
 from india_trader.strategies.paper_exec import PaperExecutionEngine, RiskParams
 
@@ -27,9 +27,11 @@ DETECTORS = {
     sma_rsi.NAME: sma_rsi.signals,              # S5
     rsima_scanner.NAME: rsima_scanner.signals,  # S6 (daily scanner)
     reversal_v1.NAME: reversal_v1.signals,      # S7
+    ema9_ema15.NAME: ema9_ema15.signals,        # S8
+    three_candle.NAME: three_candle.signals,    # S9
 }
 AVAILABLE = tuple(DETECTORS)
-NO_DETECTOR_YET = ()  # all S1-S7 implemented
+NO_DETECTOR_YET = ()  # all S1-S9 implemented
 # S6 is a daily positional scanner; the intraday suite enables S1-S5 + S7 by default.
 INTRADAY = tuple(n for n in DETECTORS if n != rsima_scanner.NAME)
 
