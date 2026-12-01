@@ -110,6 +110,9 @@ def main():
     if path.exists():raise RuntimeError("EMA9 V2 sidecar already started today")
     _end=env_time('PAPER_SESSION_END', dt.time(15,30))
     with path.open("x") as journal:
+        journal.write(json.dumps({"event":"SESSION_START","time":dt.datetime.now(IST).isoformat(),
+            "session_end_ist":_end.strftime("%H:%M")},default=str)+"\n")
+        journal.flush()
         while dt.datetime.now(IST).time()<_end:
             now=dt.datetime.now(IST)
             for market in ("NIFTY","SENSEX"):
@@ -123,6 +126,8 @@ def main():
         for (market,track),pos in positions.items():
             journal.write(json.dumps({"event":"UNRESOLVED_POSITION","market":market,
                 "track":track,"time":dt.datetime.now(IST).isoformat()})+"\n")
+        journal.write(json.dumps({"event":"SESSION_SUMMARY","time":dt.datetime.now(IST).isoformat(),
+            "session_end_ist":_end.strftime("%H:%M")},default=str)+"\n")
         journal.flush()
 
 if __name__=="__main__":

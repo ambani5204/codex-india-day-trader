@@ -121,7 +121,7 @@ fi
   echo "| EMA9 V2 | $EMA9_STATUS |"
   echo "| 3 Candle | $THREE_STATUS |"
   echo "| EMA9/15 | $EMA_STATUS |"
-  echo "| Strategy Suite (S1-S7) | $SUITE_STATUS |"
+  echo "| Strategy Suite (S1-S9) | $SUITE_STATUS |"
 } >> "$GITHUB_STEP_SUMMARY"
 if [ -f trader/cloud_paper_summary.json ]; then
   python -c 'import json; r=json.load(open("trader/cloud_paper_summary.json")); print("::notice::Legacy session status="+str(r.get("status"))+" startup="+str(r.get("startup"))+" detail="+str(r.get("failure_detail")))'

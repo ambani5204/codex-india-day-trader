@@ -32,6 +32,8 @@ def run():
     _end=env_time('PAPER_SESSION_END', dt.time(15,30))
     _flat=env_time('PAPER_FLAT_BY', dt.time(15,25))
     with path.open("x") as journal:
+        event(journal,event="SESSION_START",time=dt.datetime.now(IST).isoformat(),
+              session_end_ist=_end.strftime("%H:%M"),flat_by_ist=_flat.strftime("%H:%M"))
         while dt.datetime.now(IST).time()<_end:
             now=dt.datetime.now(IST)
             for market in ("NIFTY","SENSEX"):
@@ -90,4 +92,6 @@ def run():
         for market,pos in positions.items():
             event(journal,event="UNRESOLVED_POSITION",market=market,time=dt.datetime.now(IST).isoformat(),
                   symbol=pos["contract"]["symbol"])
+        event(journal,event="SESSION_SUMMARY",time=dt.datetime.now(IST).isoformat(),
+              session_end_ist=_end.strftime("%H:%M"))
 if __name__=="__main__":run()
