@@ -187,8 +187,8 @@
         <div class="card idxcard">
           <div class="idxL"><div class="tick t-bank">BN</div>
             <div><div class="idxname">BANKNIFTY <span class="badge flat">—</span></div>
-            <div class="idxsub">disabled</div></div></div>
-          <div class="idxR"><div class="idxpx mono">—</div><div class="idxsub">—</div></div>
+            <div class="idxsub">EMA 9/15 V2 · qty 15</div></div></div>
+          <div class="idxR"><div class="idxpx mono">—</div><div class="idxsub">awaiting session</div></div>
         </div>
       </div>
 
@@ -308,25 +308,51 @@ document.getElementById("histBody").innerHTML = history.length? history.map(r=>{
     <td class="r mono ${cls(r[6])}">${money(r[6])}</td></tr>`;}).join("")
   : `<tr><td colspan="7" class="empty">No closed trades yet</td></tr>`;
 
-// strategy config
-document.getElementById("stratCfg").innerHTML = configs.map((c,i)=>`
-  <div class="card"><div class="srow" style="padding:0 0 8px;border:none">
-    <div class="sname">${c.name}</div>
-    <button class="tg ${c.on?'on':''}" data-i="${i}"></button></div>
-    ${c.rows.map(r=>`<div class="setline"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join("")}
-  </div>`).join("");
-document.querySelectorAll(".tg").forEach(t=>t.onclick=()=>t.classList.toggle("on"));
+// ---- persistent UI state (toggles, kill switch) survive app restart ----
+// Stored in localStorage so flipping a toggle and closing the app keeps the
+// choice on next open. Keys: algobani.strat.<name> = "1"/"0" ; algobani.kill.
+const LS = {
+  get: (k, def) => { try { const v = localStorage.getItem(k); return v==null?def:v; } catch(e) { return def; } },
+  set: (k, v)  => { try { localStorage.setItem(k, v); } catch(e) {} },
+};
+const stratKey = n => "algobani.strat." + n.replace(/\s+/g,"_");
 
-// kill switch
-document.getElementById("killBtn").onclick = function(){
-  const live = this.dataset.k!=="1";
-  this.dataset.k = live?"1":"0";
-  this.textContent = live? "✅ KILL ACTIVE — all strategies stopped" : "⛔ GLOBAL KILL SWITCH";
-  this.style.cssText = live
+// strategy config — each toggle reads/writes its own localStorage key
+document.getElementById("stratCfg").innerHTML = configs.map((c,i)=>{
+  const saved = LS.get(stratKey(c.name), c.on ? "1" : "0");
+  const on = saved === "1";
+  return `<div class="card"><div class="srow" style="padding:0 0 8px;border:none">
+    <div class="sname">${c.name}</div>
+    <button class="tg ${on?'on':''}" data-name="${c.name}"></button></div>
+    ${c.rows.map(r=>`<div class="setline"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join("")}
+  </div>`;
+}).join("");
+document.querySelectorAll(".tg").forEach(t => {
+  t.onclick = () => {
+    t.classList.toggle("on");
+    LS.set(stratKey(t.dataset.name), t.classList.contains("on") ? "1" : "0");
+  };
+});
+
+// kill switch — persisted + re-applied on every load
+function applyKill(live){
+  const b = document.getElementById("killBtn");
+  const p = document.getElementById("statusPill");
+  const t = document.getElementById("statusTxt");
+  b.dataset.k = live ? "1" : "0";
+  b.textContent = live ? "✅ KILL ACTIVE — all strategies stopped" : "⛔ GLOBAL KILL SWITCH";
+  b.style.cssText = live
     ? "margin-top:14px;width:100%;background:#15502f;border:1px solid #1c7a48;color:#5bffa0;font-weight:800;letter-spacing:1px;padding:13px;border-radius:14px;font-size:12.5px;cursor:pointer"
     : "";
-  const p=document.getElementById("statusPill"), t=document.getElementById("statusTxt");
-  if(live){p.className="status closed";t.textContent="HALTED";}else{p.className="status";t.textContent="RUNNING";}
+  if (live) { p.className = "status closed"; t.textContent = "HALTED"; }
+  // if not live, the live feed path will update the pill correctly
+}
+// Apply any saved kill state at startup BEFORE the feed loads.
+if (LS.get("algobani.kill","0") === "1") applyKill(true);
+document.getElementById("killBtn").onclick = function(){
+  const live = this.dataset.k !== "1";
+  LS.set("algobani.kill", live ? "1" : "0");
+  applyKill(live);
 };
 
 // tab nav
