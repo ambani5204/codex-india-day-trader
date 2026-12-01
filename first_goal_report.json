@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-01T04:11:32",
+  "generated_at": "2026-12-01T08:21:19",
   "capital": 15000.0,
   "scorecard": {
-    "sessions_counted": 1,
+    "sessions_counted": 2,
     "target_sessions": 60,
     "green": 0,
     "flat": 0,
-    "red": 1,
+    "red": 2,
     "stop_hit": 0,
     "no_data": 0,
-    "net_pnl": -383.4,
-    "max_drawdown": 383.4,
+    "net_pnl": -766.8,
+    "max_drawdown": 766.8,
     "oos_vs_backtest_pct": -611.2,
     "bar_met": false,
     "bar_detail": [
-      "sessions<60 (1/60)",
-      "net_pnl<0 (\u20b9-383)",
+      "sessions<60 (2/60)",
+      "net_pnl<0 (\u20b9-767)",
       "green+flat<60.0% (0.0%)",
       "OOS vs backtest beyond \u00b130.0% (-611.2%)"
     ]
@@ -36,7 +36,23 @@
         "min_trades": 4,
         "max_trades": 7
       }
+    },
+    {
+      "date": "2026-12-01",
+      "capital": 15000.0,
+      "net_pnl": -383.4,
+      "trades": 1,
+      "verdict": "RED",
+      "cadence": "UNDER",
+      "band": {
+        "pessimistic": -300.0,
+        "expected": 75.0,
+        "optimistic": 450.0,
+        "hard_stop": -600.0,
+        "min_trades": 4,
+        "max_trades": 7
+      }
     }
   ],
-  "report": "First Goal: 1/60 sessions (59 to go)\n  mix: 0 GREEN \u00b7 0 FLAT \u00b7 1 RED \u00b7 0 STOP\n  net P&L: \u20b9-383  \u00b7  max drawdown: \u20b9383\n  GREEN+FLAT: 0.0% (need \u226560.0%)\n  OOS vs backtest: -611.2% (tolerance \u00b130.0%)\n  Status: \u23f3 IN PROGRESS\n    \u00b7 bar not met: sessions<60 (1/60)\n    \u00b7 bar not met: net_pnl<0 (\u20b9-383)\n    \u00b7 bar not met: green+flat<60.0% (0.0%)\n    \u00b7 bar not met: OOS vs backtest beyond \u00b130.0% (-611.2%)"
+  "report": "First Goal: 2/60 sessions (58 to go)\n  mix: 0 GREEN \u00b7 0 FLAT \u00b7 2 RED \u00b7 0 STOP\n  net P&L: \u20b9-767  \u00b7  max drawdown: \u20b9767\n  GREEN+FLAT: 0.0% (need \u226560.0%)\n  OOS vs backtest: -611.2% (tolerance \u00b130.0%)\n  Status: \u23f3 IN PROGRESS\n    \u00b7 bar not met: sessions<60 (2/60)\n    \u00b7 bar not met: net_pnl<0 (\u20b9-767)\n    \u00b7 bar not met: green+flat<60.0% (0.0%)\n    \u00b7 bar not met: OOS vs backtest beyond \u00b130.0% (-611.2%)"
 }
