@@ -128,7 +128,7 @@
   <main>
     <!-- DASHBOARD -->
     <section class="view on" id="v-dash">
-      <h2 class="sec">Today · <span id="today"></span></h2>
+      <h2 class="sec"><span id="todayLabel">Today</span> · <span id="today"></span></h2>
       <div class="day">
         <div class="cell"><div class="k">Net P&L</div><div class="v" id="dPnl">₹0</div></div>
         <div class="cell"><div class="k">Trades</div><div class="v" id="dTr">0</div></div>
@@ -315,7 +315,12 @@ const LS = {
   get: (k, def) => { try { const v = localStorage.getItem(k); return v==null?def:v; } catch(e) { return def; } },
   set: (k, v)  => { try { localStorage.setItem(k, v); } catch(e) {} },
 };
-const stratKey = n => "algobani.strat." + n.replace(/\s+/g,"_");
+// Schema v2 (2026-12-01): owner wants all strategies ON by default. Bumping the
+// key prefix makes old stale "off" values (saved before this change) irrelevant,
+// so a reinstall / update doesn't inherit stuck-off toggles.
+const SCHEMA = "v2";
+const stratKey = n => "algobani." + SCHEMA + ".strat." + n.replace(/\s+/g,"_");
+const killKey  = "algobani." + SCHEMA + ".kill";
 
 // strategy config — each toggle reads/writes its own localStorage key
 document.getElementById("stratCfg").innerHTML = configs.map((c,i)=>{
@@ -348,10 +353,10 @@ function applyKill(live){
   // if not live, the live feed path will update the pill correctly
 }
 // Apply any saved kill state at startup BEFORE the feed loads.
-if (LS.get("algobani.kill","0") === "1") applyKill(true);
+if (LS.get(killKey,"0") === "1") applyKill(true);
 document.getElementById("killBtn").onclick = function(){
   const live = this.dataset.k !== "1";
-  LS.set("algobani.kill", live ? "1" : "0");
+  LS.set(killKey, live ? "1" : "0");
   applyKill(live);
 };
 
@@ -381,6 +386,18 @@ function applyLive(d){
               NO_SESSION:["status closed","NO SESSION"]}[d.status]||["status closed",d.status||"—"];
   document.getElementById("statusPill").className = st[0];
   document.getElementById("statusTxt").textContent = st[1];
+  // Fix header date: show the feed's actual session_date, and label it "Last
+  // session" when the feed's date is NOT today's wall-clock date (avoids the
+  // confusing "TODAY · TUE 1 DEC → net -₹383" when the P&L is actually Monday's).
+  if (d.session_date) {
+    const sd = new Date(d.session_date + "T00:00:00+05:30");
+    const todayIST = new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+    const isToday = d.session_date === todayIST;
+    document.getElementById("today").textContent =
+      sd.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+    document.getElementById("todayLabel").textContent =
+      isToday ? "Today" : (d.status === "RUNNING" ? "Today" : "Last session");
+  }
   // Phase 11 Goal card: classify today vs the frozen Rs 15k band.
   updateGoal(d.status, d.day||{});
   if(d.day){
