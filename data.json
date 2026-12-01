@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T08:21:18",
+  "generated_at": "2026-12-01T08:39:27",
   "session_date": "2026-12-01",
   "status": "COMPLETE",
   "source": "LIVE",
@@ -11,7 +11,7 @@
   },
   "strategies": [
     {
-      "name": "legacy",
+      "name": "MEAN_REVERSION",
       "pnl": -383.4,
       "trades": 1,
       "win": "0%"
