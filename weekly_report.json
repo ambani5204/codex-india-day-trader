@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-01T04:11:32",
+  "week_ending": "2026-11-27",
+  "capital": 15000.0,
+  "week": {
+    "capital": 15000.0,
+    "sessions": 0,
+    "net_pnl": 0,
+    "verdict": "NO_DATA",
+    "band": {
+      "pessimistic": -500.0,
+      "expected": 375.0,
+      "optimistic": 1600.0,
+      "hard_stop": -2000.0
+    }
+  },
+  "per_day": [
+    {
+      "date": "2026-11-23",
+      "sessions_found": false,
+      "net_pnl": 0.0,
+      "trades": 0,
+      "verdict": "NO_DATA"
+    },
+    {
+      "date": "2026-11-24",
+      "sessions_found": false,
+      "net_pnl": 0.0,
+      "trades": 0,
+      "verdict": "NO_DATA"
+    },
+    {
+      "date": "2026-11-25",
+      "sessions_found": false,
+      "net_pnl": 0.0,
+      "trades": 0,
+      "verdict": "NO_DATA"
+    },
+    {
+      "date": "2026-11-26",
+      "sessions_found": false,
+      "net_pnl": 0.0,
+      "trades": 0,
+      "verdict": "NO_DATA"
+    },
+    {
+      "date": "2026-11-27",
+      "sessions_found": false,
+      "net_pnl": 0.0,
+      "trades": 0,
+      "verdict": "NO_DATA"
+    }
+  ],
+  "per_strategy": {}
+}

@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-12-01T04:11:32",
+  "session_date": "2026-11-30",
+  "status": "COMPLETE",
+  "source": "LIVE",
+  "day": {
+    "net_pnl": -383.4,
+    "trades": 1,
+    "win_rate": "0%"
+  },
+  "strategies": [
+    {
+      "name": "legacy",
+      "pnl": -383.4,
+      "trades": 1,
+      "win": "0%"
+    }
+  ],
+  "signals": [],
+  "history": [],
+  "detail_private": true
+}
