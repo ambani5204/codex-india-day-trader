@@ -60,9 +60,13 @@ def _iter_events(paths: Iterable[Path]):
 
 def build(journal_dir: str, session_date: str | None = None, public: bool = False) -> dict:
     d = Path(journal_dir)
-    paths = sorted(d.glob("*.jsonl")) if d.exists() else []
-    events = list(_iter_events(paths))
     session_date = session_date or (dt.date.today().isoformat())
+    # Filter journals by the session_date prefix so per-day aggregations
+    # (used by deploy.first_goal_report) don't bleed yesterday's trades into
+    # today's totals. Journals are named "<YYYY-MM-DD>_<market>_<...>.jsonl".
+    all_paths = sorted(d.glob("*.jsonl")) if d.exists() else []
+    paths = [p for p in all_paths if p.name.startswith(session_date + "_")]
+    events = list(_iter_events(paths))
 
     closed = []          # (time, strategy, symbol, entry, exit, reason, pnl)
     signals = []         # [time, symbol, strike, type, px]

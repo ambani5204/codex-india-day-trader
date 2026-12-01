@@ -37,11 +37,22 @@ class ReadAPI(unittest.TestCase):
         self.assertTrue(read_api.validate({"api_version": "999"}))
 
     def test_accessors(self):
-        d = self._journal([
-            {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
-            {"event": "OPTION_PAPER_CLOSED", "strategy": "S4_buffer_breakout", "symbol": "X",
-             "time": "2026-11-30T10:00:00+05:30", "entry_price": 10, "exit_price": 20, "net_pnl_inr": 650},
-        ])
+        # Journal filename uses today so the per-day filter in monitor_feed.build
+        # (CHG-20261201-1410) matches when the accessors are called without an
+        # explicit date.
+        import datetime as dt
+        today = dt.date.today().isoformat()
+        import json, tempfile
+        from pathlib import Path
+        d = Path(tempfile.mkdtemp())
+        with (d / f"{today}_NIFTY_x.jsonl").open("w") as f:
+            for r in [
+                {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
+                {"event": "OPTION_PAPER_CLOSED", "strategy": "S4_buffer_breakout", "symbol": "X",
+                 "time": today + "T10:00:00+05:30", "entry_price": 10, "exit_price": 20, "net_pnl_inr": 650},
+            ]:
+                f.write(json.dumps(r) + "\n")
+        d = str(d)
         self.assertEqual(read_api.status(d), "RUNNING")
         self.assertAlmostEqual(read_api.day_pnl(d), 650.0)
         self.assertEqual(read_api.strategy_pnl(d), {"S4_buffer_breakout": 650.0})

@@ -11,7 +11,7 @@ from india_trader import performance_targets as pt
 class GoalCheck(unittest.TestCase):
     def _journal(self, rows):
         d = Path(tempfile.mkdtemp())
-        with (d / "x.jsonl").open("w") as f:
+        with (d / "2026-12-01_N_x.jsonl").open("w") as f:
             for r in rows:
                 f.write(json.dumps(r) + "\n")
         return str(d)
