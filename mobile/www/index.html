@@ -128,11 +128,60 @@
   <main>
     <!-- DASHBOARD -->
     <section class="view on" id="v-dash">
+      <!-- First Goal progress block (company north-star metric) -->
+      <h2 class="sec">First Goal · 60-session proof-of-edge</h2>
+      <div class="card" style="padding:13px 13px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+          <div><div class="sname"><span id="fgCount">0</span> / 60 sessions counted</div>
+            <div class="smeta" id="fgMeta">needs ≥60% GREEN/FLAT · net ≥ ₹0 · dd ≤ ₹2000</div></div>
+          <div style="text-align:right"><span class="pill p-off" id="fgPill" style="font-size:10px;padding:4px 9px">IN PROGRESS</span></div>
+        </div>
+        <!-- progress bar -->
+        <div style="position:relative;height:14px;border-radius:7px;overflow:hidden;background:#0a1120;border:1px solid var(--line)">
+          <div id="fgFill" style="position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--blue);transition:width .6s ease"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--faint)">
+          <span>session 1</span><span id="fgStats">—</span><span>60</span>
+        </div>
+      </div>
+
+      <!-- Session strip: last 10 chips -->
+      <h2 class="sec">Last 10 sessions</h2>
+      <div class="card" style="padding:12px 13px">
+        <div id="sessStrip" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px">
+          <div class="empty" style="padding:4px 0;font-size:11.5px">No sessions yet</div>
+        </div>
+      </div>
+
+      <!-- Equity curve -->
+      <h2 class="sec">Equity curve · cumulative net P&L</h2>
+      <div class="card" style="padding:13px 13px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <div class="sname">Cumulative P&L</div>
+          <div class="idxpx mono" id="eqEnd" style="font-size:14px">—</div>
+        </div>
+        <svg id="eqSvg" viewBox="0 0 320 90" style="width:100%;height:90px;display:block" preserveAspectRatio="none">
+          <!-- grid: dashed stop (-600) + expected (+75) as per-day guides, drawn by JS -->
+          <line id="eqZero" x1="0" x2="320" y1="45" y2="45" stroke="var(--mut)" stroke-opacity=".3" stroke-dasharray="2 3"/>
+          <path id="eqPath" fill="none" stroke="var(--blue)" stroke-width="1.8" />
+          <circle id="eqEndDot" r="3" fill="var(--blue)" style="display:none"/>
+        </svg>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:var(--faint)">
+          <span id="eqFirst">—</span><span id="eqNote">starts after session 1</span><span id="eqLast">—</span>
+        </div>
+      </div>
+
+      <!-- Current session header (date comes from feed) -->
       <h2 class="sec"><span id="todayLabel">Today</span> · <span id="today"></span></h2>
       <div class="day">
         <div class="cell"><div class="k">Net P&L</div><div class="v" id="dPnl">₹0</div></div>
         <div class="cell"><div class="k">Trades</div><div class="v" id="dTr">0</div></div>
         <div class="cell"><div class="k">Win rate</div><div class="v" id="dWin">—</div></div>
+      </div>
+
+      <!-- Honest diagnostic when a COMPLETE session traded zero -->
+      <div id="zeroBanner" style="display:none;margin-top:10px;background:#2a1f10;border:1px solid #5a4620;border-radius:12px;padding:10px 12px;font-size:12px;color:var(--amber)">
+        <span style="font-weight:800">No trades today ·</span> <span id="zeroReasonTxt">—</span>
       </div>
 
       <h2 class="sec">Goal · realistic band</h2>
@@ -473,6 +522,77 @@ function updateGoal(status, day){
   document.getElementById("goalWeek").textContent = status==="NO_SESSION" ? "—" : "see weekly report";
 }
 
+// ---- First Goal block, session strip, equity curve (reads first_goal_report.json) ----
+function renderFirstGoal(fg){
+  const sc = fg.scorecard || {}; const sessions = fg.sessions || [];
+  const n = sc.sessions_counted||0, goal = sc.target_sessions||60;
+  document.getElementById("fgCount").textContent = n;
+  const gfPct = sc.green_flat_pct||0;
+  document.getElementById("fgStats").textContent =
+    `${sc.green||0} GREEN · ${sc.flat||0} FLAT · ${sc.red||0} RED · ${sc.stop_hit||0} STOP · GREEN+FLAT ${gfPct}%`;
+  const pct = Math.max(2, 100*n/goal);
+  const fill = document.getElementById("fgFill");
+  fill.style.width = pct + "%";
+  const met = sc.bar_met;
+  fill.style.background = met ? "var(--green)" : (gfPct<60 && n>=5 ? "var(--red)" : "var(--blue)");
+  const pill = document.getElementById("fgPill");
+  pill.textContent = met ? "GOAL MET ✓" : `${goal-n} TO GO`;
+  pill.className = "pill " + (met?"p-win":"p-off");
+  document.getElementById("fgMeta").textContent =
+    n===0 ? "waiting for session 1 · needs ≥60% GREEN/FLAT · net ≥ ₹0 · dd ≤ ₹2000"
+          : (sc.bar_detail && sc.bar_detail.length ? "blockers: " + sc.bar_detail.join(" · ")
+                                                   : "on track");
+
+  // session strip (last 10)
+  const strip = document.getElementById("sessStrip");
+  const recent = sessions.filter(s=>s.verdict && s.verdict!=="NO_DATA").slice(-10);
+  if (!recent.length) {
+    strip.innerHTML = `<div class="empty" style="padding:4px 0;font-size:11.5px">No sessions counted yet</div>`;
+  } else {
+    const VC = {GREEN:"var(--green)",FLAT:"var(--mut)",RED:"var(--red)",STOP_HIT:"var(--amber)"};
+    strip.innerHTML = recent.map(s=>{
+      const c = VC[s.verdict]||"var(--faint)";
+      const d = (s.date||"").slice(5); // MM-DD
+      return `<div title="${s.date} · ${s.verdict} · ₹${(s.net_pnl||0).toLocaleString('en-IN',{signDisplay:'always'})}" style="background:${c};color:#06101f;font-weight:800;font-size:10px;padding:4px 7px;border-radius:7px;line-height:1">${d}</div>`;
+    }).join("");
+  }
+
+  // equity curve
+  const svg=document.getElementById("eqSvg"); const path=document.getElementById("eqPath");
+  const endDot=document.getElementById("eqEndDot"); const first=document.getElementById("eqFirst");
+  const last=document.getElementById("eqLast"); const note=document.getElementById("eqNote");
+  const endTxt=document.getElementById("eqEnd");
+  const counted = sessions.filter(s=>s.verdict && s.verdict!=="NO_DATA");
+  if (counted.length < 1) {
+    path.setAttribute("d",""); endDot.style.display="none"; endTxt.textContent="—";
+    first.textContent="—"; last.textContent="—"; note.textContent="starts after session 1";
+    return;
+  }
+  let cum=0; const points=counted.map(s=>{cum += s.net_pnl||0; return cum;});
+  const mn=Math.min(0, ...points), mx=Math.max(0, ...points);
+  const pad=Math.max(100, (mx-mn)*0.15); const lo=mn-pad, hi=mx+pad, span=hi-lo||1;
+  const w=320, h=90;
+  const xs = points.map((_,i) => counted.length===1 ? w/2 : (i/(counted.length-1))*w);
+  const ys = points.map(p => h - (p-lo)/span*h);
+  const d = xs.map((x,i)=>`${i?'L':'M'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(" ");
+  path.setAttribute("d", d);
+  // zero line
+  const zeroY = h - (0-lo)/span*h;
+  document.getElementById("eqZero").setAttribute("y1", zeroY.toFixed(1));
+  document.getElementById("eqZero").setAttribute("y2", zeroY.toFixed(1));
+  endDot.style.display="block";
+  endDot.setAttribute("cx", xs[xs.length-1].toFixed(1));
+  endDot.setAttribute("cy", ys[ys.length-1].toFixed(1));
+  const lastCum = points[points.length-1];
+  endDot.setAttribute("fill", lastCum>0?"var(--green)":lastCum<0?"var(--red)":"var(--blue)");
+  path.setAttribute("stroke", lastCum>0?"var(--green)":lastCum<0?"var(--red)":"var(--blue)");
+  endTxt.textContent = `₹${lastCum.toLocaleString('en-IN',{signDisplay:'always'})}`;
+  endTxt.className = "idxpx mono " + (lastCum>0?"pos":lastCum<0?"neg":"");
+  first.textContent = counted[0].date.slice(5);
+  last.textContent = counted[counted.length-1].date.slice(5);
+  note.textContent = `${counted.length} session${counted.length===1?"":"s"}`;
+}
+
 // raw.githubusercontent.com = direct file, no 302 redirect, works in Android WebView.
 // Release URL kept as fallback for other clients.
 const RAW="https://raw.githubusercontent.com/ambani5204/codex-india-day-trader/monitor-data/";
@@ -500,6 +620,19 @@ async function fetchJson(urls){
       const v=w.week; const tag={GREEN:"GREEN",FLAT:"flat",RED:"red",STOP_HIT:"stop",NO_DATA:"—"}[v.verdict]||v.verdict;
       document.getElementById("goalWeek").textContent =
         v.sessions? `${tag} · ₹${(v.net_pnl||0).toLocaleString("en-IN",{signDisplay:"always"})} / ${v.sessions} day(s)` : "—";
+    }
+    // First-Goal scorecard: progress block + session strip + equity curve
+    const fg = await fetchJson([RAW+"first_goal_report.json",REL+"first_goal_report.json","first_goal_report.json"]);
+    if(fg) renderFirstGoal(fg);
+    // Zero-trade diagnostic
+    const z = (d.day||{}).trades_zero_reason;
+    if(d.status==="COMPLETE" && (d.day||{}).trades===0 && z){
+      const txt = {WORKER_ERROR:"worker exited early (infra issue, strategy not at fault)",
+                   NO_SIGNAL:"no detector fired a signal during market hours",
+                   SIGNALS_BLOCKED:"signals fired but none converted to a filled trade",
+                   UNRESOLVED_POSITION:"ended with an unresolved position; reconcile before next session"}[z] || z;
+      document.getElementById("zeroReasonTxt").textContent = txt;
+      document.getElementById("zeroBanner").style.display = "block";
     }
     return;
   }

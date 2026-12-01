@@ -96,6 +96,23 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         status = "COMPLETE"
     elif events:
         status = "RUNNING"
+    # Diagnostic when a COMPLETE session produced zero trades. Honest short
+    # reason the UI can show, so 0-trade days don't look like "app is broken".
+    zero_reason = None
+    if status == "COMPLETE" and not closed:
+        summary = next((e for e in reversed(events) if e.get("event") == "SESSION_SUMMARY"), {})
+        summ_status = (summary.get("status") or "").upper()
+        if any(e.get("event") == "UNRESOLVED_POSITION" for e in events):
+            zero_reason = "UNRESOLVED_POSITION"
+        elif "FAILED" in summ_status or "INCOMPLETE" in summ_status:
+            # Worker reported failure (e.g. token expired, data error, exit code != 0)
+            zero_reason = "WORKER_ERROR"
+        elif any(e.get("event") in SIGNAL_EVENTS for e in events):
+            # Signals were produced but none converted to a filled trade
+            zero_reason = "SIGNALS_BLOCKED"
+        else:
+            # Session ran its full course but no detector fired a signal
+            zero_reason = "NO_SIGNAL"
 
     strategies = []
     for strat, ps in sorted(by_strat.items()):
@@ -117,6 +134,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
             "net_pnl": round(sum(pnls), 2),
             "trades": len(closed),
             "win_rate": f"{round(100*len(wins)/len(pnls))}%" if pnls else "—",
+            "trades_zero_reason": zero_reason,
         },
         "strategies": strategies,
         "signals": signals[-25:],
