@@ -1,22 +1,15 @@
 {
-  "generated_at": "2026-12-01T08:39:27",
+  "generated_at": "2026-12-01T08:45:23",
   "session_date": "2026-12-01",
-  "status": "COMPLETE",
+  "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -383.4,
-    "trades": 1,
-    "win_rate": "0%",
+    "net_pnl": 0,
+    "trades": 0,
+    "win_rate": "\u2014",
     "trades_zero_reason": null
   },
-  "strategies": [
-    {
-      "name": "MEAN_REVERSION",
-      "pnl": -383.4,
-      "trades": 1,
-      "win": "0%"
-    }
-  ],
+  "strategies": [],
   "signals": [],
   "history": [],
   "detail_private": true
