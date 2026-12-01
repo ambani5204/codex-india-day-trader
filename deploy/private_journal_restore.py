@@ -73,4 +73,36 @@ def restore(day=None, token=None):
     return count
 
 if __name__ == "__main__":
-    restore()
+    import sys
+    # Optional CLI: `--day YYYY-MM-DD` (default today-IST). Allowed via env
+    # RESTORE_DAY=YYYY-MM-DD for workflows. Also supports --and-previous to
+    # also fetch the prior weekday — useful when a cron fires post-midnight IST
+    # and needs to capture the session that just closed.
+    argv = sys.argv[1:]
+    day_arg = None
+    and_previous = False
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--day" and i + 1 < len(argv):
+            day_arg = argv[i + 1]; i += 2; continue
+        if argv[i] == "--and-previous":
+            and_previous = True; i += 1; continue
+        i += 1
+    day_arg = day_arg or os.environ.get("RESTORE_DAY") or None
+    try:
+        n = restore(day=day_arg)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            n = 0
+        else:
+            raise
+    if and_previous:
+        today = dt.date.fromisoformat(day_arg or dt.datetime.now(IST).date().isoformat())
+        prev = today - dt.timedelta(days=1)
+        while prev.weekday() >= 5:
+            prev -= dt.timedelta(days=1)
+        try:
+            restore(day=prev.isoformat())
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404:
+                raise
