@@ -28,13 +28,29 @@ MARKETS = ("NIFTY", "SENSEX")
 RISK = {
     # All 7 detectors need a RiskParams, or SuiteRunner.step() hits KeyError when
     # a strategy's signal reaches the engine. (Fixed CHG-20261201-1230.)
-    "S1_orb":                  RiskParams(30, 70, 3, 65, "NFO"),
+    # ORB trade cap lifted 3→4 to match Dhansetu client_trade_settings (1 Dec).
+    "S1_orb":                  RiskParams(30, 70, 4, 65, "NFO"),
     "S2_supertrend_sma":       RiskParams(30, 50, 5, 65, "NFO"),
     "S3_utbot_macd":           RiskParams(30, 50, 4, 65, "NFO"),
     "S4_buffer_breakout":      RiskParams(30, 60, 4, 65, "NFO"),
     "S5_sma_rsi":              RiskParams(30, 50, 4, 65, "NFO"),
     "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO"),  # daily scanner; min cadence
     "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO"),
+}
+
+# Dhansetu 1-Dec-2026 lesson: 5 of 6 real trades were whipsaw losers.
+# Pause a strategy after 3 losers in a row, and block fresh entries for 3 bars
+# (15 min) after any SL. Applies per (strategy, market). Trend strategies get
+# the stricter cap; ORB (intrabar breakouts) keeps the cooldown but a higher
+# consec cap since legitimate ORB re-entries can look like losers in a row.
+LOSS_RULES = {
+    "S1_orb":                  {"max_consec": 4, "cooldown_bars": 2},
+    "S2_supertrend_sma":       {"max_consec": 3, "cooldown_bars": 3},
+    "S3_utbot_macd":           {"max_consec": 3, "cooldown_bars": 3},
+    "S4_buffer_breakout":      {"max_consec": 3, "cooldown_bars": 3},
+    "S5_sma_rsi":              {"max_consec": 3, "cooldown_bars": 3},
+    "S6_equity_rsima_scanner": {"max_consec": 2, "cooldown_bars": 0},  # daily cadence
+    "S7_reversal_v1":          {"max_consec": 3, "cooldown_bars": 2},
 }
 
 
@@ -91,6 +107,13 @@ def run():
     capital = float(os.environ.get("ALGOBANI_CAPITAL_INR", "0"))
     engine = PaperExecutionEngine(LiveUpstoxProvider(api, records, now.date()),
                                   capital_inr=capital)
+    # Apply Dhansetu-lesson rules per (strategy, market).
+    for strat, rules in LOSS_RULES.items():
+        for market in MARKETS:
+            engine.set_rules(strat, market,
+                             max_consecutive_losses=rules["max_consec"],
+                             cooldown_bars_after_sl=rules["cooldown_bars"],
+                             bar_seconds=300)
     suite = SuiteRunner(engine, enabled, RISK)
     OUT.mkdir(parents=True, exist_ok=True)
     journal = OUT / (str(now.date()) + ".jsonl")
