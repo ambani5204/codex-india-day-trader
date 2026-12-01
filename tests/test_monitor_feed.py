@@ -64,3 +64,54 @@ class Feed(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ZeroTradeDiagnostic(unittest.TestCase):
+    def _journal(self, rows):
+        import json, tempfile
+        from pathlib import Path
+        d = Path(tempfile.mkdtemp())
+        with (d / "2026-12-02_N_x.jsonl").open("w") as f:
+            for r in rows:
+                f.write(json.dumps(r) + "\n")
+        return str(d)
+
+    def test_worker_error_detected(self):
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
+            {"event": "SESSION_SUMMARY", "session": "s", "market": "N",
+             "status": "FAILED_OR_INCOMPLETE", "summary": {}},
+        ])
+        r = monitor_feed.build(d, "2026-12-02")
+        self.assertEqual(r["day"]["trades"], 0)
+        self.assertEqual(r["day"]["trades_zero_reason"], "WORKER_ERROR")
+
+    def test_no_signal_when_clean_session(self):
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
+            {"event": "SESSION_SUMMARY", "session": "s", "market": "N",
+             "status": "COMPLETE", "summary": {}},
+        ])
+        r = monitor_feed.build(d, "2026-12-02")
+        self.assertEqual(r["day"]["trades_zero_reason"], "NO_SIGNAL")
+
+    def test_signals_blocked_when_signals_but_no_trades(self):
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
+            {"event": "INDEX_SIGNAL", "market": "N", "time": "2026-12-02T09:20:00+05:30"},
+            {"event": "SESSION_SUMMARY", "session": "s", "market": "N",
+             "status": "COMPLETE", "summary": {}},
+        ])
+        r = monitor_feed.build(d, "2026-12-02")
+        self.assertEqual(r["day"]["trades_zero_reason"], "SIGNALS_BLOCKED")
+
+    def test_no_reason_when_trades_present(self):
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
+            {"event": "OPTION_PAPER_CLOSED", "strategy": "X", "symbol": "s",
+             "entry_price": 100, "exit_price": 110, "net_pnl_inr": 100},
+            {"event": "SESSION_SUMMARY", "session": "s", "market": "N",
+             "status": "COMPLETE", "summary": {}},
+        ])
+        r = monitor_feed.build(d, "2026-12-02")
+        self.assertIsNone(r["day"]["trades_zero_reason"])
