@@ -138,7 +138,7 @@
       <h2 class="sec">Goal · realistic band</h2>
       <div class="card" style="padding:14px 13px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
-          <div><div class="sname">Today's verdict</div>
+          <div><div class="sname" id="goalVerdictLabel">Today's verdict</div>
             <div class="smeta" id="goalMeta">awaiting session · band ₹-600 … ₹+450</div></div>
           <div style="text-align:right"><span class="pill p-off" id="goalPill" style="font-size:10px;padding:4px 9px">NO DATA</span></div>
         </div>
@@ -395,8 +395,9 @@ function applyLive(d){
     const isToday = d.session_date === todayIST;
     document.getElementById("today").textContent =
       sd.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
-    document.getElementById("todayLabel").textContent =
-      isToday ? "Today" : (d.status === "RUNNING" ? "Today" : "Last session");
+    const headerLabel = isToday ? "Today" : (d.status === "RUNNING" ? "Today" : "Last session");
+    document.getElementById("todayLabel").textContent = headerLabel;
+    document.getElementById("goalVerdictLabel").textContent = headerLabel + "'s verdict";
   }
   // Phase 11 Goal card: classify today vs the frozen Rs 15k band.
   updateGoal(d.status, d.day||{});
