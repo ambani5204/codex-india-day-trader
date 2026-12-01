@@ -429,6 +429,9 @@ function updateGoal(status, day){
   document.getElementById("goalWeek").textContent = status==="NO_SESSION" ? "—" : "see weekly report";
 }
 
+// raw.githubusercontent.com = direct file, no 302 redirect, works in Android WebView.
+// Release URL kept as fallback for other clients.
+const RAW="https://raw.githubusercontent.com/ambani5204/codex-india-day-trader/monitor-data/";
 const REL="https://github.com/ambani5204/codex-india-day-trader/releases/download/monitor-data/";
 async function fetchJson(urls){
   for(const u of urls){
@@ -437,18 +440,18 @@ async function fetchJson(urls){
   return null;
 }
 (async()=>{
-  const d = await fetchJson([REL+"data.json","data.json"]);
+  const d = await fetchJson([RAW+"data.json",REL+"data.json","data.json"]);
   if(d){
     applyLive(d);
     // Overlay authoritative goal + weekly feeds when available (computed by deploy/).
-    const g = await fetchJson([REL+"goal_check.json","goal_check.json"]);
+    const g = await fetchJson([RAW+"goal_check.json",REL+"goal_check.json","goal_check.json"]);
     if(g && g.band){
       const pill=document.getElementById("goalPill");
       const tag={GREEN:"GREEN ✓",FLAT:"FLAT ·",RED:"RED ↓",STOP_HIT:"STOP HIT ✗",NO_DATA:"NO DATA"}[g.verdict]||g.verdict;
       const klass={GREEN:"p-win",FLAT:"p-off",RED:"p-lose",STOP_HIT:"p-lose",NO_DATA:"p-off"}[g.verdict]||"p-off";
       pill.textContent=tag; pill.className="pill "+klass;
     }
-    const w = await fetchJson([REL+"weekly_report.json","weekly_report.json"]);
+    const w = await fetchJson([RAW+"weekly_report.json",REL+"weekly_report.json","weekly_report.json"]);
     if(w && w.week){
       const v=w.week; const tag={GREEN:"GREEN",FLAT:"flat",RED:"red",STOP_HIT:"stop",NO_DATA:"—"}[v.verdict]||v.verdict;
       document.getElementById("goalWeek").textContent =
