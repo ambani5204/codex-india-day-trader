@@ -158,3 +158,36 @@ class StrategyAttribution(unittest.TestCase):
         r = monitor_feed.build(d, "2026-11-30")
         # No prior signal, no strategy field -> labelled plainly, not "legacy"
         self.assertEqual(r["strategies"][0]["name"], "Legacy CE/PE worker")
+
+
+class PerDayIsolation(unittest.TestCase):
+    """Per-day aggregations (first_goal_report) must not bleed trades across days."""
+    def _journals(self, rows_by_file):
+        import json, tempfile
+        from pathlib import Path
+        d = Path(tempfile.mkdtemp())
+        for name, rows in rows_by_file.items():
+            with (d / name).open("w") as f:
+                for r in rows:
+                    f.write(json.dumps(r) + "\n")
+        return str(d)
+
+    def test_build_with_date_filters_by_filename(self):
+        d = self._journals({
+            "2026-11-30_N_x.jsonl": [
+                {"event": "SESSION_START", "session": "mon", "market": "N", "capital": 1, "mode": "p"},
+                {"event": "OPTION_PAPER_CLOSED", "session": "mon", "strategy": "MR",
+                 "entry_price": 100, "exit_price": 95, "net_pnl_inr": -383.4},
+                {"event": "SESSION_SUMMARY", "session": "mon", "market": "N", "status": "COMPLETE", "summary": {}},
+            ],
+            "2026-12-01_N_y.jsonl": [
+                {"event": "SESSION_START", "session": "tue", "market": "N", "capital": 1, "mode": "p"},
+                # no closed trades today
+            ],
+        })
+        mon = monitor_feed.build(d, "2026-11-30")
+        tue = monitor_feed.build(d, "2026-12-01")
+        self.assertEqual(mon["day"]["trades"], 1)
+        self.assertAlmostEqual(mon["day"]["net_pnl"], -383.4)
+        self.assertEqual(tue["day"]["trades"], 0)
+        self.assertAlmostEqual(tue["day"]["net_pnl"], 0)
