@@ -67,8 +67,20 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
     closed = []          # (time, strategy, symbol, entry, exit, reason, pnl)
     signals = []         # [time, symbol, strike, type, px]
     by_strat = {}        # strategy -> [pnl,...]
+    # Track the most recent per-session signal strategy. When a CLOSED event
+    # from the legacy CE/PE worker has no `strategy` field of its own, attribute
+    # it to the strategy that fired the signal preceding it in the same session.
+    last_signal_strat_by_session = {}  # session -> strategy name
+    def _label_legacy(name):
+        # Human-readable label for the fallback — "legacy" is confusing in UI.
+        if name == "legacy":
+            return "Legacy CE/PE worker"
+        return name
     for e in events:
         ev = e.get("event")
+        sess = e.get("session") or "default"
+        if ev in SIGNAL_EVENTS and e.get("strategy"):
+            last_signal_strat_by_session[sess] = str(e.get("strategy"))
         if ev == "SUITE_AUDIT" and e.get("action") == "CLOSE":
             p = _pnl(e)
             strat = str(e.get("strategy", "?"))
@@ -78,7 +90,10 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
             by_strat.setdefault(strat, []).append(p)
         elif ev in CLOSED_EVENTS:
             p = _pnl(e)
-            strat = str(_first(e, ("strategy",), "legacy"))
+            raw_strat = _first(e, ("strategy",), None)
+            if raw_strat is None:
+                raw_strat = last_signal_strat_by_session.get(sess, "legacy")
+            strat = _label_legacy(str(raw_strat))
             closed.append((_short_time(_first(e, ("time", "timestamp"), "")), strat,
                            e.get("symbol", ""), _first(e, ("entry_price",), ""),
                            _first(e, ("exit_price",), ""), e.get("reason", ""), p))
