@@ -448,6 +448,12 @@ document.getElementById("killBtn").onclick = function(){
   applyKill(live);
 };
 
+// ---- feed URLs (declared early so renderDownloads/fetch can reference them) ----
+// raw.githubusercontent.com = direct file, no 302 redirect, works in Android WebView.
+// Release URL kept as fallback for other clients.
+const RAW="https://raw.githubusercontent.com/ambani5204/codex-india-day-trader/monitor-data/";
+const REL="https://github.com/ambani5204/codex-india-day-trader/releases/download/monitor-data/";
+
 // tab nav
 const tabs=document.querySelectorAll(".tab"), views=document.querySelectorAll(".view");
 tabs.forEach(tb=>tb.onclick=()=>{
@@ -710,10 +716,6 @@ function renderFirstGoal(fg){
   renderReports(_activeRange("rep") || "all");
 }
 
-// raw.githubusercontent.com = direct file, no 302 redirect, works in Android WebView.
-// Release URL kept as fallback for other clients.
-const RAW="https://raw.githubusercontent.com/ambani5204/codex-india-day-trader/monitor-data/";
-const REL="https://github.com/ambani5204/codex-india-day-trader/releases/download/monitor-data/";
 async function fetchJson(urls){
   for(const u of urls){
     try{const r=await fetch(u,{cache:"no-store"}); if(r.ok) return await r.json();}catch(e){}
