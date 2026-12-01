@@ -81,8 +81,8 @@ jobs:
             cd /tmp/feedwt
             git rm -rf . >/dev/null 2>&1 || true
           else
-            git fetch origin monitor-data
-            git worktree add /tmp/feedwt monitor-data
+            git fetch origin refs/heads/monitor-data:refs/remotes/origin/monitor-data
+            git worktree add -B monitor-data /tmp/feedwt origin/monitor-data
             cd /tmp/feedwt
           fi
           cp -f /tmp/feeds/data.json /tmp/feeds/goal_check.json /tmp/feeds/weekly_report.json                 /tmp/feeds/first_goal_report.json /tmp/feeds/first_goal_report.md .
