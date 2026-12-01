@@ -38,7 +38,7 @@ class Suite(unittest.TestCase):
         self.assertEqual(resolve_enabled("ALL"), list(INTRADAY))
         self.assertEqual(resolve_enabled(""), list(INTRADAY))
         self.assertEqual(resolve_enabled("S4_buffer_breakout"), ["S4_buffer_breakout"])
-        self.assertEqual(len(AVAILABLE), 7)  # all S1-S7 implemented
+        self.assertEqual(len(AVAILABLE), 9)  # all S1-S9 implemented
 
     def test_unknown_detector_rejected(self):
         with self.assertRaises(ValueError):

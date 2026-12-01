@@ -1,4 +1,4 @@
-"""Live PAPER sidecar that runs the whole implemented strategy suite (S2/S4/S5).
+"""Live PAPER sidecar that runs the whole implemented strategy suite (S1–S9).
 
 Owner mandate: run all strategies always (paper). This is the live wiring for
 SuiteRunner. It is ENV-GATED: it only runs when RUN_STRATEGY_SUITE=1, so it does
@@ -36,6 +36,8 @@ RISK = {
     "S5_sma_rsi":              RiskParams(30, 50, 4, 65, "NFO"),
     "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO"),  # daily scanner; min cadence
     "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO"),
+    "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO"),
+    "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO"),  # max 1-2 setups/day
 }
 
 # Dhansetu 1-Dec-2026 lesson: 5 of 6 real trades were whipsaw losers.
@@ -51,6 +53,8 @@ LOSS_RULES = {
     "S5_sma_rsi":              {"max_consec": 3, "cooldown_bars": 3},
     "S6_equity_rsima_scanner": {"max_consec": 2, "cooldown_bars": 0},  # daily cadence
     "S7_reversal_v1":          {"max_consec": 3, "cooldown_bars": 2},
+    "S8_ema9_ema15_v2":        {"max_consec": 3, "cooldown_bars": 2},
+    "S9_three_candle_v2":      {"max_consec": 2, "cooldown_bars": 3},  # rare setup; strict cap
 }
 
 
