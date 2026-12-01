@@ -26,9 +26,15 @@ OUT = Path("trader/strategy_suite_live")
 MARKETS = ("NIFTY", "SENSEX")
 # Conservative defaults mirroring the Dhansetu-mapped client settings.
 RISK = {
-    "S2_supertrend_sma": RiskParams(30, 50, 4, 65, "NFO"),
-    "S4_buffer_breakout": RiskParams(30, 60, 4, 65, "NFO"),
-    "S5_sma_rsi": RiskParams(30, 50, 4, 65, "NFO"),
+    # All 7 detectors need a RiskParams, or SuiteRunner.step() hits KeyError when
+    # a strategy's signal reaches the engine. (Fixed CHG-20261201-1230.)
+    "S1_orb":                  RiskParams(30, 70, 3, 65, "NFO"),
+    "S2_supertrend_sma":       RiskParams(30, 50, 5, 65, "NFO"),
+    "S3_utbot_macd":           RiskParams(30, 50, 4, 65, "NFO"),
+    "S4_buffer_breakout":      RiskParams(30, 60, 4, 65, "NFO"),
+    "S5_sma_rsi":              RiskParams(30, 50, 4, 65, "NFO"),
+    "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO"),  # daily scanner; min cadence
+    "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO"),
 }
 
 

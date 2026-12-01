@@ -163,7 +163,20 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
         raise UpstoxError('Requires derivatives paper simulation and live orders disabled')
     if args.market not in INDICES:
         raise UpstoxError('Only NIFTY/SENSEX supported')
-    if not (now.weekday()<5 and dt.time(9,15)<=now.time()<dt.time(15,25)):
+    # Owner cron fires at 09:07 IST to beat the market open; wait up to 20 min
+    # for 09:15 before refusing, so an early dispatch is harmless. After 15:25
+    # we still refuse (session too late to be useful).
+    if now.weekday()>=5:
+        raise UpstoxError('Weekend start refused')
+    if now.time()<dt.time(9,15):
+        wait_seconds = (dt.datetime.combine(now.date(), dt.time(9,15),
+                                            tzinfo=now.tzinfo) - now).total_seconds()
+        if wait_seconds > 20*60:
+            raise UpstoxError('Start more than 20 minutes before 09:15; refusing')
+        print(f'Waiting {int(wait_seconds)}s for 09:15 IST market open',flush=True)
+        sleep(max(0, wait_seconds))
+        now=clock().astimezone(IST)
+    if not (dt.time(9,15)<=now.time()<dt.time(15,25)):
         raise UpstoxError('Start between 09:15 and 15:25 IST on a weekday')
     if args.poll_seconds<10:
         raise UpstoxError('Advanced REST chain polling must be >= 10 seconds')
