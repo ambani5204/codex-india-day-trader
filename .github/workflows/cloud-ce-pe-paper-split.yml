@@ -75,6 +75,7 @@ jobs:
           PAPER_SESSION_END: "1220"
           PAPER_FLAT_BY: "1215"
           ALGOBANI_ENABLE_STRATEGIES: "ALL"
+          ALGOBANI_CAPITAL_INR: "15000"
         run: bash scripts/run_paper_session.sh
       - name: Upload detailed journals ONLY to verified PRIVATE repository
         if: always() && steps.gate.outputs.should_run == 'true' && steps.session.outcome != 'skipped'
@@ -131,6 +132,7 @@ jobs:
           PAPER_SESSION_END: "1522"
           PAPER_FLAT_BY: "1520"
           ALGOBANI_ENABLE_STRATEGIES: "ALL"
+          ALGOBANI_CAPITAL_INR: "15000"
         run: bash scripts/run_paper_session.sh
       - name: Upload detailed journals ONLY to verified PRIVATE repository
         if: always() && steps.session.outcome != 'skipped'
