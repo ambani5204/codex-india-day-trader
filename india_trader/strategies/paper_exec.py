@@ -70,13 +70,21 @@ class Book:
 
 class PaperExecutionEngine:
     def __init__(self, provider, square_off_ist: str = "1505",
-                 clock: Callable[[], dt.datetime] = None):
+                 clock: Callable[[], dt.datetime] = None,
+                 capital_inr: float = 0.0):
+        """`capital_inr`: shared capital pool. 0 = no cap enforcement (research
+        mode, each strategy's book is independent). > 0 = a new OPEN is BLOCKED
+        when premium*qty + currently-committed premium > capital, to keep paper
+        honest about real-money viability. Nothing is fabricated; blocked trades
+        are logged with reason='INSUFFICIENT_CAPITAL'."""
         self.provider = provider
         self.square_off = hhmm(square_off_ist)
         self.clock = clock
         self.books: Dict[str, Book] = {}
         self.audit: List[dict] = []
         self.global_kill = False
+        self.capital_inr = float(capital_inr)
+        self._committed_inr = 0.0   # sum of entry_premium * qty across all open positions
 
     # ------------------------------------------------------------------ utils
     def _key(self, strategy, underlying):
@@ -126,14 +134,28 @@ class PaperExecutionEngine:
                          action="OPEN_SKIPPED", reason="NO_QUOTE", signal_time=event.bar_time)
             return
         entry = q.ask  # buying the option
+        trade_cost = entry * risk.qty
+        # Capital gate: shared pool across all strategies/markets. Block, never fabricate.
+        if self.capital_inr > 0 and self._committed_inr + trade_cost > self.capital_inr:
+            self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
+                         action="OPEN_BLOCKED", reason="INSUFFICIENT_CAPITAL",
+                         required_inr=round(trade_cost, 2),
+                         committed_inr=round(self._committed_inr, 2),
+                         capital_inr=self.capital_inr,
+                         signal_time=event.bar_time)
+            return
         pos = Position(event.strategy, underlying, event.side, q.symbol, q.exchange, entry,
                        risk.qty, now.isoformat(), entry - risk.sl_points, entry + risk.tp_points, entry)
         b.position = pos
         b.trades_today += 1
+        self._committed_inr += trade_cost
         self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
                      action="OPEN", grammar=event.grammar(), side=event.side, symbol=q.symbol,
                      exchange=q.exchange, entry_premium=entry, qty=risk.qty,
-                     sl=pos.sl, tp=pos.tp, signal_time=event.bar_time, signal_price=event.price)
+                     sl=pos.sl, tp=pos.tp,
+                     capital_committed_inr=round(trade_cost, 2),
+                     capital_total_committed_inr=round(self._committed_inr, 2),
+                     signal_time=event.bar_time, signal_price=event.price)
 
     def on_tick(self, now: dt.datetime, risk_by: Dict[str, RiskParams]):
         """Check SL/TP/trail/EOD for every open position. risk_by[key]=RiskParams."""
@@ -178,10 +200,16 @@ class PaperExecutionEngine:
         fees = option_fees(pos.entry, max(exit_prem, 0.05), pos.qty, pos.exchange, "UPSTOX")["total"]
         net = round(gross - fees, 2)
         b.realized_pnl = round(b.realized_pnl + net, 2)
+        # Release committed capital back to the shared pool.
+        freed = pos.entry * pos.qty
+        self._committed_inr = max(0.0, self._committed_inr - freed)
         self._record(ts=now.isoformat(), strategy=pos.strategy, underlying=underlying,
                      action="CLOSE", exit_type=reason, symbol=pos.symbol, entry_premium=pos.entry,
                      exit_premium=exit_prem, qty=pos.qty, gross_pnl=round(gross, 2), fees=fees,
-                     net_pnl=net, day_realized=b.realized_pnl, signal_time=signal_time)
+                     net_pnl=net, day_realized=b.realized_pnl,
+                     capital_freed_inr=round(freed, 2),
+                     capital_total_committed_inr=round(self._committed_inr, 2),
+                     signal_time=signal_time)
         b.position = None
         self._apply_day_caps(b, pos.strategy, underlying, now)
 

@@ -77,7 +77,14 @@ def run():
     api = UpstoxReader()
     records = load_today_master("trader/upstox_instruments.json", now.date())
     enabled = resolve_enabled(os.environ.get("ALGOBANI_ENABLE_STRATEGIES", "ALL"))
-    engine = PaperExecutionEngine(LiveUpstoxProvider(api, records, now.date()))
+    # Capital gate: OFF by default for paper research — owner's rule, so no
+    # strategy is ever blocked from firing its signal during the 60-session
+    # proof window (CHG-20261201-1200). Opt in for real-money runs by setting
+    # ALGOBANI_CAPITAL_INR > 0; then PaperExecutionEngine enforces a shared
+    # pool and OPEN_BLOCKS over-commitments with reason=INSUFFICIENT_CAPITAL.
+    capital = float(os.environ.get("ALGOBANI_CAPITAL_INR", "0"))
+    engine = PaperExecutionEngine(LiveUpstoxProvider(api, records, now.date()),
+                                  capital_inr=capital)
     suite = SuiteRunner(engine, enabled, RISK)
     OUT.mkdir(parents=True, exist_ok=True)
     journal = OUT / (str(now.date()) + ".jsonl")
@@ -88,7 +95,9 @@ def run():
     last = {}
     with journal.open("x") as f:
         f.write(json.dumps({"event": "SESSION_START", "session": "strategy_suite",
-                            "market": "BOTH", "capital": 15000, "mode": "PAPER_ONLY_NO_ORDERS",
+                            "market": "BOTH",
+                            "capital": capital if capital > 0 else "UNCAPPED_PAPER_RESEARCH",
+                            "mode": "PAPER_ONLY_NO_ORDERS",
                             "enabled": enabled, "timestamp": now.isoformat()}) + "\n")
         f.flush()
         while dt.datetime.now(IST).time() < end:
