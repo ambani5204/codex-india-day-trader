@@ -98,6 +98,13 @@
   .tag.kill{background:#3a2410;color:var(--amber)}
   .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
   .empty{color:var(--faint);text-align:center;padding:34px 10px;font-size:12.5px}
+  .chiprow{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px 0;margin:0}
+  .chiprow .chip{background:var(--chip);border:1px solid var(--line);color:var(--mut);
+    font-weight:700;font-size:11.5px;padding:7px 14px;border-radius:999px;cursor:pointer;flex-shrink:0;white-space:nowrap}
+  .chiprow .chip.on{background:#13213d;border-color:#28457d;color:var(--blue)}
+  .dlrow{display:flex;justify-content:space-between;align-items:center;background:#0a1120;border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;font-size:12px}
+  .dlrow .k{color:var(--mut)} .dlrow a{color:var(--blue);text-decoration:none;font-weight:700;font-size:11.5px}
   /* strategy settings detail */
   .setline{display:flex;justify-content:space-between;font-size:11.5px;padding:7px 0;border-bottom:1px solid #161e2c}
   .setline:last-child{border:none}.setline .k{color:var(--faint)}.setline .v{font-weight:700;font-variant-numeric:tabular-nums}
@@ -128,31 +135,6 @@
   <main>
     <!-- DASHBOARD -->
     <section class="view on" id="v-dash">
-      <!-- First Goal progress block (company north-star metric) -->
-      <h2 class="sec">First Goal · 60-session proof-of-edge</h2>
-      <div class="card" style="padding:13px 13px">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-          <div><div class="sname"><span id="fgCount">0</span> / 60 sessions counted</div>
-            <div class="smeta" id="fgMeta">needs ≥60% GREEN/FLAT · net ≥ ₹0 · dd ≤ ₹2000</div></div>
-          <div style="text-align:right"><span class="pill p-off" id="fgPill" style="font-size:10px;padding:4px 9px">IN PROGRESS</span></div>
-        </div>
-        <!-- progress bar -->
-        <div style="position:relative;height:14px;border-radius:7px;overflow:hidden;background:#0a1120;border:1px solid var(--line)">
-          <div id="fgFill" style="position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--blue);transition:width .6s ease"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--faint)">
-          <span>session 1</span><span id="fgStats">—</span><span>60</span>
-        </div>
-      </div>
-
-      <!-- Session strip: last 10 chips -->
-      <h2 class="sec">Last 10 sessions</h2>
-      <div class="card" style="padding:12px 13px">
-        <div id="sessStrip" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px">
-          <div class="empty" style="padding:4px 0;font-size:11.5px">No sessions yet</div>
-        </div>
-      </div>
-
       <!-- Equity curve -->
       <h2 class="sec">Equity curve · cumulative net P&L</h2>
       <div class="card" style="padding:13px 13px">
@@ -242,40 +224,95 @@
       </div>
 
       <h2 class="sec">Strategy P&L · today</h2>
-      <div class="strat" id="stratPnl"></div>
+      <div class="scroll"><table class="tbl"><thead><tr>
+        <th>Strategy</th><th class="r">Trades</th><th class="r">P&L</th></tr></thead>
+        <tbody id="stratPnlBody"></tbody></table></div>
     </section>
 
     <!-- SIGNALS -->
     <section class="view" id="v-sig">
       <h2 class="sec">Signals</h2>
+      <div class="chiprow" data-view="sig">
+        <button class="chip on" data-r="today">Today</button>
+        <button class="chip" data-r="yday">Yesterday</button>
+        <button class="chip" data-r="7d">7D</button>
+        <button class="chip" data-r="all">All</button>
+      </div>
       <div class="scroll"><table class="tbl"><thead><tr>
         <th>Time</th><th>Symbol</th><th>Strike</th><th>Type</th><th>Px</th></tr></thead>
         <tbody id="sigBody"></tbody></table></div>
+      <div id="sigNote" class="empty" style="margin-top:8px"></div>
     </section>
 
     <!-- ORDERS -->
     <section class="view" id="v-ord">
       <h2 class="sec">Orders</h2>
-      <div class="scroll"><table class="tbl"><thead><tr>
-        <th>Symbol</th><th class="r">Entry</th><th class="r">LTP</th><th class="r">SL</th><th class="r">TP</th>
-        <th class="r">P&L</th><th>Reason</th></tr></thead>
-        <tbody id="ordBody"></tbody></table></div>
-    </section>
-
-    <!-- HISTORY -->
-    <section class="view" id="v-hist">
-      <h2 class="sec">Trade history</h2>
+      <div class="chiprow" data-view="ord">
+        <button class="chip on" data-r="today">Today</button>
+        <button class="chip" data-r="yday">Yesterday</button>
+        <button class="chip" data-r="7d">7D</button>
+        <button class="chip" data-r="all">All</button>
+      </div>
       <div class="scroll"><table class="tbl"><thead><tr>
         <th>Time</th><th>Strategy</th><th>Symbol</th><th class="r">In</th><th class="r">Out</th>
         <th>Exit</th><th class="r">P&L</th></tr></thead>
-        <tbody id="histBody"></tbody></table></div>
+        <tbody id="ordBody"></tbody></table></div>
+      <div id="ordNote" class="empty" style="margin-top:8px"></div>
     </section>
 
-    <!-- STRATEGIES -->
-    <section class="view" id="v-strat">
-      <h2 class="sec">Strategies &amp; settings</h2>
-      <div class="strat" id="stratCfg"></div>
-      <button class="kill" id="killBtn">⛔ GLOBAL KILL SWITCH</button>
+    <!-- REPORTS (date range + session list + equity + downloads) -->
+    <section class="view" id="v-rep">
+      <h2 class="sec">Reports · performance</h2>
+      <div class="chiprow" data-view="rep">
+        <button class="chip" data-r="today">Today</button>
+        <button class="chip" data-r="yday">Yesterday</button>
+        <button class="chip" data-r="7d">7D</button>
+        <button class="chip on" data-r="all">All</button>
+      </div>
+
+      <!-- summary cell row (3) -->
+      <div class="day" style="margin-top:0">
+        <div class="cell"><div class="k">Sessions</div><div class="v" id="repSessions">0</div></div>
+        <div class="cell"><div class="k">Net P&L</div><div class="v" id="repNet">₹0</div></div>
+        <div class="cell"><div class="k">Trades</div><div class="v" id="repTrades">0</div></div>
+      </div>
+
+      <!-- equity curve (small) -->
+      <h2 class="sec">Equity curve</h2>
+      <div class="card" style="padding:12px">
+        <svg id="repEqSvg" viewBox="0 0 320 70" style="width:100%;height:70px;display:block" preserveAspectRatio="none">
+          <line id="repEqZero" x1="0" x2="320" y1="35" y2="35" stroke="var(--mut)" stroke-opacity=".3" stroke-dasharray="2 3"/>
+          <path id="repEqPath" fill="none" stroke="var(--blue)" stroke-width="1.6" />
+        </svg>
+      </div>
+
+      <!-- per-session list -->
+      <h2 class="sec">Sessions</h2>
+      <div class="scroll"><table class="tbl"><thead><tr>
+        <th>Date</th><th>Verdict</th><th class="r">Net</th><th class="r">Trades</th></tr></thead>
+        <tbody id="repRows"></tbody></table></div>
+    </section>
+
+    <!-- MORE (sub-tabs: Strategies / Downloads) -->
+    <section class="view" id="v-more">
+      <h2 class="sec">More</h2>
+      <div class="chiprow" id="moreTabs" data-view="more">
+        <button class="chip on" data-r="strat">Strategies</button>
+        <button class="chip" data-r="dl">Downloads</button>
+      </div>
+      <!-- MORE / Strategies -->
+      <div id="moreStrat">
+        <div class="strat" id="stratCfg"></div>
+        <button class="kill" id="killBtn">⛔ GLOBAL KILL SWITCH</button>
+      </div>
+      <!-- MORE / Downloads -->
+      <div id="moreDl" style="display:none">
+        <div class="card" style="padding:12px 13px">
+          <div class="sname">Download &amp; links</div>
+          <div class="smeta" style="margin-top:2px">Public aggregate only (per policy). Per-trade detail for past dates stays private.</div>
+          <div id="dlList" style="margin-top:12px;display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -283,8 +320,8 @@
     <button class="tab on" data-v="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dash</button>
     <button class="tab" data-v="sig"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Signals</button>
     <button class="tab" data-v="ord"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Orders</button>
-    <button class="tab" data-v="hist"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>History</button>
-    <button class="tab" data-v="strat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 2h-5l-.4 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L2.9 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.3-1a7 7 0 0 0 1.7 1L9.5 22h5l.4-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z"/></svg>Strategy</button>
+    <button class="tab" data-v="rep"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9m4 11V4m4 16V12m4 8V7"/></svg>Reports</button>
+    <button class="tab" data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
   </nav>
 </div>
 
@@ -324,15 +361,17 @@ const cls = n => n>0?"pos":n<0?"neg":"";
 document.getElementById("today").textContent =
   new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
 
-// strategy P&L cards
-document.getElementById("stratPnl").innerHTML = stratPnl.map(s=>`
-  <div class="srow"><div class="sL">
-    <div class="sname">${s.name}
-      <span class="pill ${s.tag[1]}">${s.tag[0]}</span>
-      <span class="pill ${s.verdict[1]}">${s.verdict[0]}</span></div>
-    <div class="smeta">${s.trades} trades · win ${s.wr}</div></div>
-    <div class="sR"><div class="spnl ${cls(s.pnl)}">${s.pnl?money(s.pnl):"—"}</div></div>
-  </div>`).join("");
+// strategy P&L — compact table (name · trades · P&L). No verdict tags; those
+// are editorial opinion and belong in the Reports/More section, not the live
+// P&L view. Owner rule: show only what the strategy actually did today.
+function renderStratPnl(rows){
+  document.getElementById("stratPnlBody").innerHTML = (rows && rows.length ? rows : stratPnl).map(s=>{
+    const pnlTxt = s.pnl ? money(s.pnl) : "—";
+    return `<tr><td>${s.name}</td><td class="r mono">${s.trades||0}</td>
+      <td class="r mono ${cls(s.pnl)}">${pnlTxt}</td></tr>`;
+  }).join("");
+}
+renderStratPnl();
 
 // signals
 document.getElementById("sigBody").innerHTML = signals.length? signals.map(r=>{
@@ -418,6 +457,54 @@ tabs.forEach(tb=>tb.onclick=()=>{
   document.querySelector("main").scrollTop=0;
 });
 
+// ---- date-chip rows (industry-standard preset filter) ----
+function _activeRange(view){
+  const row = document.querySelector('.chiprow[data-view="'+view+'"]');
+  if (!row) return null;
+  const on = row.querySelector(".chip.on");
+  return on ? on.dataset.r : null;
+}
+document.querySelectorAll(".chiprow").forEach(row=>{
+  row.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    row.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+    c.classList.add("on");
+    const view = row.dataset.view, r = c.dataset.r;
+    if (view === "rep") renderReports(r);
+    else if (view === "more") {
+      document.getElementById("moreStrat").style.display = (r==="strat")?"block":"none";
+      document.getElementById("moreDl").style.display  = (r==="dl")?"block":"none";
+    } else {
+      // signals / orders — show note that past-date per-trade detail is private.
+      renderListForRange(view, r);
+    }
+  });
+});
+
+function renderListForRange(view, range){
+  const noteId = view === "sig" ? "sigNote" : "ordNote";
+  const bodyId = view === "sig" ? "sigBody" : "ordBody";
+  const el = document.getElementById(noteId);
+  const body = document.getElementById(bodyId);
+  if (range === "today") { if (el) el.textContent = ""; return; }
+  // Past-date detail is not in the public feed — honest message.
+  if (body) body.innerHTML = `<tr><td colspan="7" class="empty">Per-trade detail for ${range.toUpperCase()} is kept private (policy). See Reports for date-range summaries, or More → Downloads.</td></tr>`;
+  if (el) el.textContent = "";
+}
+
+// ---- Downloads sub-tab content (links to raw feeds + APK) ----
+(function renderDownloads(){
+  const items = [
+    ["Session feed (data.json)", RAW+"data.json"],
+    ["Goal verdict (goal_check.json)", RAW+"goal_check.json"],
+    ["Weekly report (weekly_report.json)", RAW+"weekly_report.json"],
+    ["First-Goal scorecard (first_goal_report.json)", RAW+"first_goal_report.json"],
+    ["First-Goal (markdown)", RAW+"first_goal_report.md"],
+    ["Android APK (debug)", "https://github.com/ambani5204/codex-india-day-trader/releases/download/monitor-apk/algobani-monitor-debug.apk"],
+  ];
+  document.getElementById("dlList").innerHTML = items.map(([name,url])=>
+    `<div class="dlrow"><span class="k">${name}</span><a href="${url}" target="_blank" rel="noopener">Open</a></div>`).join("");
+})();
+
 // ---- LIVE data: load the published feed; no sample data anywhere ----
 const VERDICT = {            // honest backtest verdicts, keyed by strategy name
   "EMA9_EMA15_20DEG_85BODY":["EDGE","p-win"], "EMA_9_15":["EDGE","p-win"],
@@ -457,18 +544,12 @@ function applyLive(d){
     document.getElementById("dWin").textContent=d.day.win_rate||"—";
   }
   if(Array.isArray(d.strategies)){
-    // When the feed has traded strategies, show those; otherwise keep the full
-    // roster with real zeros (never fabricated numbers).
+    // Compact table: name, trades, P&L. When feed has traded strategies show
+    // those; otherwise the full roster with real zeros.
     const rows = d.strategies.length
-      ? d.strategies.map(s=>({name:s.name, pnl:s.pnl, trades:s.trades, wr:s.win, verdict:VERDICT[s.name]||["",""], tag:null}))
+      ? d.strategies.map(s=>({name:s.name, pnl:s.pnl, trades:s.trades}))
       : stratPnl;
-    document.getElementById("stratPnl").innerHTML = rows.map(s=>{
-      const v=s.verdict||["",""];
-      return `<div class="srow"><div class="sL"><div class="sname">${s.name}
-        ${s.tag?`<span class="pill ${s.tag[1]}">${s.tag[0]}</span>`:""}
-        ${v[0]?`<span class="pill ${v[1]}">${v[0]}</span>`:""}</div>
-        <div class="smeta">${s.trades} trades · win ${s.wr}</div></div>
-        <div class="sR"><div class="spnl ${cls(s.pnl)}">${s.pnl?money(s.pnl):"—"}</div></div></div>`;}).join("");
+    renderStratPnl(rows);
   }
   if(Array.isArray(d.signals)) document.getElementById("sigBody").innerHTML = d.signals.length?
     d.signals.map(r=>{const t=String(r[3]).toLowerCase().includes("pe")||String(r[3]).startsWith("sell")?"pe":"ce";
@@ -522,75 +603,111 @@ function updateGoal(status, day){
   document.getElementById("goalWeek").textContent = status==="NO_SESSION" ? "—" : "see weekly report";
 }
 
-// ---- First Goal block, session strip, equity curve (reads first_goal_report.json) ----
-function renderFirstGoal(fg){
-  const sc = fg.scorecard || {}; const sessions = fg.sessions || [];
-  const n = sc.sessions_counted||0, goal = sc.target_sessions||60;
-  document.getElementById("fgCount").textContent = n;
-  const gfPct = sc.green_flat_pct||0;
-  document.getElementById("fgStats").textContent =
-    `${sc.green||0} GREEN · ${sc.flat||0} FLAT · ${sc.red||0} RED · ${sc.stop_hit||0} STOP · GREEN+FLAT ${gfPct}%`;
-  const pct = Math.max(2, 100*n/goal);
-  const fill = document.getElementById("fgFill");
-  fill.style.width = pct + "%";
-  const met = sc.bar_met;
-  fill.style.background = met ? "var(--green)" : (gfPct<60 && n>=5 ? "var(--red)" : "var(--blue)");
-  const pill = document.getElementById("fgPill");
-  pill.textContent = met ? "GOAL MET ✓" : `${goal-n} TO GO`;
-  pill.className = "pill " + (met?"p-win":"p-off");
-  document.getElementById("fgMeta").textContent =
-    n===0 ? "waiting for session 1 · needs ≥60% GREEN/FLAT · net ≥ ₹0 · dd ≤ ₹2000"
-          : (sc.bar_detail && sc.bar_detail.length ? "blockers: " + sc.bar_detail.join(" · ")
-                                                   : "on track");
+// ---- First Goal data → dashboard equity curve + Reports tab ----
+// Session strip & first-goal block removed per owner (2026-12-01).
+// Keeps a cache so chip filtering on Reports works without a re-fetch.
+let _fgCache = null;
 
-  // session strip (last 10)
-  const strip = document.getElementById("sessStrip");
-  const recent = sessions.filter(s=>s.verdict && s.verdict!=="NO_DATA").slice(-10);
-  if (!recent.length) {
-    strip.innerHTML = `<div class="empty" style="padding:4px 0;font-size:11.5px">No sessions counted yet</div>`;
+function _filterSessions(sessions, range){
+  // range: "today" | "yday" | "7d" | "all"
+  if (!sessions || !sessions.length) return [];
+  if (range === "all") return sessions.slice();
+  const todayStr = new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+  if (range === "today") return sessions.filter(s=>s.date===todayStr);
+  if (range === "yday") {
+    const y = new Date(); y.setDate(y.getDate()-1);
+    const yStr = y.toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+    return sessions.filter(s=>s.date===yStr);
+  }
+  if (range === "7d") {
+    const c = new Date(); c.setDate(c.getDate()-7);
+    const cStr = c.toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+    return sessions.filter(s=>s.date >= cStr);
+  }
+  return sessions;
+}
+
+function renderReports(range){
+  const fg = _fgCache; if (!fg) return;
+  const all = (fg.sessions || []).filter(s=>s.verdict && s.verdict!=="NO_DATA");
+  const picked = _filterSessions(all, range);
+  // summary tiles
+  const net = picked.reduce((a,s)=>a+(s.net_pnl||0),0);
+  const trades = picked.reduce((a,s)=>a+(s.trades||0),0);
+  document.getElementById("repSessions").textContent = picked.length;
+  const netEl = document.getElementById("repNet");
+  netEl.textContent = net ? money(net) : "₹0";
+  netEl.className = "v " + cls(net);
+  document.getElementById("repTrades").textContent = trades;
+  // mini equity curve for the picked range
+  _drawEquity("repEqSvg","repEqPath","repEqZero", picked, 320, 70);
+  // session list
+  const body = document.getElementById("repRows");
+  if (!picked.length) {
+    body.innerHTML = `<tr><td colspan="4" class="empty">No sessions in this range</td></tr>`;
   } else {
-    const VC = {GREEN:"var(--green)",FLAT:"var(--mut)",RED:"var(--red)",STOP_HIT:"var(--amber)"};
-    strip.innerHTML = recent.map(s=>{
-      const c = VC[s.verdict]||"var(--faint)";
-      const d = (s.date||"").slice(5); // MM-DD
-      return `<div title="${s.date} · ${s.verdict} · ₹${(s.net_pnl||0).toLocaleString('en-IN',{signDisplay:'always'})}" style="background:${c};color:#06101f;font-weight:800;font-size:10px;padding:4px 7px;border-radius:7px;line-height:1">${d}</div>`;
+    const VC = {GREEN:"p-win",FLAT:"p-off",RED:"p-lose",STOP_HIT:"p-lose"};
+    body.innerHTML = picked.slice().reverse().map(s=>{
+      const v = s.verdict; const kl = VC[v]||"p-off";
+      return `<tr><td class="mono">${s.date}</td>
+        <td><span class="pill ${kl}">${v}</span></td>
+        <td class="r mono ${cls(s.net_pnl)}">${s.net_pnl ? money(s.net_pnl) : "—"}</td>
+        <td class="r mono">${s.trades||0}</td></tr>`;
     }).join("");
   }
+}
 
-  // equity curve
-  const svg=document.getElementById("eqSvg"); const path=document.getElementById("eqPath");
+function _drawEquity(svgId, pathId, zeroId, counted, w, h){
+  const path = document.getElementById(pathId);
+  if (!counted.length) { path.setAttribute("d",""); return; }
+  let cum=0; const pts = counted.map(s=>{cum += s.net_pnl||0; return cum;});
+  const mn=Math.min(0, ...pts), mx=Math.max(0, ...pts);
+  const pad=Math.max(100, (mx-mn)*0.15); const lo=mn-pad, hi=mx+pad, span=hi-lo||1;
+  const xs = pts.map((_,i)=> counted.length===1 ? w/2 : (i/(counted.length-1))*w);
+  const ys = pts.map(p=> h - (p-lo)/span*h);
+  const d = xs.map((x,i)=>`${i?'L':'M'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(" ");
+  path.setAttribute("d", d);
+  const zY = h - (0-lo)/span*h;
+  const zero = document.getElementById(zeroId);
+  if (zero) { zero.setAttribute("y1", zY.toFixed(1)); zero.setAttribute("y2", zY.toFixed(1)); }
+  const last = pts[pts.length-1];
+  path.setAttribute("stroke", last>0?"var(--green)":last<0?"var(--red)":"var(--blue)");
+}
+
+function renderFirstGoal(fg){
+  _fgCache = fg;
+  const sessions = fg.sessions || [];
+  const counted = sessions.filter(s=>s.verdict && s.verdict!=="NO_DATA");
+
+  // Dash equity curve (small, always ALL sessions)
+  const path=document.getElementById("eqPath"); if (!path) return;
   const endDot=document.getElementById("eqEndDot"); const first=document.getElementById("eqFirst");
   const last=document.getElementById("eqLast"); const note=document.getElementById("eqNote");
   const endTxt=document.getElementById("eqEnd");
-  const counted = sessions.filter(s=>s.verdict && s.verdict!=="NO_DATA");
   if (counted.length < 1) {
     path.setAttribute("d",""); endDot.style.display="none"; endTxt.textContent="—";
     first.textContent="—"; last.textContent="—"; note.textContent="starts after session 1";
-    return;
+  } else {
+    _drawEquity("eqSvg","eqPath","eqZero", counted, 320, 90);
+    let cum=0; const pts = counted.map(s=>{cum+=s.net_pnl||0;return cum;});
+    const lastCum = pts[pts.length-1];
+    // end dot position
+    const mn=Math.min(0,...pts), mx=Math.max(0,...pts);
+    const pad=Math.max(100,(mx-mn)*0.15); const lo=mn-pad, hi=mx+pad, span=hi-lo||1;
+    const xN = counted.length===1 ? 320/2 : 320;
+    const yN = 90 - (lastCum-lo)/span*90;
+    endDot.style.display="block";
+    endDot.setAttribute("cx", xN.toFixed(1)); endDot.setAttribute("cy", yN.toFixed(1));
+    endDot.setAttribute("fill", lastCum>0?"var(--green)":lastCum<0?"var(--red)":"var(--blue)");
+    endTxt.textContent = `₹${lastCum.toLocaleString('en-IN',{signDisplay:'always'})}`;
+    endTxt.className = "idxpx mono " + (lastCum>0?"pos":lastCum<0?"neg":"");
+    first.textContent = counted[0].date.slice(5);
+    last.textContent = counted[counted.length-1].date.slice(5);
+    note.textContent = `${counted.length} session${counted.length===1?"":"s"}`;
   }
-  let cum=0; const points=counted.map(s=>{cum += s.net_pnl||0; return cum;});
-  const mn=Math.min(0, ...points), mx=Math.max(0, ...points);
-  const pad=Math.max(100, (mx-mn)*0.15); const lo=mn-pad, hi=mx+pad, span=hi-lo||1;
-  const w=320, h=90;
-  const xs = points.map((_,i) => counted.length===1 ? w/2 : (i/(counted.length-1))*w);
-  const ys = points.map(p => h - (p-lo)/span*h);
-  const d = xs.map((x,i)=>`${i?'L':'M'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(" ");
-  path.setAttribute("d", d);
-  // zero line
-  const zeroY = h - (0-lo)/span*h;
-  document.getElementById("eqZero").setAttribute("y1", zeroY.toFixed(1));
-  document.getElementById("eqZero").setAttribute("y2", zeroY.toFixed(1));
-  endDot.style.display="block";
-  endDot.setAttribute("cx", xs[xs.length-1].toFixed(1));
-  endDot.setAttribute("cy", ys[ys.length-1].toFixed(1));
-  const lastCum = points[points.length-1];
-  endDot.setAttribute("fill", lastCum>0?"var(--green)":lastCum<0?"var(--red)":"var(--blue)");
-  path.setAttribute("stroke", lastCum>0?"var(--green)":lastCum<0?"var(--red)":"var(--blue)");
-  endTxt.textContent = `₹${lastCum.toLocaleString('en-IN',{signDisplay:'always'})}`;
-  endTxt.className = "idxpx mono " + (lastCum>0?"pos":lastCum<0?"neg":"");
-  first.textContent = counted[0].date.slice(5);
-  last.textContent = counted[counted.length-1].date.slice(5);
-  note.textContent = `${counted.length} session${counted.length===1?"":"s"}`;
+
+  // Reports tab redraw (defaults to "All")
+  renderReports(_activeRange("rep") || "all");
 }
 
 // raw.githubusercontent.com = direct file, no 302 redirect, works in Android WebView.
