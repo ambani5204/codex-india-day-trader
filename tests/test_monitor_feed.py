@@ -115,3 +115,46 @@ class ZeroTradeDiagnostic(unittest.TestCase):
         ])
         r = monitor_feed.build(d, "2026-12-02")
         self.assertIsNone(r["day"]["trades_zero_reason"])
+
+
+class StrategyAttribution(unittest.TestCase):
+    def _journal(self, rows):
+        import json, tempfile
+        from pathlib import Path
+        d = Path(tempfile.mkdtemp())
+        with (d / "2026-11-30_N_x.jsonl").open("w") as f:
+            for r in rows:
+                f.write(json.dumps(r) + "\n")
+        return str(d)
+
+    def test_closed_trade_with_strategy_field_wins(self):
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
+            {"event": "OPTION_PAPER_CLOSED", "session": "s", "strategy": "EMA_9_15",
+             "entry_price": 100, "exit_price": 110, "net_pnl_inr": 100},
+        ])
+        r = monitor_feed.build(d, "2026-11-30")
+        self.assertEqual(r["strategies"][0]["name"], "EMA_9_15")
+
+    def test_closed_trade_without_strategy_inherits_from_signal(self):
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
+            {"event": "INDEX_SIGNAL", "session": "s", "strategy": "MEAN_REVERSION",
+             "time": "2026-11-30T12:30:00+05:30"},
+            # Legacy worker's close has no "strategy" field
+            {"event": "PAPER_TRADE_CLOSED", "session": "s",
+             "entry_price": 100, "exit_price": 95, "net_pnl_inr": -383},
+        ])
+        r = monitor_feed.build(d, "2026-11-30")
+        self.assertEqual(r["strategies"][0]["name"], "MEAN_REVERSION")
+        self.assertNotIn("legacy", [s["name"] for s in r["strategies"]])
+
+    def test_no_signal_fallback_shows_human_readable_label(self):
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "N", "capital": 1, "mode": "p"},
+            {"event": "PAPER_TRADE_CLOSED", "session": "s",
+             "entry_price": 100, "exit_price": 95, "net_pnl_inr": -100},
+        ])
+        r = monitor_feed.build(d, "2026-11-30")
+        # No prior signal, no strategy field -> labelled plainly, not "legacy"
+        self.assertEqual(r["strategies"][0]["name"], "Legacy CE/PE worker")
