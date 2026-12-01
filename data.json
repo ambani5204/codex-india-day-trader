@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-01T09:24:42",
+  "generated_at": "2026-12-01T09:53:20",
   "session_date": "2026-12-01",
-  "status": "RUNNING",
+  "status": "COMPLETE",
   "source": "LIVE",
   "day": {
     "net_pnl": 0,
     "trades": 0,
     "win_rate": "\u2014",
-    "trades_zero_reason": null
+    "trades_zero_reason": "SIGNALS_BLOCKED"
   },
   "strategies": [],
   "signals": [],
