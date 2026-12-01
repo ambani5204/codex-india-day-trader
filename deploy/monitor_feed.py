@@ -71,6 +71,12 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
     closed = []          # (time, strategy, symbol, entry, exit, reason, pnl)
     signals = []         # [time, symbol, strike, type, px]
     by_strat = {}        # strategy -> [pnl,...]
+    # Aggregate-only per-strategy counts for the Signals/Orders tabs.
+    # These are SAFE to publish publicly: counts + strategy name + market, no
+    # per-trade prices/strikes/order IDs. Give the user a useful view without
+    # leaking per-trade detail from a public GitHub repo.
+    sig_counts = {}      # strategy -> {"count": int, "markets": set, "last_hhmm": str}
+    order_counts = {}    # strategy -> {"opens": int, "closes": int, "blocked": int}
     # Track the most recent per-session signal strategy. When a CLOSED event
     # from the legacy CE/PE worker has no `strategy` field of its own, attribute
     # it to the strategy that fired the signal preceding it in the same session.
@@ -85,6 +91,20 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         sess = e.get("session") or "default"
         if ev in SIGNAL_EVENTS and e.get("strategy"):
             last_signal_strat_by_session[sess] = str(e.get("strategy"))
+            s = str(e.get("strategy"))
+            row = sig_counts.setdefault(s, {"count": 0, "markets": set(), "last_hhmm": ""})
+            row["count"] += 1
+            if e.get("market"): row["markets"].add(str(e.get("market")))
+            row["last_hhmm"] = _short_time(_first(e, ("time", "timestamp"), ""))[:5]
+        if ev in ("STRATEGY_DECISION", "OPEN", "OPTION_PAPER_OPENED"):
+            s = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
+            order_counts.setdefault(s, {"opens":0,"closes":0,"blocked":0})["opens"] += 1
+        if ev == "STRUCTURE_REJECTED" or ev == "SIGNAL_REJECTED" or ev == "OPEN_BLOCKED":
+            s = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
+            order_counts.setdefault(s, {"opens":0,"closes":0,"blocked":0})["blocked"] += 1
+        if ev in CLOSED_EVENTS or (ev == "SUITE_AUDIT" and e.get("action") == "CLOSE"):
+            s = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
+            order_counts.setdefault(s, {"opens":0,"closes":0,"blocked":0})["closes"] += 1
         if ev == "SUITE_AUDIT" and e.get("action") == "CLOSE":
             p = _pnl(e)
             strat = str(e.get("strategy", "?"))
@@ -159,9 +179,23 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         "signals": signals[-25:],
         "history": [[t, s, sym, i, o, r, (round(p, 2) if p is not None else None)]
                     for (t, s, sym, i, o, r, p) in closed[-40:]],
+        # SAFE-to-publish aggregate counts — per strategy only, no per-trade rows.
+        # The Signals/Orders tabs consume these in public mode so they are useful
+        # (not empty) without ever leaking per-trade detail to the public repo.
+        "signals_by_strategy": [
+            {"strategy": s, "count": r["count"],
+             "markets": sorted(list(r["markets"])),
+             "last_hhmm": r["last_hhmm"]}
+            for s, r in sorted(sig_counts.items())
+        ],
+        "orders_by_strategy": [
+            {"strategy": s, "opens": r["opens"], "closes": r["closes"], "blocked": r["blocked"]}
+            for s, r in sorted(order_counts.items())
+        ],
     }
     if public:
-        # Policy: public feed is AGGREGATE ONLY (no per-trade signals/history).
+        # Public feed = aggregate-only. Per-trade signals/history arrays stripped;
+        # the per-strategy counts above remain (safe + useful in the app).
         out["signals"] = []
         out["history"] = []
         out["detail_private"] = True
