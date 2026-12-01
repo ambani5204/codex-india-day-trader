@@ -229,9 +229,9 @@
         <tbody id="stratPnlBody"></tbody></table></div>
     </section>
 
-    <!-- SIGNALS -->
+    <!-- SIGNALS: per-strategy counts for the selected day (aggregate; per-trade stays private) -->
     <section class="view" id="v-sig">
-      <h2 class="sec">Signals</h2>
+      <h2 class="sec">Signals · per strategy</h2>
       <div class="chiprow" data-view="sig">
         <button class="chip on" data-r="today">Today</button>
         <button class="chip" data-r="yday">Yesterday</button>
@@ -239,14 +239,14 @@
         <button class="chip" data-r="all">All</button>
       </div>
       <div class="scroll"><table class="tbl"><thead><tr>
-        <th>Time</th><th>Symbol</th><th>Strike</th><th>Type</th><th>Px</th></tr></thead>
+        <th>Strategy</th><th>Markets</th><th class="r">Count</th><th class="r">Last</th></tr></thead>
         <tbody id="sigBody"></tbody></table></div>
       <div id="sigNote" class="empty" style="margin-top:8px"></div>
     </section>
 
-    <!-- ORDERS -->
+    <!-- ORDERS: per-strategy opens / closes / blocked (aggregate) -->
     <section class="view" id="v-ord">
-      <h2 class="sec">Orders</h2>
+      <h2 class="sec">Orders · per strategy</h2>
       <div class="chiprow" data-view="ord">
         <button class="chip on" data-r="today">Today</button>
         <button class="chip" data-r="yday">Yesterday</button>
@@ -254,8 +254,7 @@
         <button class="chip" data-r="all">All</button>
       </div>
       <div class="scroll"><table class="tbl"><thead><tr>
-        <th>Time</th><th>Strategy</th><th>Symbol</th><th class="r">In</th><th class="r">Out</th>
-        <th>Exit</th><th class="r">P&L</th></tr></thead>
+        <th>Strategy</th><th class="r">Opens</th><th class="r">Closes</th><th class="r">Blocked</th></tr></thead>
         <tbody id="ordBody"></tbody></table></div>
       <div id="ordNote" class="empty" style="margin-top:8px"></div>
     </section>
@@ -373,28 +372,37 @@ function renderStratPnl(rows){
 }
 renderStratPnl();
 
-// signals
-document.getElementById("sigBody").innerHTML = signals.length? signals.map(r=>{
-  const t = String(r[3]).startsWith("buy")?"ce":"pe";
-  return `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
-    <td><span class="tag ${t}">${r[3]}</span></td><td class="r mono">${r[4]}</td></tr>`;}).join("")
-  : `<tr><td colspan="5" class="empty">No signals yet</td></tr>`;
+// Signals / Orders tabs: start with honest empty-state. Populated from the live
+// feed's per-strategy aggregate counts (signals_by_strategy, orders_by_strategy).
+document.getElementById("sigBody").innerHTML =
+  `<tr><td colspan="4" class="empty">No signals yet</td></tr>`;
+document.getElementById("ordBody").innerHTML =
+  `<tr><td colspan="4" class="empty">No orders yet</td></tr>`;
 
-// orders
-document.getElementById("ordBody").innerHTML = orders.length? orders.map(o=>`
-  <tr><td>${o.sym}</td><td class="r mono">${o.in}</td><td class="r mono">${o.ltp}</td>
-  <td class="r mono">${o.sl}</td><td class="r mono">${o.tp}</td>
-  <td class="r mono ${cls(o.pnl)}">${money(o.pnl)}</td><td>${o.reason}</td></tr>`).join("")
-  : `<tr><td colspan="7" class="empty">No open orders</td></tr>`;
-
-// history
-document.getElementById("histBody").innerHTML = history.length? history.map(r=>{
-  const ex = r[5]==="TP"?"ok":r[5]==="SL"?"fail":"kill";
-  return `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
-    <td class="r mono">${r[3]}</td><td class="r mono">${r[4]}</td>
-    <td><span class="tag ${ex}">${r[5]}</span></td>
-    <td class="r mono ${cls(r[6])}">${money(r[6])}</td></tr>`;}).join("")
-  : `<tr><td colspan="7" class="empty">No closed trades yet</td></tr>`;
+function renderSignalsAgg(rows){
+  const body = document.getElementById("sigBody");
+  if (!rows || !rows.length) {
+    body.innerHTML = `<tr><td colspan="4" class="empty">No signals yet · aggregate only; per-trade detail is private</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(r=>
+    `<tr><td>${r.strategy}</td>
+      <td>${(r.markets||[]).join(", ")||"—"}</td>
+      <td class="r mono">${r.count||0}</td>
+      <td class="r mono">${r.last_hhmm||"—"}</td></tr>`).join("");
+}
+function renderOrdersAgg(rows){
+  const body = document.getElementById("ordBody");
+  if (!rows || !rows.length) {
+    body.innerHTML = `<tr><td colspan="4" class="empty">No orders yet · aggregate only; per-trade detail is private</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(r=>
+    `<tr><td>${r.strategy}</td>
+      <td class="r mono">${r.opens||0}</td>
+      <td class="r mono">${r.closes||0}</td>
+      <td class="r mono">${r.blocked||0}</td></tr>`).join("");
+}
 
 // ---- persistent UI state (toggles, kill switch) survive app restart ----
 // Stored in localStorage so flipping a toggle and closing the app keeps the
@@ -557,18 +565,9 @@ function applyLive(d){
       : stratPnl;
     renderStratPnl(rows);
   }
-  if(Array.isArray(d.signals)) document.getElementById("sigBody").innerHTML = d.signals.length?
-    d.signals.map(r=>{const t=String(r[3]).toLowerCase().includes("pe")||String(r[3]).startsWith("sell")?"pe":"ce";
-      return `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
-      <td><span class="tag ${t}">${r[3]}</span></td><td class="r mono">${r[4]}</td></tr>`;}).join("")
-    : `<tr><td colspan="5" class="empty">No signals yet</td></tr>`;
-  if(Array.isArray(d.history)) document.getElementById("histBody").innerHTML = d.history.length?
-    d.history.map(r=>{const ex=r[5]==="TP"||String(r[5]).includes("TARGET")?"ok":String(r[5]).includes("STOP")||r[5]==="SL"?"fail":"kill";
-      return `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
-      <td class="r mono">${r[3]}</td><td class="r mono">${r[4]}</td>
-      <td><span class="tag ${ex}">${r[5]}</span></td>
-      <td class="r mono ${cls(r[6])}">${r[6]==null?"—":money(r[6])}</td></tr>`;}).join("")
-    : `<tr><td colspan="7" class="empty">No closed trades yet</td></tr>`;
+  // Signals + Orders tabs: use the per-strategy aggregates (safe to publish).
+  renderSignalsAgg(d.signals_by_strategy);
+  renderOrdersAgg(d.orders_by_strategy);
 }
 
 // ---- Goal card: Phase 11 frozen bands (mirrors india_trader/performance_targets.py) ----
