@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T08:18:25",
+  "generated_at": "2026-12-02T09:53:22",
   "session_date": "2026-12-02",
   "status": "COMPLETE",
   "source": "LIVE",
@@ -11,8 +11,18 @@
   },
   "strategies": [],
   "signals": [],
+  "open_positions": [],
   "history": [],
   "signals_by_strategy": [
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "count": 4,
+      "markets": [
+        "NIFTY",
+        "SENSEX"
+      ],
+      "last_hhmm": "14:35"
+    },
     {
       "strategy": "MEAN_REVERSION",
       "count": 2,
@@ -24,15 +34,21 @@
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "count": 6,
+      "count": 7,
       "markets": [
         "NIFTY",
         "SENSEX"
       ],
-      "last_hhmm": "13:45"
+      "last_hhmm": "14:30"
     }
   ],
   "orders_by_strategy": [
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "opens": 3,
+      "closes": 0,
+      "blocked": 8
+    },
     {
       "strategy": "MEAN_REVERSION",
       "opens": 2,
@@ -41,9 +57,9 @@
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "opens": 6,
+      "opens": 7,
       "closes": 0,
-      "blocked": 16
+      "blocked": 19
     }
   ],
   "detail_private": true
