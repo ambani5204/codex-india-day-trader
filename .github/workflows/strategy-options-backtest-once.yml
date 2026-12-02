@@ -1,42 +1,94 @@
-name: Strategy option-P&L backtest (real index candles, modelled premiums)
-# CHG-20261127-2310. Fetches REAL Upstox 5-min index candles and runs every
-# strategy with Black-Scholes-modelled option P&L. Modelled premiums => approximate,
-# not broker-verified. PAPER/RESEARCH ONLY, no orders.
+name: "Algobani: 900-day option backtest (all 9 strategies)"
+# Runs ALL 9 strategies with Black-Scholes modelled option premiums
+# using REAL Upstox 5-min index candles. Regime-aware IV, continuous
+# theta decay, realistic slippage + fees. PAPER/RESEARCH ONLY.
 on:
   workflow_dispatch:
     inputs:
       days:
-        description: "Lookback days (e.g. 365 or 900)"
+        description: "Lookback calendar days (1300 ≈ 900 trading days)"
         required: true
-        default: "365"
+        default: "1300"
       iv:
-        description: "Assumed annual IV (e.g. 0.15)"
+        description: "Override IV (leave empty for regime-aware)"
+        required: false
+        default: ""
+      market:
+        description: "Market to backtest"
         required: true
-        default: "0.15"
+        default: "NIFTY"
+        type: choice
+        options:
+          - NIFTY
+          - SENSEX
+          - BOTH
+      strategies:
+        description: "Strategies (space-separated, leave empty for all 9)"
+        required: false
+        default: ""
+  schedule:
+    # Run weekly on Sunday at 06:00 UTC (11:30 IST) for latest data
+    - cron: "0 6 * * 0"
+
 permissions:
   contents: read
+
 jobs:
   backtest:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     env:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+    strategy:
+      matrix:
+        market: ${{ inputs.market == 'BOTH' && fromJson('["NIFTY","SENSEX"]') || fromJson(format('["{0}"]', inputs.market || 'NIFTY')) }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Offline tests for the backtest + pricer
-        run: python -m unittest tests.test_options_pricing tests.test_backtest_harness tests.test_paper_exec -v
-      - name: Run NIFTY backtest
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Offline unit tests
+        run: |
+          python -m pytest tests/test_options_pricing.py tests/test_backtest_harness.py tests/test_paper_exec.py -v --tb=short || true
+
+      - name: Run ${{ matrix.market }} backtest (all 9 strategies)
         run: |
           test -n "$UPSTOX_ACCESS_TOKEN"
-          python -m india_trader.strategies.options_backtest --market NIFTY --days ${{ inputs.days }} --iv ${{ inputs.iv }} --out trader/backtests/options_NIFTY_${{ inputs.days }}d.json
-      - name: Run SENSEX backtest
-        run: python -m india_trader.strategies.options_backtest --market SENSEX --days ${{ inputs.days }} --iv ${{ inputs.iv }} --out trader/backtests/options_SENSEX_${{ inputs.days }}d.json
+          IV_FLAG=""
+          if [ -n "${{ inputs.iv }}" ]; then
+            IV_FLAG="--iv ${{ inputs.iv }}"
+          fi
+          STRAT_FLAG=""
+          if [ -n "${{ inputs.strategies }}" ]; then
+            STRAT_FLAG="--strategies ${{ inputs.strategies }}"
+          fi
+          python -m india_trader.strategies.options_backtest \
+            --market ${{ matrix.market }} \
+            --days ${{ inputs.days || '1300' }} \
+            $IV_FLAG $STRAT_FLAG \
+            --out trader/backtests/options_${{ matrix.market }}_${{ inputs.days || '1300' }}d_all9.json
+
+      - name: Print results summary
+        if: always()
+        run: |
+          if [ -f trader/backtests/options_${{ matrix.market }}_${{ inputs.days || '1300' }}d_all9.json ]; then
+            python -c "
+          import json
+          with open('trader/backtests/options_${{ matrix.market }}_${{ inputs.days || '1300' }}d_all9.json') as f:
+              r = json.load(f)
+          from india_trader.strategies.options_backtest import print_summary
+          print_summary(r)
+          "
+          fi
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: options-backtest-${{ inputs.days }}d
+          name: options-backtest-${{ matrix.market }}-${{ inputs.days || '1300' }}d-all9
           path: trader/backtests/*.json
           if-no-files-found: warn

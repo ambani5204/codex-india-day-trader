@@ -1,0 +1,8 @@
+# Algobani — India options paper-trading engine
+# Core dependencies (most of the codebase is stdlib-only)
+google-auth>=2.0
+requests>=2.28
+
+# Dev / test dependencies
+pytest>=7
+pytest-cov>=4
