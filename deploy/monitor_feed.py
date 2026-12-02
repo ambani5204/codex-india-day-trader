@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Iterable
 
 CLOSED_EVENTS = {"PAPER_TRADE_CLOSED", "OPTION_PAPER_CLOSED"}
+OPEN_EVENTS = {"PAPER_BUY_FILLED", "OPTION_PAPER_OPENED"}
 PNL_FIELDS = ("net_pnl_inr", "net_pnl", "Total", "total")
 SIGNAL_EVENTS = {"INDEX_SIGNAL"}
 
@@ -71,6 +72,9 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
     closed = []          # (time, strategy, symbol, entry, exit, reason, pnl)
     signals = []         # [time, symbol, strike, type, px]
     by_strat = {}        # strategy -> [pnl,...]
+    # Track open positions: keyed by (session, symbol) → position dict.
+    # An OPEN event creates it; a CLOSE event removes it.
+    open_positions = {}  # (session, symbol) -> {strategy, symbol, entry, sl, tp, qty, time}
     # Aggregate-only per-strategy counts for the Signals/Orders tabs.
     # These are SAFE to publish publicly: counts + strategy name + market, no
     # per-trade prices/strikes/order IDs. Give the user a useful view without
@@ -102,6 +106,35 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         if ev == "STRUCTURE_REJECTED" or ev == "SIGNAL_REJECTED" or ev == "OPEN_BLOCKED":
             s = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
             order_counts.setdefault(s, {"opens":0,"closes":0,"blocked":0})["blocked"] += 1
+        # --- Open position tracking ---
+        if ev in OPEN_EVENTS:
+            sym = e.get("symbol", "")
+            strat = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
+            open_positions[(sess, sym)] = {
+                "strategy": strat, "symbol": sym,
+                "entry": e.get("price", e.get("entry_premium", "")),
+                "sl": e.get("stop", ""), "tp": e.get("target", ""),
+                "qty": e.get("quantity", e.get("qty", "")),
+                "time": _short_time(_first(e, ("timestamp", "time"), "")),
+            }
+        if ev == "SUITE_AUDIT" and e.get("action") == "OPEN":
+            sym = e.get("symbol", "")
+            strat = str(e.get("strategy", "?"))
+            open_positions[(sess, sym)] = {
+                "strategy": strat, "symbol": sym,
+                "entry": e.get("entry_premium", ""),
+                "sl": e.get("sl", ""), "tp": e.get("tp", ""),
+                "qty": e.get("qty", ""),
+                "time": _short_time(_first(e, ("ts", "timestamp"), "")),
+            }
+        # Remove from open when closed
+        if ev in CLOSED_EVENTS:
+            sym = e.get("symbol", "")
+            open_positions.pop((sess, sym), None)
+        if ev == "SUITE_AUDIT" and e.get("action") == "CLOSE":
+            sym = e.get("symbol", "")
+            open_positions.pop((sess, sym), None)
+        # --- End open position tracking ---
         if ev in CLOSED_EVENTS or (ev == "SUITE_AUDIT" and e.get("action") == "CLOSE"):
             s = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
             order_counts.setdefault(s, {"opens":0,"closes":0,"blocked":0})["closes"] += 1
@@ -177,6 +210,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         },
         "strategies": strategies,
         "signals": signals[-25:],
+        "open_positions": list(open_positions.values()),
         "history": [[t, s, sym, i, o, r, (round(p, 2) if p is not None else None)]
                     for (t, s, sym, i, o, r, p) in closed[-40:]],
         # SAFE-to-publish aggregate counts — per strategy only, no per-trade rows.
@@ -198,6 +232,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         # the per-strategy counts above remain (safe + useful in the app).
         out["signals"] = []
         out["history"] = []
+        out["open_positions"] = []
         out["detail_private"] = True
     return out
 

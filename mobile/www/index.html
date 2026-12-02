@@ -218,6 +218,19 @@
   .act-text{font-size:12px;line-height:1.4}
   .act-time{font-size:10px;color:var(--faint);margin-top:2px}
 
+  /* ---- open position cards ---- */
+  .pos-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
+    margin:0 14px 10px;padding:12px 14px}
+  .pos-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .pos-symbol{font-size:12px;font-weight:800;letter-spacing:.3px}
+  .pos-strat{font-size:10px;color:var(--faint);font-weight:700;letter-spacing:.5px}
+  .pos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .pos-cell{text-align:center}
+  .pos-cell .label{font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+  .pos-cell .value{font-size:13px;font-weight:800;font-family:'SF Mono',Menlo,monospace}
+  .pos-cell .value.sl{color:var(--red)}
+  .pos-cell .value.tp{color:var(--green)}
+
   /* utils */
   .flex-between{display:flex;justify-content:space-between;align-items:center}
   .gap-sm{gap:8px} .gap-md{gap:12px}
@@ -281,6 +294,12 @@
           <div class="label">Win Rate</div>
           <div class="value" id="dWin">—</div>
         </div>
+      </div>
+
+      <!-- Open Positions (live) -->
+      <div id="openPosWrap" style="display:none">
+        <div class="sec">Open Positions <span class="count-badge" id="openPosCount">0</span></div>
+        <div id="openPosList"></div>
       </div>
 
       <!-- Zero-trade diagnostic -->
@@ -499,6 +518,37 @@ const todayIST = () => new Date().toLocaleDateString("en-CA",{timeZone:IST});
 document.getElementById("today").textContent =
   new Date().toLocaleDateString("en-IN",{timeZone:IST,weekday:"short",day:"numeric",month:"short"});
 
+// ---- RENDER: open positions ----
+function renderOpenPositions(positions){
+  const wrap = document.getElementById("openPosWrap");
+  const list = document.getElementById("openPosList");
+  const count = document.getElementById("openPosCount");
+  if(!positions || !positions.length){
+    wrap.style.display = "none";
+    return;
+  }
+  wrap.style.display = "block";
+  count.textContent = positions.length;
+  list.innerHTML = positions.map(p => {
+    const entry = typeof p.entry === "number" ? p.entry.toFixed(2) : p.entry;
+    const sl = typeof p.sl === "number" ? p.sl.toFixed(2) : p.sl;
+    const tp = typeof p.tp === "number" ? p.tp.toFixed(2) : p.tp;
+    const sym = (p.symbol||"").replace(/^[A-Z]+:/,"");  // strip exchange prefix
+    return `<div class="pos-card">
+      <div class="pos-header">
+        <span class="pos-symbol">${sym}</span>
+        <span class="pos-strat">${p.strategy||"?"} · ${p.qty||"?"} qty</span>
+      </div>
+      <div class="pos-grid">
+        <div class="pos-cell"><div class="label">Entry</div><div class="value">₹${entry||"—"}</div></div>
+        <div class="pos-cell"><div class="label">Stop Loss</div><div class="value sl">₹${sl||"—"}</div></div>
+        <div class="pos-cell"><div class="label">Target</div><div class="value tp">₹${tp||"—"}</div></div>
+      </div>
+      <div style="text-align:center;margin-top:6px;font-size:10px;color:var(--faint)">Opened ${p.time||"—"}</div>
+    </div>`;
+  }).join("");
+}
+
 // ---- RENDER: strategy P&L ----
 function renderStratPnl(rows){
   const data = rows && rows.length ? rows : stratPnl;
@@ -691,6 +741,9 @@ function applyLive(d){
       : stratPnl;
     renderStratPnl(rows);
   }
+
+  // Open Positions (live trades)
+  renderOpenPositions(d.open_positions);
 
   // Signals + Orders
   renderSignalsAgg(d.signals_by_strategy);
