@@ -93,6 +93,7 @@ class PaperExecutionEngine:
         self.books: Dict[str, Book] = {}
         self.audit: List[dict] = []
         self.global_kill = False
+        self._live_journal = None  # set by sidecar for real-time event streaming
         self.capital_inr = float(capital_inr)
         self._committed_inr = 0.0   # sum of entry_premium * qty across all open positions
         # Per-(strategy|underlying) rules beyond RiskParams (which is per-signal).
@@ -122,6 +123,14 @@ class PaperExecutionEngine:
 
     def _record(self, **row):
         self.audit.append(row)
+        # Stream event to live journal for real-time Firestore updates
+        if self._live_journal:
+            import json as _json
+            try:
+                self._live_journal.write(_json.dumps({"event": "SUITE_AUDIT", **row}, default=str) + "\n")
+                self._live_journal.flush()
+            except (OSError, ValueError):
+                pass
 
     def set_kill(self, on: bool = True, strategy: Optional[str] = None):
         """Global kill (strategy=None) or per-strategy kill."""

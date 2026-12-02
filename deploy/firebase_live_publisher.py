@@ -10,12 +10,12 @@ from india_trader.core import IST
 
 ROOT = Path(__file__).resolve().parents[1]
 JOURNALS = ROOT / "trader" / "paper_upstox"
+SUITE_JOURNALS = ROOT / "trader" / "strategy_suite_live"
 
 
-def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> dict:
-    today = day or dt.datetime.now(IST).date().isoformat()
+def _read_jsonl(paths):
     records = []
-    for path in sorted(JOURNALS.glob(f"{today}_{market}_*.jsonl")):
+    for path in sorted(paths):
         try:
             with path.open(encoding="utf-8") as source:
                 for line in source:
@@ -27,6 +27,38 @@ def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> di
                         pass
         except OSError:
             pass
+    return records
+
+
+def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> dict:
+    today = day or dt.datetime.now(IST).date().isoformat()
+    records = _read_jsonl(JOURNALS.glob(f"{today}_{market}_*.jsonl"))
+    # Include Strategy Suite events (S1-S9) — they use SUITE_AUDIT wrapper
+    # and the inner action/strategy fields. Filter to current market.
+    suite_path = SUITE_JOURNALS / f"{today}.jsonl"
+    if suite_path.exists():
+        for event in _read_jsonl([suite_path]):
+            # SUITE_AUDIT events contain per-trade data with market info
+            if event.get("event") == "SUITE_AUDIT":
+                underlying = event.get("underlying", "")
+                if underlying == market or not underlying:
+                    # Map Suite actions to legacy event names for unified display
+                    action = event.get("action", "")
+                    mapped = dict(event)
+                    if action == "OPEN":
+                        mapped["event"] = "PAPER_BUY_FILLED"
+                    elif action == "CLOSE":
+                        mapped["event"] = "PAPER_TRADE_CLOSED"
+                        # Map Suite P&L fields
+                        if "pnl" in mapped and "net_pnl" not in mapped:
+                            mapped["net_pnl"] = mapped["pnl"]
+                    elif action in ("OPEN_BLOCKED", "OPEN_SKIPPED"):
+                        mapped["event"] = "SIGNAL_REJECTED"
+                        mapped["message"] = event.get("reason", action)
+                    records.append(mapped)
+            elif event.get("event") == "SESSION_START" and event.get("session") == "strategy_suite":
+                # Include session start for status detection
+                records.append(event)
     rejected = [e for e in records if e.get("event") in ("ENTRY_REJECTED", "SIGNAL_REJECTED", "STRUCTURE_REJECTED", "ENTRY_BLOCKED")]
     errors = [e for e in records if e.get("event") in ("MARKET_DATA_ERROR", "UNRESOLVED_POSITION")]
     fills = [e for e in records if e.get("event") in ("PAPER_BUY_FILLED", "PAPER_SPREAD_OPEN")]

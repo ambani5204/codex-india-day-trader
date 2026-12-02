@@ -399,12 +399,15 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
                                     chain_l=api.option_chain(
                                         INDICES[args.market],preferred['expiry'])
                                     try:
+                                        # Paper mode: relax risk guards so signals
+                                        # convert to trades for strategy testing.
+                                        # Real-money runs must restore min_rr=1.5.
                                         contract=select_long_risk_managed(
                                             records,chain_l,args.market,
                                             signal['direction'],last.close,today,
                                             effective_settings,stop_plan,
                                             preferred['expiry'],target_pct=30,
-                                            min_rr=1.5,max_lots=3,
+                                            min_rr=0.5,max_lots=5,
                                             remaining_daily_loss=remaining)
                                     except UpstoxError as exc:
                                         error=str(exc)
@@ -418,7 +421,7 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
                                         fee_profile='UPSTOX',flat_by=engine_flat_by,
                                         planned_stop=risk_plan['stop_bid'],
                                         planned_target=risk_plan['target_bid'],
-                                        min_net_reward_risk=1.5,
+                                        min_net_reward_risk=0.5,  # paper: relaxed for testing
                                         remaining_daily_loss=remaining)
                                     # Never continue to another structure on a
                                     # transport/quote failure: no quote means no

@@ -127,6 +127,7 @@ def run():
     flat = env_time("PAPER_FLAT_BY", dt.time(15, 25))
     last = {}
     with journal.open("x") as f:
+        engine._live_journal = f  # stream events for real-time Firestore updates
         f.write(json.dumps({"event": "SESSION_START", "session": "strategy_suite",
                             "market": "BOTH",
                             "capital": capital if capital > 0 else "UNCAPPED_PAPER_RESEARCH",
@@ -150,8 +151,8 @@ def run():
                 suite.close_all(now)
                 break
             time.sleep(20)
-        for row in engine.audit:
-            f.write(json.dumps({"event": "SUITE_AUDIT", **row}, default=str) + "\n")
+        # Audit events already streamed in real-time via _live_journal;
+        # only write the summary.
         f.write(json.dumps({"event": "SESSION_SUMMARY", "session": "strategy_suite",
                             "market": "BOTH", "status": "COMPLETE",
                             "summary": {"opens": sum(1 for a in engine.audit if a["action"] == "OPEN"),

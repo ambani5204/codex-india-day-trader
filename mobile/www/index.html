@@ -852,6 +852,122 @@ function renderFirstGoal(fg){
   renderReports(_activeRange("rep") || "all");
 }
 
+// ---- FIRESTORE LIVE FEED ----
+const FS_PROJECT = "stock-market-c5016";
+const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FS_PROJECT}/databases/(default)/documents/paper_dashboard/`;
+
+function fsVal(v) {
+  if (!v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(fsVal);
+  if ("mapValue" in v) {
+    const o = {};
+    for (const [k, fv] of Object.entries(v.mapValue.fields || {})) o[k] = fsVal(fv);
+    return o;
+  }
+  return null;
+}
+function fsDoc(raw) {
+  if (!raw || !raw.fields) return null;
+  const o = {};
+  for (const [k, v] of Object.entries(raw.fields)) o[k] = fsVal(v);
+  return o;
+}
+
+function isMarketHours() {
+  const now = new Date();
+  const ist = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
+  const h = ist.getHours(), m = ist.getMinutes();
+  const mins = h * 60 + m;
+  return mins >= 9 * 60 + 10 && mins <= 15 * 60 + 35; // 09:10 - 15:35 IST
+}
+
+function fsToMonitor(nifty, sensex) {
+  // Transform Firestore per-market docs into the monitor app's data.json format
+  const primary = nifty || sensex || {};
+  const status = primary.session_status === "RUNNING" ? "RUNNING"
+    : primary.session_status === "FINISHED" ? "COMPLETE" : (primary.session_status || "NO_SESSION");
+
+  // Merge signals, trades from both markets
+  let totalSignals = (nifty?.signals_count || 0) + (sensex?.signals_count || 0);
+  let totalTrades = (nifty?.closed_trades || 0) + (sensex?.closed_trades || 0);
+  let netPnl = null;
+  if (nifty?.net_pnl != null || sensex?.net_pnl != null)
+    netPnl = (nifty?.net_pnl || 0) + (sensex?.net_pnl || 0);
+  let wins = (nifty?.winning_trades || 0) + (sensex?.winning_trades || 0);
+  let losses = (nifty?.losing_trades || 0) + (sensex?.losing_trades || 0);
+  let winRate = totalTrades > 0 ? Math.round(wins / totalTrades * 100) + "%" : "—";
+
+  // Build signals_by_strategy from events
+  const sigMap = {};
+  for (const doc of [nifty, sensex]) {
+    if (!doc?.events) continue;
+    for (const e of doc.events) {
+      if (e.type === "INDEX_SIGNAL" && e.strategy) {
+        sigMap[e.strategy] = (sigMap[e.strategy] || 0) + 1;
+      }
+    }
+  }
+  const signals_by_strategy = Object.entries(sigMap).map(([name, count]) => ({name, count}));
+
+  // Build orders_by_strategy from rejection events
+  const ordMap = {};
+  for (const doc of [nifty, sensex]) {
+    if (!doc?.rejection_events) continue;
+    for (const e of doc.rejection_events) {
+      const s = e.strategy || "UNKNOWN";
+      if (!ordMap[s]) ordMap[s] = {name: s, blocked: 0, reason: ""};
+      ordMap[s].blocked++;
+      if (e.reason && !ordMap[s].reason) ordMap[s].reason = e.reason;
+    }
+  }
+  const orders_by_strategy = Object.values(ordMap);
+
+  // Build strategy P&L
+  const strategies = [];
+  for (const doc of [nifty, sensex]) {
+    if (!doc?.strategy_stats) continue;
+    for (const [name, stat] of Object.entries(doc.strategy_stats)) {
+      strategies.push({name, pnl: stat.net_pnl || 0, trades: stat.closed_trades || 0});
+    }
+  }
+
+  return {
+    session_date: primary.date_ist || todayIST(),
+    status,
+    source: "FIRESTORE_LIVE",
+    updated_at: primary.updated_at || new Date().toISOString(),
+    day: {
+      net_pnl: netPnl,
+      trades: totalTrades,
+      win_rate: winRate,
+      signals: totalSignals,
+    },
+    signals_by_strategy,
+    orders_by_strategy,
+    strategies,
+  };
+}
+
+async function fetchFirestore() {
+  try {
+    const [nRes, sRes] = await Promise.all([
+      fetch(FS_BASE + "latest_NIFTY", {cache: "no-store"}),
+      fetch(FS_BASE + "latest_SENSEX", {cache: "no-store"}),
+    ]);
+    const nifty = nRes.ok ? fsDoc(await nRes.json()) : null;
+    const sensex = sRes.ok ? fsDoc(await sRes.json()) : null;
+    if (!nifty && !sensex) return null;
+    return fsToMonitor(nifty, sensex);
+  } catch (e) {
+    return null;
+  }
+}
+
 // ---- FETCH LIVE DATA ----
 async function fetchJson(urls){
   for(const u of urls){
@@ -859,29 +975,66 @@ async function fetchJson(urls){
   }
   return null;
 }
-(async()=>{
-  const d = await fetchJson([RAW+"data.json",REL+"data.json","data.json"]);
-  if(d){
+
+let _refreshTimer = null;
+let _lastSource = "GITHUB";
+
+async function loadData() {
+  // During market hours, try Firestore first for live data
+  let d = null;
+  if (isMarketHours()) {
+    d = await fetchFirestore();
+    if (d) {
+      _lastSource = "FIRESTORE_LIVE";
+      const badge = document.getElementById("srcBadge");
+      badge.textContent = "LIVE · " + (d.session_date || "");
+      badge.classList.add("on");
+    }
+  }
+
+  // Fall back to GitHub data
+  if (!d) {
+    d = await fetchJson([RAW+"data.json", REL+"data.json", "data.json"]);
+    if (d) _lastSource = "GITHUB";
+  }
+
+  if (d) {
     applyLive(d);
-    const g = await fetchJson([RAW+"goal_check.json",REL+"goal_check.json","goal_check.json"]);
-    if(g && g.band){
-      const pill=document.getElementById("goalPill");
-      const tag={GREEN:"GREEN",FLAT:"FLAT",RED:"RED",STOP_HIT:"STOP HIT",NO_DATA:"NO DATA"}[g.verdict]||g.verdict;
-      const kl={GREEN:"p-green",FLAT:"p-muted",RED:"p-red",STOP_HIT:"p-red",NO_DATA:"p-muted"}[g.verdict]||"p-muted";
-      pill.textContent=tag; pill.className="pill "+kl;
+
+    // Show live refresh indicator
+    if (_lastSource === "FIRESTORE_LIVE") {
+      const updatedAt = d.updated_at;
+      if (updatedAt) {
+        const ago = Math.round((Date.now() - new Date(updatedAt).getTime()) / 1000);
+        const ageTxt = ago < 60 ? `${ago}s ago` : `${Math.round(ago/60)}m ago`;
+        const badge = document.getElementById("srcBadge");
+        badge.textContent = `LIVE · updated ${ageTxt}`;
+      }
     }
-    const w = await fetchJson([RAW+"weekly_report.json",REL+"weekly_report.json","weekly_report.json"]);
-    if(w && w.week){
-      const v=w.week;
-      const tag={GREEN:"GREEN",FLAT:"flat",RED:"red",STOP_HIT:"stop",NO_DATA:"—"}[v.verdict]||v.verdict;
-      document.getElementById("goalWeek").textContent =
-        v.sessions? `${tag} · ₹${(v.net_pnl||0).toLocaleString("en-IN",{signDisplay:"always"})} / ${v.sessions}d` : "—";
+
+    // Load supplementary data (goal, weekly, first-goal) only on first load or GitHub source
+    if (!_refreshTimer || _lastSource === "GITHUB") {
+      const g = await fetchJson([RAW+"goal_check.json", REL+"goal_check.json", "goal_check.json"]);
+      if (g && g.band) {
+        const pill = document.getElementById("goalPill");
+        const tag = {GREEN:"GREEN",FLAT:"FLAT",RED:"RED",STOP_HIT:"STOP HIT",NO_DATA:"NO DATA"}[g.verdict] || g.verdict;
+        const kl = {GREEN:"p-green",FLAT:"p-muted",RED:"p-red",STOP_HIT:"p-red",NO_DATA:"p-muted"}[g.verdict] || "p-muted";
+        pill.textContent = tag; pill.className = "pill " + kl;
+      }
+      const w = await fetchJson([RAW+"weekly_report.json", REL+"weekly_report.json", "weekly_report.json"]);
+      if (w && w.week) {
+        const v = w.week;
+        const tag = {GREEN:"GREEN",FLAT:"flat",RED:"red",STOP_HIT:"stop",NO_DATA:"—"}[v.verdict] || v.verdict;
+        document.getElementById("goalWeek").textContent =
+          v.sessions ? `${tag} · ₹${(v.net_pnl||0).toLocaleString("en-IN",{signDisplay:"always"})} / ${v.sessions}d` : "—";
+      }
+      const fg = await fetchJson([RAW+"first_goal_report.json", REL+"first_goal_report.json", "first_goal_report.json"]);
+      if (fg) renderFirstGoal(fg);
     }
-    const fg = await fetchJson([RAW+"first_goal_report.json",REL+"first_goal_report.json","first_goal_report.json"]);
-    if(fg) renderFirstGoal(fg);
+
     // Zero-trade diagnostic
     const z = (d.day||{}).trades_zero_reason;
-    if(d.status==="COMPLETE" && (d.day||{}).trades===0 && z){
+    if (d.status === "COMPLETE" && (d.day||{}).trades === 0 && z) {
       const txt = {WORKER_ERROR:"worker exited early (infra issue)",
                    NO_SIGNAL:"no detector fired a signal",
                    SIGNALS_BLOCKED:"signals fired but all blocked",
@@ -889,11 +1042,21 @@ async function fetchJson(urls){
       document.getElementById("zeroReasonTxt").textContent = txt;
       document.getElementById("zeroBanner").style.display = "block";
     }
-    return;
+  } else {
+    document.getElementById("srcBadge").textContent = "OFFLINE";
+    document.getElementById("statusTxt").textContent = "OFFLINE";
   }
-  document.getElementById("srcBadge").textContent="OFFLINE";
-  document.getElementById("statusTxt").textContent="OFFLINE";
-})();
+
+  // Auto-refresh every 60s during market hours
+  if (isMarketHours() && !_refreshTimer) {
+    _refreshTimer = setInterval(loadData, 60000);
+  } else if (!isMarketHours() && _refreshTimer) {
+    clearInterval(_refreshTimer);
+    _refreshTimer = null;
+  }
+}
+
+loadData();
 </script>
 </body>
 </html>
