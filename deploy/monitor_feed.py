@@ -163,8 +163,19 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
 
     pnls = [p for _, _, _, _, _, _, p in closed if p is not None]
     wins = [p for p in pnls if p > 0]
+    # Status: a split schedule (morning + afternoon) may have a SESSION_SUMMARY
+    # from the morning while the afternoon is still RUNNING. Check whether a
+    # SESSION_START exists AFTER the last SESSION_SUMMARY — that means a new
+    # session picked up and is still going.
     status = "NO_SESSION"
-    if any(e.get("event") == "SESSION_SUMMARY" for e in events):
+    last_summary_idx = -1
+    last_start_idx = -1
+    for i, e in enumerate(events):
+        if e.get("event") == "SESSION_SUMMARY":
+            last_summary_idx = i
+        if e.get("event") == "SESSION_START":
+            last_start_idx = i
+    if last_summary_idx >= 0 and last_start_idx <= last_summary_idx:
         status = "COMPLETE"
     elif events:
         status = "RUNNING"

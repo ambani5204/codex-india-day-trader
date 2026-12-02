@@ -709,8 +709,8 @@ function applyLive(d){
   badge.classList.add("on");
 
   // Status pill
-  const st = {RUNNING:["status-pill live","LIVE"],COMPLETE:["status-pill closed","CLOSED"],
-              NO_SESSION:["status-pill closed","NO SESSION"]}[d.status]||["status-pill closed",d.status||"—"];
+  const st = {RUNNING:["status-pill live","RUNNING"],COMPLETE:["status-pill closed","ENDED"],
+              NO_SESSION:["status-pill closed","NOT STARTED"]}[d.status]||["status-pill closed",d.status||"—"];
   document.getElementById("statusPill").className = st[0];
   document.getElementById("statusTxt").textContent = st[1];
 
@@ -757,9 +757,9 @@ function applyLive(d){
 function renderActivity(d){
   const items = [];
   const date = d.session_date || todayIST();
-  if (d.status === "RUNNING") items.push({dot:"info", text:"Session running — paper mode", time:"now"});
-  else if (d.status === "COMPLETE") items.push({dot:"sys", text:"Session complete", time:date});
-  else items.push({dot:"sys", text:"No session today", time:date});
+  if (d.status === "RUNNING") items.push({dot:"info", text:"Session running — live paper trading", time:"now"});
+  else if (d.status === "COMPLETE") items.push({dot:"sys", text:"Session ended", time:date});
+  else items.push({dot:"sys", text:"Not started — waiting for market open", time:date});
 
   if (d.day && d.day.trades > 0)
     items.push({dot:"ord", text:`${d.day.trades} trade${d.day.trades>1?"s":""} · net ${money(d.day.net_pnl||0)}`, time:date});
