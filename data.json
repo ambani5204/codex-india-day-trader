@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T08:02:34",
+  "generated_at": "2026-12-02T08:18:25",
   "session_date": "2026-12-02",
   "status": "COMPLETE",
   "source": "LIVE",
@@ -24,12 +24,12 @@
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "count": 5,
+      "count": 6,
       "markets": [
         "NIFTY",
         "SENSEX"
       ],
-      "last_hhmm": "12:00"
+      "last_hhmm": "13:45"
     }
   ],
   "orders_by_strategy": [
@@ -41,9 +41,9 @@
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "opens": 5,
+      "opens": 6,
       "closes": 0,
-      "blocked": 13
+      "blocked": 16
     }
   ],
   "detail_private": true
