@@ -32,11 +32,17 @@ PAPER_MARKET=NIFTY python -m deploy.firebase_live_publisher &
 PUBLISHER_PID=$!
 PAPER_MARKET=SENSEX python -m deploy.firebase_live_publisher &
 SENSEX_PUBLISHER_PID=$!
+# Mid-session monitor feed publisher — pushes data.json to monitor-data branch
+# every 5 minutes so the app shows live updates during market hours.
+python -m deploy.mid_session_monitor_publisher &
+MID_PUB_PID=$!
 PUBLISHER_STATUS=0
 cleanup() {
   touch "$PAPER_STOP_FILE"
   wait "$PUBLISHER_PID" || PUBLISHER_STATUS=$?
   wait "$SENSEX_PUBLISHER_PID" || PUBLISHER_STATUS=$?
+  kill "$MID_PUB_PID" 2>/dev/null || true
+  wait "$MID_PUB_PID" 2>/dev/null || true
   kill "$CHECKPOINT_PID" 2>/dev/null || true
   wait "$CHECKPOINT_PID" 2>/dev/null || true
   rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
