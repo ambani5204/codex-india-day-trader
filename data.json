@@ -1,64 +1,49 @@
 {
-  "generated_at": "2026-12-01T22:29:46",
-  "session_date": "2026-12-01",
-  "status": "COMPLETE",
+  "generated_at": "2026-12-02T06:40:34",
+  "session_date": "2026-12-02",
+  "status": "RUNNING",
   "source": "LIVE",
   "day": {
     "net_pnl": 0,
     "trades": 0,
     "win_rate": "\u2014",
-    "trades_zero_reason": "SIGNALS_BLOCKED"
+    "trades_zero_reason": null
   },
   "strategies": [],
   "signals": [],
   "history": [],
   "signals_by_strategy": [
     {
-      "strategy": "EMA_8_21_CROSS",
-      "count": 4,
-      "markets": [
-        "NIFTY",
-        "SENSEX"
-      ],
-      "last_hhmm": "14:30"
-    },
-    {
       "strategy": "MEAN_REVERSION",
-      "count": 4,
-      "markets": [
-        "NIFTY",
-        "SENSEX"
-      ],
-      "last_hhmm": "12:35"
-    },
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
       "count": 2,
       "markets": [
         "NIFTY",
         "SENSEX"
       ],
-      "last_hhmm": "13:00"
+      "last_hhmm": "12:10"
+    },
+    {
+      "strategy": "OPENING_RANGE_BREAKOUT",
+      "count": 5,
+      "markets": [
+        "NIFTY",
+        "SENSEX"
+      ],
+      "last_hhmm": "12:00"
     }
   ],
   "orders_by_strategy": [
     {
-      "strategy": "EMA_8_21_CROSS",
-      "opens": 1,
-      "closes": 0,
-      "blocked": 6
-    },
-    {
       "strategy": "MEAN_REVERSION",
-      "opens": 4,
+      "opens": 2,
       "closes": 0,
-      "blocked": 12
+      "blocked": 5
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "opens": 2,
+      "opens": 5,
       "closes": 0,
-      "blocked": 6
+      "blocked": 13
     }
   ],
   "detail_private": true
