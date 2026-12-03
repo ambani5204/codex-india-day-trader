@@ -25,6 +25,11 @@
       "kind": "git-only",
       "commit": "d1554ae23e3c1df0e93afd8d76daf902bec8ee2e",
       "desc": "Monitor overdue paper position status guard (#137)"
+    },
+    "CHG-20261203-2015": {
+      "kind": "git-only",
+      "commit": "051f6117d83e21910637f4101f75930fe4a25987",
+      "desc": "Automatic versioned paper-monitor APK builds on main app updates (#139)"
     }
   }
 }
