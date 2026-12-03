@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T08:32:29",
+  "generated_at": "2026-12-03T09:18:42",
   "session_date": "2026-12-03",
   "status": "RUNNING",
   "source": "LIVE",
@@ -26,25 +26,25 @@
       "sl": 670.85,
       "tp": 999.2,
       "qty": 80,
-      "time": "13:35:59"
+      "time": "13:35"
     }
   ],
   "history": [
     [
-      "11:25:10",
+      "11:25",
       "OPENING_RANGE_BREAKOUT",
       "BFO:SENSEX_83600_2026-12-10_PE",
-      "",
-      "",
+      752.93,
+      620.14,
       "STOP",
       -2733.02
     ],
     [
-      "12:16:26",
+      "12:16",
       "OPENING_RANGE_BREAKOUT",
       "BFO:SENSEX_83600_2026-12-10_PE",
-      "",
-      "",
+      752.78,
+      864.67,
       "TIME_EXIT",
       2151.7
     ]
