@@ -476,9 +476,27 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
     finally:
         now=clock().astimezone(IST)
         if pos is not None:
-            record({'event':'UNRESOLVED_POSITION','timestamp':now.isoformat(),
-                    'contract':pos['contract'],
-                    'warning':'Not marked closed. Manual reconciliation required; do not assume settlement.'})
+            # Guaranteed EOD square-off: NEVER carry a long option overnight
+            # (no BTST). Force-close at the last observed price even when the
+            # final quote failed or the loop broke early. Credit spreads, which
+            # need a fresh chain to price, stay flagged for reconciliation.
+            forced=None
+            if pos.get('kind')=='LONG' and engine is not None:
+                try:
+                    forced=engine.force_close('FLAT_BY')
+                except (ValueError,KeyError,AttributeError):
+                    forced=None
+            if forced and forced.get('event')=='PAPER_TRADE_CLOSED':
+                record(forced)
+                net+=float(forced['net_pnl'])
+                loss_consumed+=max(0.0,-float(forced['net_pnl']))
+                closed+=1
+                pos=None
+                engine=None
+            else:
+                record({'event':'UNRESOLVED_POSITION','timestamp':now.isoformat(),
+                        'contract':pos['contract'],
+                        'warning':'Not marked closed. Manual reconciliation required; do not assume settlement.'})
         record({'event':'SESSION_SUMMARY','timestamp':now.isoformat(),
                 'status':'UNRESOLVED' if pos else 'CLOSED_OR_NO_TRADE',
                 'session_end_ist':session_end.strftime('%H:%M'),

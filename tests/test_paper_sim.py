@@ -75,6 +75,22 @@ class PaperSimTests(unittest.TestCase):
         e2.process(self.quote(35,0,99.7,100),signal=True)
         self.assertEqual(e2.process(self.quote(35,2,99.7,100,500,2))['reason'],'INSUFFICIENT_VISIBLE_DEPTH')
 
+    def test_force_close_guarantees_eod_squareoff_no_btst(self):
+        # A long position open at EOD must be force-closed at the last observed
+        # bid (no overnight carry), even when no fresh exit quote arrives.
+        e = self.engine(planned_stop=90.0, planned_target=150.0)
+        e.process(self.quote(20, 0, 100, 101), signal=True)      # ENTRY_SIGNAL
+        e.process(self.quote(20, 1, 100, 101))                   # fills the BUY
+        self.assertIsNotNone(e.position)
+        e.last_quote = self.quote(55, 0, 110, 111)               # last seen bid 110
+        ev = e.force_close('FLAT_BY')
+        self.assertEqual(ev['event'], 'PAPER_TRADE_CLOSED')
+        self.assertEqual(ev['reason'], 'FLAT_BY')
+        self.assertTrue(ev['forced_eod'])
+        self.assertEqual(ev['sell_price'], 110)
+        self.assertIsNone(e.position)                            # flat — no carry
+        self.assertIsNone(e.force_close())                       # idempotent
+
     def test_index_cannot_be_traded(self):
         with self.assertRaises(ValueError):
             PaperEngine('NSE:NIFTY 50',10,100000,500)

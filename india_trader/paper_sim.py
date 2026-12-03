@@ -251,6 +251,35 @@ class PaperEngine:
         self.position=None
         return self._event(event)
 
+    def force_close(self, reason='FLAT_BY'):
+        """Guaranteed end-of-day square-off — NEVER carry a position overnight.
+
+        Closes the open position at the LAST OBSERVED bid (or the entry price if
+        no quote was ever seen), bypassing the normal spread/depth guards which
+        exist for routine fills, not a mandatory EOD flatten. This is an honest
+        close at the last real market price, not a fabricated fill.
+        """
+        if not self.position:
+            return None
+        buy=self.position
+        q=self.last_quote
+        if q is not None and getattr(q,'bid',0) and q.bid>0:
+            px=money(q.bid); ts=q.timestamp.isoformat()
+        else:
+            px=money(buy['buy_price']); ts=buy['buy_time']
+        fees=option_fees(buy['buy_price'],px,self.quantity,self.exchange,self.fee_profile)
+        gross=money((px-buy['buy_price'])*self.quantity)
+        net=money(gross-fees['total'])
+        self.pending=None
+        event={'event':'PAPER_TRADE_CLOSED','timestamp':ts,
+               'buy_time':buy['buy_time'],'buy_price':buy['buy_price'],'sell_price':px,
+               'quantity':self.quantity,'reason':reason,'gross_pnl':gross,'fees':fees,
+               'net_pnl':net,'breakeven_sell_price':breakeven_sell(buy['buy_price'],self.quantity,self.exchange,self.fee_profile),
+               'simulated':True,'forced_eod':True,
+               'roundtrip_spread_entry_pct':buy['entry_spread_pct']}
+        self.position=None
+        return self._event(event)
+
     def summary(self):
         trades=[x for x in self.events if x['event']=='PAPER_TRADE_CLOSED']
         net=sum(x['net_pnl'] for x in trades)
