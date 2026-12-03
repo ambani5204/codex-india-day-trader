@@ -32,7 +32,8 @@ jobs:
           test -f www/index.html
           npm init -y >/dev/null
           npm install --no-audit --no-fund \
-            @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+            @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 \
+            @capacitor/filesystem@6 @capacitor/share@6
           npx --yes cap init "Algobani Monitor" com.algobani.monitor --web-dir www
           npx --yes cap add android
           cd android
