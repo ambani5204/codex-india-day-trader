@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T10:10:47",
+  "generated_at": "2026-12-03T10:15:53",
   "days": [
     {
       "date": "2026-12-03",
@@ -18,6 +18,32 @@
           "pnl": -581.32,
           "win_rate": "50%"
         }
+      ],
+      "trades_detail": [
+        [
+          "11:25",
+          "OPENING_RANGE_BREAKOUT",
+          "BFO:SENSEX_83600_2026-12-10_PE",
+          752.93,
+          620.14,
+          "STOP",
+          -2733.02,
+          "10:15",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:16",
+          "OPENING_RANGE_BREAKOUT",
+          "BFO:SENSEX_83600_2026-12-10_PE",
+          752.78,
+          864.67,
+          "TIME_EXIT",
+          2151.7,
+          "11:45",
+          20,
+          "CLOSED"
+        ]
       ]
     }
   ]
