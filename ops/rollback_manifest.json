@@ -30,6 +30,21 @@
       "kind": "git-only",
       "commit": "051f6117d83e21910637f4101f75930fe4a25987",
       "desc": "Automatic versioned paper-monitor APK builds on main app updates (#139)"
+    },
+    "CHG-20261203-1955": {
+      "kind": "git-only",
+      "commit": "ba48b1cc6d494647216c57c40374c8d23303efbb",
+      "desc": "Fail-closed publisher and session workflow handling (#138)"
+    },
+    "CHG-20261203-2045": {
+      "kind": "git-only",
+      "commit": "08b4f21c6c2f6fbcec56909d4e5571f794f44b0f",
+      "desc": "Per-trade, today and complete calendar-range Excel reports (#140)"
+    },
+    "CHG-20261203-2110": {
+      "kind": "git-only",
+      "commit": "f77148e45e98ba862b96229a3834dd548569dfb9",
+      "desc": "Compact fail-closed exit button in Trade View (#141)"
     }
   }
 }
