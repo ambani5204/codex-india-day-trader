@@ -190,6 +190,12 @@
   .mini-download{margin-left:auto;border:1px solid var(--chipborder);border-radius:7px;padding:4px 8px;background:var(--panel2);color:var(--blue);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}
   .mini-download:disabled{opacity:.4;cursor:not-allowed}
   .trade-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+  /* Compact manual exit control. Fail closed until authenticated paper executor exists. */
+  .tv-exit-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}
+  .tv-exit-btn{border:1px solid var(--redline);background:var(--redbg);color:var(--red);
+    border-radius:8px;padding:7px 11px;font-size:11px;font-weight:800;white-space:nowrap}
+  .tv-exit-btn:disabled{opacity:.65;cursor:not-allowed}
+  .tv-exit-note{color:var(--faint);font-size:9px;line-height:1.35;max-width:210px;text-align:right}
   .tap{cursor:pointer}
   tr.tap:active{background:var(--panel2)}
 
@@ -543,6 +549,18 @@ function openPosDetail(i){
     _cell("Last recorded price", ltp!=null?prem(ltp):"—"),
     _cell(recovery?"Net P&L":"Unrealised P&L", recovery?"—":live!=null?money(live):"—", !recovery&&live!=null?cls(live):"", true),
   ]);
+  // A static read-only monitor cannot safely submit a paper close. Never fake
+  // an execution or treat a stale snapshot as an executable option quote.
+  const row=document.createElement("div");row.className="tv-exit-row";
+  const msg=document.createElement("span");msg.className="tv-exit-note";
+  msg.textContent=recovery
+    ?"Recovery required · verified historical exit not available"
+    :"Exit unavailable · secure paper execution not connected";
+  const btn=document.createElement("button");btn.type="button";
+  btn.className="tv-exit-btn";btn.textContent="Exit trade";
+  btn.disabled=true;btn.title=msg.textContent;
+  row.appendChild(msg);row.appendChild(btn);
+  document.getElementById("tvBody").appendChild(row);
 }
 
 // ================= DATE RANGE =================
