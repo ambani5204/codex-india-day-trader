@@ -187,6 +187,9 @@
   .tv-cell .v{font-size:13px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
   .tv-cell .v.pos{color:var(--green)} .tv-cell .v.neg{color:var(--red)}
   .tv-cell .v.sl{color:var(--red)} .tv-cell .v.tp{color:var(--green)}
+  .mini-download{margin-left:auto;border:1px solid var(--chipborder);border-radius:7px;padding:4px 8px;background:var(--panel2);color:var(--blue);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .mini-download:disabled{opacity:.4;cursor:not-allowed}
+  .trade-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
   .tap{cursor:pointer}
   tr.tap:active{background:var(--panel2)}
 
@@ -283,7 +286,7 @@
         <div id="openPosList"></div>
         <div id="openPosEmpty" class="note" style="display:none">No open positions right now.</div>
 
-        <div class="sec">Trades · Today <span class="count-badge" id="tradesCount">0</span></div>
+        <div class="sec">Trades · Today <span class="count-badge" id="tradesCount">0</span><button class="mini-download" id="todayXlsBtn" type="button" onclick="exportTodayTrades()">↓ Excel</button></div>
         <div class="scroll-wrap">
           <table class="tbl"><thead><tr>
             <th>Time</th><th>Symbol</th><th class="r">Buy</th><th class="r">Exit</th><th class="r">P&amp;L</th>
@@ -471,6 +474,7 @@ function renderToday(){
   const tc   = document.getElementById("tradesCount");
   const rows = Array.isArray(d.history) ? d.history : [];
   tc.textContent = rows.length || (d.day ? (d.day.trades||0) : 0);
+  document.getElementById("todayXlsBtn").disabled = rows.length===0;
   if(rows.length){
     _todayTrades = rows.slice().reverse();
     body.innerHTML = _todayTrades.map((r,i)=>{
@@ -479,7 +483,7 @@ function renderToday(){
       const rc = {TARGET:"p-green",TP:"p-green",STOP:"p-red",SL:"p-red",TRAIL:"p-amber",TIME:"p-muted",EOD:"p-muted"};
       const rk = Object.keys(rc).find(k=>String(exit||"").toUpperCase().includes(k));
       return `<tr class="tap" onclick="openTradeDetail(${i})">
-        <td class="mono">${t||"—"}<div class="sub">${stratShort(strat)}</div></td>
+        <td class="mono">${t||"—"}<div class="sub">${stratShort(strat)}</div><button class="mini-download" type="button" aria-label="Export this trade to Excel" onclick="event.stopPropagation();exportSingleTrade(${i})">↓</button></td>
         <td>${compactSym(sym)}<div class="sub">${exit?`<span class="pill ${rc[rk]||'p-muted'}">${exit}</span>`:""}</div></td>
         <td class="r mono">${prem(ins)}</td>
         <td class="r mono">${prem(out)}</td>
@@ -520,6 +524,10 @@ function openTradeDetail(i){
     _cell("Entry price", prem(ins)), _cell("Exit price", prem(out)),
     _cell("P&L", p==null?"—":money(p), p==null?"":cls(p), true),
   ]);
+  const row=document.createElement("div"); row.className="trade-actions";
+  const btn=document.createElement("button"); btn.type="button"; btn.className="mini-download";
+  btn.textContent="↓ Download trade Excel"; btn.onclick=()=>exportSingleTrade(i);
+  row.appendChild(btn);document.getElementById("tvBody").appendChild(row);
 }
 function openPosDetail(i){
   const p=_openPos[i]; if(!p) return;
@@ -658,6 +666,28 @@ function lotsNum(sym, qty){
   const key=Object.keys(LOTS).find(k=>u.startsWith(k)||u.includes("_"+k)||u.includes(k));
   return (key && q%LOTS[key]===0) ? q/LOTS[key] : "";
 }
+const TRADE_COLUMNS=["Date","Entry Time","Exit Time","Strategy","Symbol","Entry Price","Exit Price","Qty","Lots","Exit Reason","Status","Net P&L"];
+function todayTradeRows(){
+  const date=(_data&&_data.session_date)||todayIST();
+  const num=v=>(v==null||v===""?"":Number.isFinite(Number(v))?Number(v):"");
+  return _todayTrades.map(r=>{const sym=String(r[2]||"").replace(/^[A-Za-z]+:/,"");
+    return [date,r[7]||"",r[0]||"",r[1]||"",sym,num(r[3]),num(r[4]),num(r[8]),lotsNum(sym,r[8]),r[5]||"",r[9]||"CLOSED",num(r[6])];
+  });
+}
+function exportTradeRows(rows,filename){
+  if(!rows.length)return;
+  const st=document.getElementById("tradesNote");
+  if(typeof XLSX==="undefined"){st.textContent="Excel library not loaded.";return;}
+  try{
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([TRADE_COLUMNS].concat(rows)),"Trades");
+    XLSX.writeFile(wb,filename);
+    st.textContent="Excel export prepared: "+filename;
+  }catch(err){st.textContent="Excel export failed on this device. Try again or use Performance export.";}
+}
+function exportTodayTrades(){const rows=todayTradeRows();exportTradeRows(rows,"Algobani_Trades_"+((_data&&_data.session_date)||todayIST())+".xlsx");}
+function exportSingleTrade(i){const row=todayTradeRows()[i];if(!row)return;
+  exportTradeRows([row],"Algobani_Trade_"+row[0]+"_"+String(i+1).padStart(3,"0")+".xlsx");}
 function rangeTradeRows(){
   // trades_detail row: [exit_time, strategy, symbol, entry_px, exit_px, reason, pnl, entry_time, qty, status]
   const rows=[], num=v=>(typeof v==="number"?v:(v===""||v==null?"":(Number(v)||"")));
@@ -672,7 +702,7 @@ function rangeTradeRows(){
 function buildWorkbook(){
   const [from,to]=rangeDates(), days=daysInRange(), k=computeKPIs(days);
   const trades=rangeTradeRows(), wb=XLSX.utils.book_new();
-  const tHead=["Date","Entry Time","Exit Time","Strategy","Symbol","Entry Price","Exit Price","Qty","Lots","Exit Reason","Status","P&L"];
+  const tHead=TRADE_COLUMNS;
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([tHead].concat(trades)), "Trades");
   const dAoa=[["Date","Trades","Wins","Losses","Win %","Net P&L"]].concat(days.map(d=>{
     const wl=(d.wins!=null||d.losses!=null), tot=(d.wins||0)+(d.losses||0);
