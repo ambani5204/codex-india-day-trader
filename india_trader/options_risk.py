@@ -34,8 +34,8 @@ def adaptive_paper_risk(settings, realized_net=0.0, realized_losses=0.0):
         raise UpstoxError('Invalid adaptive risk settings') from exc
     if not all(math.isfinite(v) for v in (capital,daily_limit,percent,pnl,losses)):
         raise UpstoxError('Risk settings must be finite')
-    if capital<=0 or daily_limit<=0 or not .1<=percent<=10.0 or losses<0:
-        raise UpstoxError('Advanced risk must be 0.1–10.0% with positive capital and daily budget')
+    if capital<=0 or daily_limit<=0 or not .1<=percent<=1.0 or losses<0:
+        raise UpstoxError('Advanced risk must be 0.1–1.0% with positive capital and daily budget')
     # Paper equity shrinks with a losing session; the daily loss limit never
     # increases after profitable trades, even if paper equity is higher.
     equity=max(0.0,capital+pnl)
@@ -272,11 +272,8 @@ def _evaluate_one_lot(ask,bid,delta,lot_size,exchange,settings,index_plan,
     ratio=est_reward/est_loss if est_loss>0 else 0
     if ratio<min_rr:
         raise UpstoxError(f'Net reward:risk {ratio:.2f} below minimum {min_rr:.2f} after fees')
-    # Paper mode: unlimited capital, no trade cap gate.
-    # Real-money mode must enforce this check.
-    if not settings.get('paper'):
-        if est_loss>float(settings['max_loss_per_trade_inr']):
-            raise UpstoxError(f'One option lot costs ₹{est_loss:.2f} at modeled stop, exceeds trade cap')
+    if est_loss>float(settings['max_loss_per_trade_inr']):
+        raise UpstoxError(f'One option lot costs ₹{est_loss:.2f} at modeled stop, exceeds trade cap')
     return {'entry':entry,'stop_bid':stop,'target_bid':target,
             'loss_per_lot':money(est_loss),'target_reward_per_lot':money(est_reward),
             'net_reward_risk':round(ratio,3),
@@ -294,19 +291,13 @@ def size_long_option(ask,bid,delta,lot_size,exchange,settings,index_plan,
         raise UpstoxError('max_lots must be a positive whole number')
     planned=_evaluate_one_lot(ask,bid,delta,lot_size,exchange,settings,index_plan,
                               target_pct,min_rr,slippage_bps)
-    is_paper = settings.get('paper', False)
     cap=min(float(settings['max_loss_per_trade_inr']),
             float(remaining_daily_loss) if remaining_daily_loss is not None
             else float(settings['max_loss_per_trade_inr']))
     allocation=float(settings['capital_inr'])*float(settings['max_allocation_fraction'])
-    if not is_paper and (cap<=0 or allocation<=0):
+    if cap<=0 or allocation<=0:
         raise UpstoxError('Trade/daily risk budget depleted')
-    # Paper mode: always 1 lot, no capital/allocation gate.
-    if is_paper:
-        lots_range = [1]
-    else:
-        lots_range = range(min(int(max_lots),int(allocation/(planned['entry']*lot_size))),0,-1)
-    for lots in lots_range:
+    for lots in range(min(int(max_lots),int(allocation/(planned['entry']*lot_size))),0,-1):
         qty=lots*int(lot_size)
         stop_bid=planned['stop_bid']; entry=planned['entry']; target_bid=planned['target_bid']
         stop_exit=money(stop_bid*(1-slippage_bps/10000))
@@ -315,16 +306,7 @@ def size_long_option(ask,bid,delta,lot_size,exchange,settings,index_plan,
                    option_fees(entry,stop_exit,qty,exchange,'UPSTOX')['total'])
         reward=money((target_exit-entry)*qty-
                      option_fees(entry,target_exit,qty,exchange,'UPSTOX')['total'])
-        # Paper mode: skip cap check, only need positive reward and min_rr.
-        if is_paper:
-            if reward>0 and reward/loss>=min_rr:
-                return {**planned,'quantity':qty,'lots':lots,
-                        'estimated_stop_loss_including_charges':loss,
-                        'estimated_target_net_profit':reward,
-                        'net_reward_risk':round(reward/loss,3),
-                        'premium_outlay_at_ask':money(ask*qty),
-                        'risk_cap_inr':money(cap)}
-        elif loss<=cap and reward>0 and reward/loss>=min_rr:
+        if loss<=cap and reward>0 and reward/loss>=min_rr:
             return {**planned,'quantity':qty,'lots':lots,
                     'estimated_stop_loss_including_charges':loss,
                     'estimated_target_net_profit':reward,
