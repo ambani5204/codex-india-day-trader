@@ -80,7 +80,8 @@ def _iter_events(paths: Iterable[Path]):
                 yield e
 
 
-def build(journal_dir: str, session_date: str | None = None, public: bool = False,\n          all_trade_history: bool = False) -> dict:
+def build(journal_dir: str, session_date: str | None = None, public: bool = False,
+          all_trade_history: bool = False) -> dict:
     d = Path(journal_dir)
     session_date = session_date or (dt.date.today().isoformat())
     # Filter journals by the session_date prefix so per-day aggregations
