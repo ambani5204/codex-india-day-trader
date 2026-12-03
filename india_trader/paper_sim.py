@@ -256,7 +256,7 @@ class PaperEngine:
         event={'event':'PAPER_TRADE_CLOSED','timestamp':quote.timestamp.isoformat(),
                'buy_time':buy['buy_time'],'buy_price':buy['buy_price'],'sell_price':px,
                'quantity':self.quantity,'reason':reason,'gross_pnl':gross,'fees':fees,
-               'options_charges':fees['total'],'options_charges':fees['total'],'net_pnl':net,'breakeven_sell_price':breakeven_sell(buy['buy_price'],self.quantity,self.exchange,self.fee_profile),
+               'options_charges':fees['total'],'net_pnl':net,'breakeven_sell_price':breakeven_sell(buy['buy_price'],self.quantity,self.exchange,self.fee_profile),
                'simulated':True,'roundtrip_spread_entry_pct':buy['entry_spread_pct'],
                'spread_exit_pct':round(spread_pct,4)}
         self.position=None
@@ -291,7 +291,7 @@ class PaperEngine:
         event={'event':'PAPER_TRADE_CLOSED','timestamp':ts,
                'buy_time':buy['buy_time'],'buy_price':buy['buy_price'],'sell_price':px,
                'quantity':self.quantity,'reason':reason,'gross_pnl':gross,'fees':fees,
-               'net_pnl':net,'breakeven_sell_price':breakeven_sell(buy['buy_price'],self.quantity,self.exchange,self.fee_profile),
+               'options_charges':fees['total'],'net_pnl':net,'breakeven_sell_price':breakeven_sell(buy['buy_price'],self.quantity,self.exchange,self.fee_profile),
                'simulated':True,'forced_eod':True,
                'roundtrip_spread_entry_pct':buy['entry_spread_pct']}
         self.position=None
