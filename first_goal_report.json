@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-02T09:53:22",
+  "generated_at": "2026-12-03T03:04:26",
   "capital": 15000.0,
   "scorecard": {
-    "sessions_counted": 2,
+    "sessions_counted": 1,
     "target_sessions": 60,
     "green": 0,
-    "flat": 2,
+    "flat": 1,
     "red": 0,
     "stop_hit": 0,
     "no_data": 0,
@@ -14,27 +14,11 @@
     "oos_vs_backtest_pct": -100.0,
     "bar_met": false,
     "bar_detail": [
-      "sessions<60 (2/60)",
+      "sessions<60 (1/60)",
       "OOS vs backtest beyond \u00b130.0% (-100.0%)"
     ]
   },
   "sessions": [
-    {
-      "date": "2026-12-01",
-      "capital": 15000.0,
-      "net_pnl": 0,
-      "trades": 0,
-      "verdict": "FLAT",
-      "cadence": "NONE",
-      "band": {
-        "pessimistic": -300.0,
-        "expected": 75.0,
-        "optimistic": 450.0,
-        "hard_stop": -600.0,
-        "min_trades": 4,
-        "max_trades": 7
-      }
-    },
     {
       "date": "2026-12-02",
       "capital": 15000.0,
@@ -52,5 +36,5 @@
       }
     }
   ],
-  "report": "First Goal: 2/60 sessions (58 to go)\n  mix: 0 GREEN \u00b7 2 FLAT \u00b7 0 RED \u00b7 0 STOP\n  net P&L: \u20b9+0  \u00b7  max drawdown: \u20b90\n  GREEN+FLAT: 100.0% (need \u226560.0%)\n  OOS vs backtest: -100.0% (tolerance \u00b130.0%)\n  Status: \u23f3 IN PROGRESS\n    \u00b7 bar not met: sessions<60 (2/60)\n    \u00b7 bar not met: OOS vs backtest beyond \u00b130.0% (-100.0%)"
+  "report": "First Goal: 1/60 sessions (59 to go)\n  mix: 0 GREEN \u00b7 1 FLAT \u00b7 0 RED \u00b7 0 STOP\n  net P&L: \u20b9+0  \u00b7  max drawdown: \u20b90\n  GREEN+FLAT: 100.0% (need \u226560.0%)\n  OOS vs backtest: -100.0% (tolerance \u00b130.0%)\n  Status: \u23f3 IN PROGRESS\n    \u00b7 bar not met: sessions<60 (1/60)\n    \u00b7 bar not met: OOS vs backtest beyond \u00b130.0% (-100.0%)"
 }
