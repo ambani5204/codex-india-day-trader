@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-12-03T09:45:29",
+  "days": [
+    {
+      "date": "2026-12-03",
+      "net_pnl": -581.32,
+      "trades": 2,
+      "wins": 1,
+      "losses": 1,
+      "win_rate": "50%",
+      "gross_profit": 2151.7,
+      "gross_loss": 2733.02,
+      "strategies": [
+        {
+          "name": "OPENING_RANGE_BREAKOUT",
+          "trades": 2,
+          "wins": 1,
+          "pnl": -581.32,
+          "win_rate": "50%"
+        }
+      ]
+    }
+  ]
+}
