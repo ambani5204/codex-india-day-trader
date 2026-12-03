@@ -5,7 +5,7 @@ it re-runs the monitor feed builder (deploy.monitor_feed) and pushes the updated
 data.json to the `monitor-data` branch on GitHub, so the monitor app sees live
 updates during market hours instead of waiting for the post-session publish.
 
-Requires: JOURNAL_REPO_TOKEN (or GITHUB_TOKEN with contents:write), and the
+Requires: GITHUB_TOKEN with contents:write for this repository, and the
 journals to be accumulating in trader/paper_upstox/ on the runner.
 
 PAPER ONLY — reports what the journals contain, never invents trades or prices.
@@ -90,6 +90,8 @@ def publish_once(session_date: str, token: str, repo: str):
         ["git", "ls-remote", "--heads", remote_url, "monitor-data"],
         capture_output=True, text=True, timeout=30,
     )
+    if ls.returncode != 0:
+        raise RuntimeError("monitor-data remote probe failed")
     branch_exists = "monitor-data" in ls.stdout
 
     if branch_exists:
@@ -141,10 +143,11 @@ def main():
     signal.signal(signal.SIGTERM, request_stop)
     signal.signal(signal.SIGINT, request_stop)
 
-    token = os.environ.get("JOURNAL_REPO_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    # The private archive credential must never be used for the public feed.
+    token = os.environ.get("GITHUB_TOKEN")
     if not token:
-        print("[mid-session-publisher] No token available; exiting", flush=True)
-        return
+        print("[mid-session-publisher] Repository token unavailable", flush=True)
+        raise SystemExit(1)
 
     repo = os.environ.get("GITHUB_REPOSITORY", "ambani5204/codex-india-day-trader")
     session_date = dt.datetime.now(IST).date().isoformat()
@@ -158,12 +161,18 @@ def main():
             return
         time.sleep(5)
 
+    failures = 0
     while not STOP:
         try:
             publish_once(session_date, token, repo)
+            failures = 0
         except Exception as exc:
-            print(f"[mid-session-publisher] Error: {type(exc).__name__}: {exc}",
+            failures += 1
+            detail = str(exc).replace(token, "[REDACTED]")
+            print(f"[mid-session-publisher] Error: {type(exc).__name__}: {detail}",
                   flush=True)
+            if failures >= 3:
+                raise SystemExit(1)
         for _ in range(INTERVAL // 5):
             if STOP:
                 return

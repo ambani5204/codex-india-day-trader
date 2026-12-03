@@ -6,7 +6,7 @@
 # one journal per day).
 #
 # Required env: FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET, FIREBASE_PROJECT_ID,
-#   JOURNAL_REPO_TOKEN, UPSTOX_ACCESS_TOKEN, RUNNER_TEMP, GITHUB_STEP_SUMMARY.
+#   JOURNAL_REPO_TOKEN, GITHUB_TOKEN, UPSTOX_ACCESS_TOKEN, RUNNER_TEMP, GITHUB_STEP_SUMMARY.
 # Split env (optional): PAPER_SESSION_END, PAPER_FLAT_BY (HHMM) honoured by the
 #   worker + sidecars; RUN_SIDECARS (default 1).
 set -uo pipefail
@@ -42,12 +42,12 @@ cleanup() {
   wait "$PUBLISHER_PID" || PUBLISHER_STATUS=$?
   wait "$SENSEX_PUBLISHER_PID" || PUBLISHER_STATUS=$?
   kill "$MID_PUB_PID" 2>/dev/null || true
-  wait "$MID_PUB_PID" 2>/dev/null || true
+  wait "$MID_PUB_PID" 2>/dev/null || PUBLISHER_STATUS=$?
   kill "$CHECKPOINT_PID" 2>/dev/null || true
   wait "$CHECKPOINT_PID" 2>/dev/null || true
   rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
   if [ "$PUBLISHER_STATUS" -ne 0 ]; then
-    echo "::error::Firestore publisher exited with code $PUBLISHER_STATUS"
+    echo "::error::Session publisher exited with code $PUBLISHER_STATUS"
   fi
 }
 trap cleanup EXIT

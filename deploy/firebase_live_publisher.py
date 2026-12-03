@@ -7,6 +7,7 @@ from pathlib import Path
 import time
 
 from india_trader.core import IST
+from deploy.monitor_feed import _pnl_components
 
 ROOT = Path(__file__).resolve().parents[1]
 JOURNALS = ROOT / "trader" / "paper_upstox"
@@ -70,8 +71,10 @@ def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> di
     closed_with_pnl = [e for e in closed if isinstance(e.get("net_pnl"), (int, float))
                        and not isinstance(e.get("net_pnl"), bool)]
     net_pnl = round(sum(float(e["net_pnl"]) for e in closed_with_pnl), 2) if closed_with_pnl else None
-    gross_pnl = round(sum(float(e.get("gross_pnl", 0)) for e in closed_with_pnl), 2) if closed_with_pnl else None
-    fees_total = round(sum(float((e.get("fees") or {}).get("total", 0)) for e in closed_with_pnl), 2) if closed_with_pnl else None
+    components = [_pnl_components(e) for e in closed]
+    complete_costs = bool(components) and all(c is not None for c in components)
+    gross_pnl = round(sum(c[0] for c in components), 2) if complete_costs else None
+    fees_total = round(sum(c[1] for c in components), 2) if complete_costs else None
     winning_trades = sum(float(e["net_pnl"]) > 0 for e in closed_with_pnl)
     losing_trades = sum(float(e["net_pnl"]) < 0 for e in closed_with_pnl)
     equity = 0.0
@@ -99,6 +102,7 @@ def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> di
         contract = selection.get("contract") or {}
         plan = contract.get("risk_plan") or {}
         index_plan = contract.get("index_stop_plan") or {}
+        cost = _pnl_components(e)
         trade_ledger.append({
             "time": str(e.get("timestamp") or ""),
             "entry_time": str(e.get("buy_time") or ""),
@@ -107,8 +111,9 @@ def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> di
             "quantity": e.get("quantity"),
             "entry_price": e.get("buy_price"),
             "exit_price": e.get("sell_price"),
-            "gross_pnl": e.get("gross_pnl"),
-            "fees": (e.get("fees") or {}).get("total"),
+            "gross_pnl": cost[0] if cost is not None else None,
+            "fees": cost[1] if cost is not None else None,
+            "options_charges": cost[1] if cost is not None else None,
             "net_pnl": e.get("net_pnl"),
             "exit_reason": str(e.get("reason") or ""),
             "entry_strategy": str(entry_signal.get("reason") or ""),
@@ -172,6 +177,8 @@ def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> di
         "net_pnl": net_pnl,
         "gross_pnl": gross_pnl,
         "fees_total": fees_total,
+        "options_charges": fees_total,
+        "cost_coverage": sum(c is not None for c in components),
         "winning_trades": winning_trades if len(closed_with_pnl) == len(closed) else None,
         "losing_trades": losing_trades if len(closed_with_pnl) == len(closed) else None,
         "max_drawdown": round(max_drawdown, 2) if len(closed_with_pnl) == len(closed) and closed else None,
