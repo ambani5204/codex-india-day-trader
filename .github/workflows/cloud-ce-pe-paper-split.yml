@@ -23,6 +23,10 @@ concurrency:
 jobs:
   paper_morning:
     runs-on: ubuntu-latest
+    # This job publishes the monitor-data branch using its own repository token.
+    permissions:
+      contents: write
+      actions: read
     timeout-minutes: 240
     outputs:
       should_run: ${{ steps.gate.outputs.should_run }}
@@ -72,6 +76,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET }}
           FIREBASE_PROJECT_ID: stock-market-c5016
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           PAPER_SESSION_END: "1220"
           PAPER_FLAT_BY: "1215"
           ALGOBANI_ENABLE_STRATEGIES: "ALL"
@@ -101,11 +106,18 @@ jobs:
         run: |
           echo "## Morning paper session" >> "$GITHUB_STEP_SUMMARY"
           echo "Gate: ${{ steps.gate.outputs.should_run }}; session: ${{ steps.session.outcome }}; upload: ${{ steps.private_upload.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail morning if session or durable archive failed
+        if: always() && steps.gate.outputs.should_run == 'true' && (steps.session.outcome != 'success' || steps.private_upload.outcome != 'success')
+        run: exit 1
 
   paper_afternoon:
     needs: paper_morning
     if: needs.paper_morning.outputs.should_run == 'true'
     runs-on: ubuntu-latest
+    # This job publishes the monitor-data branch using its own repository token.
+    permissions:
+      contents: write
+      actions: read
     timeout-minutes: 240
     env:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
@@ -128,6 +140,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET }}
           FIREBASE_PROJECT_ID: stock-market-c5016
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           PAPER_SESSION_END: "1522"
           PAPER_FLAT_BY: "1520"
           ALGOBANI_ENABLE_STRATEGIES: "ALL"
@@ -157,3 +170,6 @@ jobs:
         run: |
           echo "## Afternoon paper session" >> "$GITHUB_STEP_SUMMARY"
           echo "Session: ${{ steps.session.outcome }}; upload: ${{ steps.private_upload.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail afternoon if session or durable archive failed
+        if: always() && (steps.session.outcome != 'success' || steps.private_upload.outcome != 'success')
+        run: exit 1
