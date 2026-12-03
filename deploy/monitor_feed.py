@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 from pathlib import Path
 from typing import Iterable
 
@@ -49,6 +50,21 @@ def _pnl(d: dict):
         return None
 
 
+def _pnl_components(e: dict):
+    """Explicit, internally consistent paper option close amounts only."""
+    gross = e.get("gross_pnl")
+    net = _first(e, ("net_pnl", "net_pnl_inr"))
+    fees = e.get("fees")
+    charges = e.get("options_charges", fees.get("total") if isinstance(fees, dict) else fees)
+    values = (gross, charges, net)
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+               and math.isfinite(v) for v in values):
+        return None
+    if charges < 0 or abs(gross - charges - net) > 0.011:
+        return None
+    return values
+
+
 def _iter_events(paths: Iterable[Path]):
     for p in paths:
         try:
@@ -74,6 +90,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
     paths = [p for p in all_paths if p.name.startswith(session_date + "_")]
     events = list(_iter_events(paths))
 
+    components = []
     closed = []          # (time, strategy, symbol, entry, exit, reason, pnl)
     signals = []         # [time, symbol, strike, type, px]
     by_strat = {}        # strategy -> [pnl,...]
@@ -147,6 +164,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
             open_positions.pop((sess, sym), None)
         # --- End open position tracking ---
         if ev in CLOSED_EVENTS or (ev == "SUITE_AUDIT" and e.get("action") == "CLOSE"):
+            components.append(_pnl_components(e))
             s = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
             order_counts.setdefault(s, {"opens":0,"closes":0,"blocked":0})["closes"] += 1
         if ev == "SUITE_AUDIT" and e.get("action") == "CLOSE":
@@ -199,6 +217,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
 
     pnls = [c[6] for c in closed if c[6] is not None]
     wins = [p for p in pnls if p > 0]
+    complete_components = bool(components) and all(c is not None for c in components)
     # Status: a split schedule (morning + afternoon) may have a SESSION_SUMMARY
     # from the morning while the afternoon is still RUNNING. Check whether a
     # SESSION_START exists AFTER the last SESSION_SUMMARY — that means a new
@@ -251,6 +270,9 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         "source": "LIVE",
         "day": {
             "net_pnl": round(sum(pnls), 2),
+            "gross_pnl": round(sum(c[0] for c in components), 2) if complete_components else None,
+            "options_charges": round(sum(c[1] for c in components), 2) if complete_components else None,
+            "pnl_coverage": sum(c is not None for c in components),
             "trades": len(closed),
             "win_rate": f"{round(100*len(wins)/len(pnls))}%" if pnls else "—",
             "trades_zero_reason": zero_reason,
