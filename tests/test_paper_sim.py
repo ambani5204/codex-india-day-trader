@@ -75,21 +75,36 @@ class PaperSimTests(unittest.TestCase):
         e2.process(self.quote(35,0,99.7,100),signal=True)
         self.assertEqual(e2.process(self.quote(35,2,99.7,100,500,2))['reason'],'INSUFFICIENT_VISIBLE_DEPTH')
 
-    def test_force_close_guarantees_eod_squareoff_no_btst(self):
-        # A long position open at EOD must be force-closed at the last observed
-        # bid (no overnight carry), even when no fresh exit quote arrives.
+    def test_force_close_requires_fresh_price_and_is_idempotent(self):
         e = self.engine(planned_stop=90.0, planned_target=150.0)
-        e.process(self.quote(20, 0, 100, 101), signal=True)      # ENTRY_SIGNAL
-        e.process(self.quote(20, 1, 100, 101))                   # fills the BUY
+        e.process(self.quote(20, 0, 100, 101), signal=True)
+        e.process(self.quote(20, 1, 100, 101))
+        q = self.quote(55, 0, 110, 111)
+        e.last_quote = q
+        self.assertIsNone(e.force_close(now=q.timestamp+dt.timedelta(minutes=2)))
         self.assertIsNotNone(e.position)
-        e.last_quote = self.quote(55, 0, 110, 111)               # last seen bid 110
-        ev = e.force_close('FLAT_BY')
+        ev = e.force_close(now=q.timestamp)
         self.assertEqual(ev['event'], 'PAPER_TRADE_CLOSED')
-        self.assertEqual(ev['reason'], 'FLAT_BY')
+        self.assertEqual(ev['reason'], 'MANDATORY_EOD_EXIT')
         self.assertTrue(ev['forced_eod'])
-        self.assertEqual(ev['sell_price'], 110)
-        self.assertIsNone(e.position)                            # flat — no carry
-        self.assertIsNone(e.force_close())                       # idempotent
+        self.assertEqual(ev['sell_price'], realistic_fill(q,'SELL',20,e.slippage_bps))
+        self.assertIsNone(e.position)
+        self.assertIsNone(e.force_close(now=q.timestamp))
+
+    def test_cutoff_cancels_pending_buy(self):
+        e = self.engine(flat_by=dt.time(9,35,1))
+        e.process(self.quote(35,0,100,101), signal=True)
+        self.assertIsNone(e.process(self.quote(35,2,100,101)))
+        self.assertIsNone(e.position)
+        self.assertIsNone(e.pending)
+
+    def test_cutoff_bypasses_strategy_and_spread_filter(self):
+        e = self.engine(flat_by=dt.time(9,36),planned_stop=90,planned_target=150)
+        e.process(self.quote(35,0,100,101),signal=True)
+        e.process(self.quote(35,2,100,101))
+        result=e.process(self.quote(36,0,105,115))
+        self.assertEqual(result['reason'],'MANDATORY_EOD_EXIT')
+        self.assertIsNone(e.position)
 
     def test_index_cannot_be_traded(self):
         with self.assertRaises(ValueError):

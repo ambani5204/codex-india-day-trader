@@ -247,6 +247,8 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
                             record({'event':'INDEX_DATA_WARNING','timestamp':now.isoformat(),
                                     'message':str(exc)})
                         mark=spread_mark(pos['contract'],chain,args.market,now,index_close=index_close)
+                        if now.time()>=engine_flat_by:
+                            mark['reason']='MANDATORY_EOD_EXIT'
                         if mark['reason']:
                             net+=float(mark['net_pnl'])
                             loss_consumed+=max(0.0,-float(mark['net_pnl']))
@@ -258,7 +260,7 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
                                     'sell_price':pos['contract']['short_bid'],
                                     'quantity':pos['contract']['quantity'],
                                     'gross_pnl':round(mark['net_pnl']+mark['fees'],2),
-                                    'fees':mark['fees_breakdown'],
+                                    'fees':mark['fees_breakdown'],'options_charges':mark['fees'],
                                     'net_pnl':mark['net_pnl'],'reason':mark['reason'],
                                     'short_strike':pos['contract']['short_strike'],
                                     'long_strike':pos['contract']['long_strike'],
@@ -308,7 +310,8 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
                         break
                 else:
                     error_count=0
-            elif (prior_closed+closed<int(settings['max_trades_per_day']) and
+            elif (now.time()<engine_flat_by and
+                  prior_closed+closed<int(settings['max_trades_per_day']) and
                   prior_consumed+loss_consumed<float(settings['max_daily_loss_inr']) and
                   prior_net+net>-float(settings['max_daily_loss_inr']) and now>=cooldown_until):
                 try:
@@ -476,16 +479,24 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
     finally:
         now=clock().astimezone(IST)
         if pos is not None:
-            # Guaranteed EOD square-off: NEVER carry a long option overnight
-            # (no BTST). Force-close at the last observed price even when the
-            # final quote failed or the loop broke early. Credit spreads, which
-            # need a fresh chain to price, stay flagged for reconciliation.
+            # Mandatory paper flatten on shutdown; never turn missing market
+            # data into a close at the entry price or at a stale quote.
             forced=None
             if pos.get('kind')=='LONG' and engine is not None:
-                try:
-                    forced=engine.force_close('FLAT_BY')
-                except (ValueError,KeyError,AttributeError):
-                    forced=None
+                if engine.position is None:
+                    engine.pending=None
+                    record({'event':'ENTRY_CANCELLED','timestamp':now.isoformat(),
+                            'reason':'SESSION_END','symbol':pos['contract']['symbol']})
+                    pos=None
+                else:
+                    try:
+                        if now.time()<dt.time(15,30):
+                            q=api.full_quote(pos['contract']['instrument_key'])
+                            engine.last_quote=q
+                        forced=engine.force_close('MANDATORY_EOD_EXIT',now=now,
+                                                   max_age_seconds=args.max_quote_age_seconds)
+                    except (UpstoxError,ValueError,KeyError,AttributeError):
+                        forced=None
             if forced and forced.get('event')=='PAPER_TRADE_CLOSED':
                 record(forced)
                 net+=float(forced['net_pnl'])
@@ -493,7 +504,7 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
                 closed+=1
                 pos=None
                 engine=None
-            else:
+            elif pos is not None:
                 record({'event':'UNRESOLVED_POSITION','timestamp':now.isoformat(),
                         'contract':pos['contract'],
                         'warning':'Not marked closed. Manual reconciliation required; do not assume settlement.'})

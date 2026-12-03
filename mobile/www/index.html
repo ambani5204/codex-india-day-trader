@@ -270,6 +270,10 @@
             <div><div class="lbl">Win</div><div class="v" id="sumWin">—</div></div>
           </div>
         </div>
+        <div id="todayCharges" style="display:none;grid-template-columns:1fr 1fr;gap:12px;padding:0 2px 12px" class="sum-side">
+          <div style="text-align:left"><div class="lbl">Gross P&L</div><div class="v" id="sumGross">—</div></div>
+          <div><div class="lbl">Options Charges</div><div class="v" id="sumCharges">—</div></div>
+        </div>
         <div class="wlbar" id="wlbar" style="display:none"><i id="wlfill" style="width:0%"></i></div>
       </div>
 
@@ -799,9 +803,18 @@ function updateSummary(){
   } else {
     const day=(_data||{}).day||{}; net=day.net_pnl||0; tr=day.trades||0; win=day.win_rate||"—";
   }
+  const current=_seg==="today" && _data && _data.session_date===todayIST();
+  const day=(_data||{}).day||{};
+  document.getElementById("todayCharges").style.display=_seg==="today"?"grid":"none";
+  const gross=current && Number.isFinite(day.gross_pnl)?day.gross_pnl:null;
+  const charges=current && Number.isFinite(day.options_charges)?day.options_charges:null;
+  const grossEl=document.getElementById("sumGross");
+  grossEl.textContent=gross===null?"—":money(gross);
+  grossEl.className="v "+(gross===null?"flat":cls(gross));
+  document.getElementById("sumCharges").textContent=charges===null?"—":prem(charges);
   const wr=parseInt(win); if(!isNaN(wr)){ wl.style.display="block"; wlf.style.width=wr+"%"; } else wl.style.display="none";
   lbl.textContent=label;
-  pnlEl.textContent=money(net); pnlEl.className="val "+cls(net);
+  pnlEl.textContent=_seg==="today"&&!current?"—":money(net); pnlEl.className="val "+(_seg==="today"&&!current?"flat":cls(net));
   trEl.textContent=tr; winEl.textContent=win;
 }
 

@@ -246,7 +246,12 @@ class PaperExecutionEngine:
             return
         if exit_prem is None:
             q = self.provider.quote(pos.symbol, now)
-            exit_prem = q.bid if q is not None else pos.entry
+            if q is None or q.symbol != pos.symbol or not (0 < q.bid <= q.ask):
+                self._record(ts=now.isoformat(), strategy=pos.strategy, underlying=underlying,
+                             action="EXIT_UNFILLED", reason="NO_VALID_OPTION_QUOTE",
+                             exit_type=reason, symbol=pos.symbol)
+                return
+            exit_prem = q.bid
         gross = (exit_prem - pos.entry) * pos.qty  # long option: sell - buy
         fees = option_fees(pos.entry, max(exit_prem, 0.05), pos.qty, pos.exchange, "UPSTOX")["total"]
         net = round(gross - fees, 2)
@@ -257,6 +262,7 @@ class PaperExecutionEngine:
         self._record(ts=now.isoformat(), strategy=pos.strategy, underlying=underlying,
                      action="CLOSE", exit_type=reason, symbol=pos.symbol, entry_premium=pos.entry,
                      exit_premium=exit_prem, qty=pos.qty, gross_pnl=round(gross, 2), fees=fees,
+                     options_charges=fees,
                      net_pnl=net, day_realized=b.realized_pnl,
                      capital_freed_inr=round(freed, 2),
                      capital_total_committed_inr=round(self._committed_inr, 2),

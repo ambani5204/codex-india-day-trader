@@ -163,6 +163,17 @@ class PaperEngine:
                 return self._event({'event':'QUOTE_REJECTED','timestamp':quote.timestamp.isoformat(),
                                     'reason':'STALE_OR_FUTURE_QUOTE','age_seconds':round(age,2)})
         self.last_quote=quote
+        # Cutoff outranks pending entry/exit and strategy rules.
+        as_of=now if now is not None else quote.timestamp
+        if as_of.astimezone(IST).time()>=self.flat_by:
+            if self.position is not None:
+                return self.force_close('MANDATORY_EOD_EXIT', now=as_of,
+                                        max_age_seconds=max_age_seconds if max_age_seconds is not None else 20)
+            self.pending=None
+            if signal:
+                return self._event({'event':'ENTRY_BLOCKED','reason':'OUTSIDE_ENTRY_WINDOW',
+                                    'timestamp':quote.timestamp.isoformat()})
+            return None
         if self.pending and quote.timestamp>=self.pending['due']:
             pending=self.pending;self.pending=None
             return self._fill(quote,pending['action'],pending['reason'])
@@ -245,28 +256,34 @@ class PaperEngine:
         event={'event':'PAPER_TRADE_CLOSED','timestamp':quote.timestamp.isoformat(),
                'buy_time':buy['buy_time'],'buy_price':buy['buy_price'],'sell_price':px,
                'quantity':self.quantity,'reason':reason,'gross_pnl':gross,'fees':fees,
-               'net_pnl':net,'breakeven_sell_price':breakeven_sell(buy['buy_price'],self.quantity,self.exchange,self.fee_profile),
+               'options_charges':fees['total'],'options_charges':fees['total'],'net_pnl':net,'breakeven_sell_price':breakeven_sell(buy['buy_price'],self.quantity,self.exchange,self.fee_profile),
                'simulated':True,'roundtrip_spread_entry_pct':buy['entry_spread_pct'],
                'spread_exit_pct':round(spread_pct,4)}
         self.position=None
         return self._event(event)
 
-    def force_close(self, reason='FLAT_BY'):
-        """Guaranteed end-of-day square-off — NEVER carry a position overnight.
-
-        Closes the open position at the LAST OBSERVED bid (or the entry price if
-        no quote was ever seen), bypassing the normal spread/depth guards which
-        exist for routine fills, not a mandatory EOD flatten. This is an honest
-        close at the last real market price, not a fabricated fill.
+    def force_close(self, reason='MANDATORY_EOD_EXIT', *, now=None, max_age_seconds=20):
+        """Cancel pending orders; flatten with a fresh, observed executable quote.
+        
+        No stop/target/spread filter may veto the mandatory exit. Missing,
+        stale or insufficient-depth quotes remain unresolved, never invented.
         """
+        self.pending=None
         if not self.position:
             return None
         buy=self.position
         q=self.last_quote
-        if q is not None and getattr(q,'bid',0) and q.bid>0:
-            px=money(q.bid); ts=q.timestamp.isoformat()
-        else:
-            px=money(buy['buy_price']); ts=buy['buy_time']
+        if now is None or now.tzinfo is None or q is None:
+            return None
+        age=(now.astimezone(IST)-q.timestamp.astimezone(IST)).total_seconds()
+        if (age < -3 or age > max_age_seconds or
+                now.astimezone(IST).date()!=q.timestamp.astimezone(IST).date() or
+                q.timestamp < parse_time(buy['buy_time'])):
+            return None
+        px=realistic_fill(q,'SELL',self.quantity,self.slippage_bps)
+        if px is None:
+            return None
+        ts=q.timestamp.isoformat()
         fees=option_fees(buy['buy_price'],px,self.quantity,self.exchange,self.fee_profile)
         gross=money((px-buy['buy_price'])*self.quantity)
         net=money(gross-fees['total'])
