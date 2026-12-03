@@ -324,37 +324,17 @@
         </div>
       </div></div>
 
-      <!-- Goal band -->
-      <div class="sec">Goal · Phase 11 Band</div>
-      <div class="card"><div class="card-pad">
-        <div class="flex-between" style="margin-bottom:10px">
-          <div>
-            <div style="font-weight:700;font-size:13px" id="goalVerdictLabel">Today's verdict</div>
-            <div class="text-xs" style="color:var(--faint);margin-top:2px" id="goalMeta">awaiting session · band ₹-600 … ₹+450</div>
-          </div>
-          <span class="pill p-muted" id="goalPill" style="font-size:10px;padding:4px 10px">NO DATA</span>
-        </div>
-        <div class="goal-bar">
-          <div class="goal-zone red"></div>
-          <div class="goal-zone flat"></div>
-          <div class="goal-zone green"></div>
-          <div class="goal-zero"></div>
-          <div class="goal-marker" id="goalMarker" style="left:57.1%"></div>
-        </div>
-        <div class="goal-labels">
-          <span>₹-600</span><span>₹0</span><span>₹+75</span><span>₹+450</span>
-        </div>
-        <div class="goal-stats">
-          <div class="goal-stat">
-            <div class="label">Cadence (4–7)</div>
-            <div class="value" id="goalCadence">—</div>
-          </div>
-          <div class="goal-stat">
-            <div class="label">Week (Mon–Fri)</div>
-            <div class="value" id="goalWeek">—</div>
-          </div>
-        </div>
-      </div></div>
+      <!-- Trades (per-trade detail) -->
+      <div class="sec">Trades <span class="count-badge" id="tradesCount">0</span></div>
+      <div class="scroll-wrap">
+        <table class="tbl"><thead><tr>
+          <th>Time</th><th>Strategy</th><th>Symbol</th>
+          <th class="r">In</th><th class="r">Out</th><th>Exit</th><th class="r">P&amp;L</th>
+        </tr></thead>
+        <tbody id="tradesBody"></tbody>
+        </table>
+      </div>
+      <div id="tradesNote" class="empty" style="margin:10px 14px 0;padding:0;font-size:11px"></div>
 
       <!-- Strategy P&L -->
       <div class="sec">Strategy P&L <span class="count-badge" id="stratCount">9</span></div>
@@ -365,15 +345,6 @@
         </table>
       </div>
 
-      <!-- Recent Activity -->
-      <div class="sec">Recent Activity</div>
-      <div class="card"><div class="card-pad" style="padding:10px 14px">
-        <div class="activity" id="activityFeed">
-          <div class="act-item"><span class="act-dot sys"></span>
-            <div><div class="act-text">Waiting for session data…</div>
-            <div class="act-time">—</div></div></div>
-        </div>
-      </div></div>
     </section>
 
     <!-- ===================== SIGNALS ===================== -->
@@ -722,11 +693,9 @@ function applyLive(d){
       sd.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
     const label = isToday ? "Today" : (d.status === "RUNNING" ? "Today" : "Last session");
     document.getElementById("todayLabel").textContent = label;
-    document.getElementById("goalVerdictLabel").textContent = label + "'s verdict";
   }
 
   // Hero stats
-  updateGoal(d.status, d.day||{});
   if(d.day){
     const pnl=d.day.net_pnl||0;
     const el=document.getElementById("dPnl"); el.textContent=money(pnl); el.className="value "+cls(pnl);
@@ -749,68 +718,39 @@ function applyLive(d){
   renderSignalsAgg(d.signals_by_strategy);
   renderOrdersAgg(d.orders_by_strategy);
 
-  // Recent Activity
-  renderActivity(d);
+  // Trades (per-trade detail)
+  renderTrades(d);
 }
 
-// ---- RECENT ACTIVITY ----
-function renderActivity(d){
-  const items = [];
-  const date = d.session_date || todayIST();
-  if (d.status === "RUNNING") items.push({dot:"info", text:"Session running — live paper trading", time:"now"});
-  else if (d.status === "COMPLETE") items.push({dot:"sys", text:"Session ended", time:date});
-  else items.push({dot:"sys", text:"Not started — waiting for market open", time:date});
-
-  if (d.day && d.day.trades > 0)
-    items.push({dot:"ord", text:`${d.day.trades} trade${d.day.trades>1?"s":""} · net ${money(d.day.net_pnl||0)}`, time:date});
-
-  if (d.signals_by_strategy && d.signals_by_strategy.length) {
-    const total = d.signals_by_strategy.reduce((a,s)=>a+(s.count||0),0);
-    items.push({dot:"sig", text:`${total} signal${total>1?"s":""} across ${d.signals_by_strategy.length} strategies`, time:date});
+// ---- TRADES (per-trade detail, Dhansetu-style) ----
+function renderTrades(d){
+  const body = document.getElementById("tradesBody");
+  const note = document.getElementById("tradesNote");
+  const cnt  = document.getElementById("tradesCount");
+  // history rows: [time, strategy, symbol, entry, exit, reason, pnl]
+  const rows = Array.isArray(d.history) ? d.history : [];
+  cnt.textContent = rows.length || (d.day ? (d.day.trades||0) : 0);
+  if (rows.length){
+    body.innerHTML = rows.map(r=>{
+      const [t,strat,sym,ins,out,exit,pnl] = r;
+      const p = (pnl==null||pnl==="") ? null : Number(pnl);
+      return `<tr>
+        <td class="mono">${t||"—"}</td>
+        <td>${strat||"—"}</td>
+        <td>${sym||"—"}</td>
+        <td class="r mono">${ins!==""&&ins!=null?ins:"—"}</td>
+        <td class="r mono">${out!==""&&out!=null?out:"—"}</td>
+        <td>${exit||"—"}</td>
+        <td class="r mono ${p==null?"":cls(p)}">${p==null?"—":money(p)}</td>
+      </tr>`;
+    }).join("");
+    note.textContent = "";
+  } else {
+    body.innerHTML = "";
+    note.textContent = (d.detail_private)
+      ? "Per-trade rows are not in this feed yet."
+      : (d.status==="NO_SESSION" ? "No session yet today." : "No trades yet this session.");
   }
-  if (d.orders_by_strategy) {
-    const blocked = d.orders_by_strategy.reduce((a,s)=>a+(s.blocked||0),0);
-    if (blocked > 0) items.push({dot:"err", text:`${blocked} order${blocked>1?"s":""} blocked (cooldown/consec stop)`, time:date});
-  }
-
-  const feed = document.getElementById("activityFeed");
-  feed.innerHTML = items.map(i=>
-    `<div class="act-item"><span class="act-dot ${i.dot}"></span>
-      <div><div class="act-text">${i.text}</div><div class="act-time">${i.time}</div></div></div>`
-  ).join("");
-}
-
-// ---- GOAL CARD ----
-const BAND = {pessimistic:-300, expected:75, optimistic:450, hard_stop:-600};
-const CADENCE = {min:4, max:7};
-function classifyDay(net, trades, status){
-  if(status==="NO_SESSION" || net==null) return {v:"NO_DATA", tag:"NO DATA", cls:"p-muted"};
-  if(net <= BAND.hard_stop) return {v:"STOP_HIT", tag:"STOP HIT", cls:"p-red"};
-  if(net >= BAND.expected*0.5) return {v:"GREEN", tag:"GREEN", cls:"p-green"};
-  if(net >= BAND.pessimistic) return {v:"FLAT", tag:"FLAT", cls:"p-muted"};
-  return {v:"RED", tag:"RED", cls:"p-red"};
-}
-function updateGoal(status, day){
-  const net = day.net_pnl, trades = day.trades||0;
-  const r = classifyDay(net, trades, status);
-  const pill = document.getElementById("goalPill");
-  pill.textContent = r.tag; pill.className = "pill "+r.cls;
-  const left = Math.max(0, Math.min(100, ((net==null?0:net) - BAND.hard_stop) / (BAND.optimistic - BAND.hard_stop) * 100));
-  document.getElementById("goalMarker").style.left = left + "%";
-  document.getElementById("goalMarker").style.background =
-    r.v==="GREEN"?"var(--green)":r.v==="STOP_HIT"||r.v==="RED"?"var(--red)":"var(--blue)";
-  let cad = "—";
-  if (status!=="NO_SESSION"){
-    if (trades===0) cad = "0 / 4–7";
-    else if (trades<CADENCE.min) cad = `${trades} / 4–7 (under)`;
-    else if (trades<=CADENCE.max) cad = `${trades} / 4–7`;
-    else cad = `${trades} / 4–7 (over)`;
-  }
-  document.getElementById("goalCadence").textContent = cad;
-  document.getElementById("goalMeta").textContent =
-    status==="NO_SESSION" ? "awaiting session · band ₹-600 … ₹+450"
-      : `net ₹${(net||0).toLocaleString("en-IN",{signDisplay:"always"})} · band ₹${BAND.hard_stop} … ₹${BAND.optimistic}`;
-  document.getElementById("goalWeek").textContent = status==="NO_SESSION" ? "—" : "see weekly report";
 }
 
 // ---- EQUITY CURVE ----
@@ -949,20 +889,6 @@ async function loadData() {
 
     // Load supplementary data on first load and every 5th refresh
     if (_loadCount === 1 || _loadCount % 5 === 0) {
-      const g = await fetchJson([RAW+"goal_check.json", REL+"goal_check.json", "goal_check.json"]);
-      if (g && g.band) {
-        const pill = document.getElementById("goalPill");
-        const tag = {GREEN:"GREEN",FLAT:"FLAT",RED:"RED",STOP_HIT:"STOP HIT",NO_DATA:"NO DATA"}[g.verdict] || g.verdict;
-        const kl = {GREEN:"p-green",FLAT:"p-muted",RED:"p-red",STOP_HIT:"p-red",NO_DATA:"p-muted"}[g.verdict] || "p-muted";
-        pill.textContent = tag; pill.className = "pill " + kl;
-      }
-      const w = await fetchJson([RAW+"weekly_report.json", REL+"weekly_report.json", "weekly_report.json"]);
-      if (w && w.week) {
-        const v = w.week;
-        const tag = {GREEN:"GREEN",FLAT:"flat",RED:"red",STOP_HIT:"stop",NO_DATA:"—"}[v.verdict] || v.verdict;
-        document.getElementById("goalWeek").textContent =
-          v.sessions ? `${tag} · ₹${(v.net_pnl||0).toLocaleString("en-IN",{signDisplay:"always"})} / ${v.sessions}d` : "—";
-      }
       const fg = await fetchJson([RAW+"first_goal_report.json", REL+"first_goal_report.json", "first_goal_report.json"]);
       if (fg) renderFirstGoal(fg);
     }

@@ -43,6 +43,25 @@ class Feed(unittest.TestCase):
         self.assertEqual(data["strategies"][0]["name"], "EMA9_EMA15")
         self.assertAlmostEqual(data["strategies"][0]["pnl"], 2113.0)
 
+    def test_public_feed_keeps_per_trade_history(self):
+        # Owner decision 2026-12-03: the public monitor feed carries per-trade
+        # PAPER history + open positions for the app's Trades view. Raw signal
+        # log is still stripped; detail_private is False.
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "NIFTY", "capital": 15000, "mode": "p"},
+            {"event": "INDEX_SIGNAL", "market": "NIFTY", "time": "2026-11-30T09:20:00+05:30",
+             "direction": "CE", "signal_close": 25856.4},
+            {"event": "OPTION_PAPER_CLOSED", "market": "NIFTY", "strategy": "ORB",
+             "symbol": "NIFTYCE", "time": "2026-11-30T09:35:00+05:30",
+             "entry_price": 100, "exit_price": 151, "net_pnl_inr": 3185.0, "reason": "TARGET"},
+            {"event": "SESSION_SUMMARY", "session": "s", "market": "NIFTY", "status": "COMPLETE", "summary": {}},
+        ])
+        pub = monitor_feed.build(d, "2026-11-30", public=True)
+        self.assertEqual(len(pub["history"]), 1)          # per-trade row published
+        self.assertEqual(pub["history"][0][1], "ORB")     # strategy present
+        self.assertFalse(pub["detail_private"])
+        self.assertEqual(pub["signals"], [])              # raw signal log still stripped
+
     def test_suite_audit_close(self):
         d = self._journal([
             {"event": "SESSION_START", "session": "suite", "market": "BOTH", "capital": 15000, "mode": "p"},

@@ -239,12 +239,14 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         ],
     }
     if public:
-        # Public feed = aggregate-only. Per-trade signals/history arrays stripped;
-        # the per-strategy counts above remain (safe + useful in the app).
+        # Public feed: per-trade PAPER detail (history + open positions) is
+        # published for the monitor app's Trades view, per owner decision
+        # (2026-12-03). PAPER ONLY — these rows carry time, strategy, symbol,
+        # entry/exit premium, exit reason and P&L. No real orders, no account
+        # IDs, no tokens, and no raw per-tick quote journals are ever included.
+        # The raw per-signal log stays out (noise); strategy-level counts remain.
         out["signals"] = []
-        out["history"] = []
-        out["open_positions"] = []
-        out["detail_private"] = True
+        out["detail_private"] = False
     return out
 
 
