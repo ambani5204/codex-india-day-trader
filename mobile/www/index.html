@@ -692,22 +692,34 @@ function todayTradeRows(){
     return [date,r[7]||"",r[0]||"",r[1]||"",sym,num(r[3]),num(r[4]),num(r[8]),lotsNum(sym,r[8]),r[5]||"",r[9]||"CLOSED",num(r[6])];
   });
 }
-function exportTradeRows(rows,filename){
+async function saveWorkbook(wb,filename){
+  const cap=window.Capacitor;
+  if(cap && typeof cap.isNativePlatform==="function" && cap.isNativePlatform()){
+    const fs=cap.Plugins&&cap.Plugins.Filesystem;
+    const share=cap.Plugins&&cap.Plugins.Share;
+    if(!fs || !share) throw Error("Native Excel export plugins unavailable");
+    const b64=XLSX.write(wb,{type:"base64",bookType:"xlsx"});
+    await fs.writeFile({path:filename,data:b64,directory:"CACHE"});
+    const uri=await fs.getUri({path:filename,directory:"CACHE"});
+    await share.share({title:"Algobani paper trade report",url:uri.uri,
+      dialogTitle:"Save or share Excel report"});
+    return;
+  }
+  try{XLSX.writeFile(wb,filename);return;}catch(e){}
+  const b64=XLSX.write(wb,{type:"base64",bookType:"xlsx"});
+  const a=document.createElement("a");
+  a.href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,"+b64;
+  a.download=filename;document.body.appendChild(a);a.click();a.remove();
+}
+async function exportTradeRows(rows,filename){
   if(!rows.length)return;
   const st=document.getElementById("tradesNote");
   if(typeof XLSX==="undefined"){st.textContent="Excel library not loaded.";return;}
   try{
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([TRADE_COLUMNS].concat(rows)),"Trades");
-    let complete=false;
-    try{XLSX.writeFile(wb,filename);complete=true;}catch(e){}
-    if(!complete){
-      const b64=XLSX.write(wb,{type:"base64",bookType:"xlsx"});
-      const a=document.createElement("a");
-      a.href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,"+b64;
-      a.download=filename;document.body.appendChild(a);a.click();a.remove();
-    }
-    st.textContent="Excel export requested: "+filename;
+    await saveWorkbook(wb,filename);
+    st.textContent="Excel export opened: "+filename;
   }catch(err){st.textContent="Excel export failed on this device. Try again or use Performance export.";}
 }
 function exportTodayTrades(){const rows=todayTradeRows();exportTradeRows(rows,"Algobani_Trades_"+((_data&&_data.session_date)||todayIST())+".xlsx");}
@@ -769,23 +781,15 @@ function updateXlsBtn(){
   b.disabled=(n===0);
   b.textContent = n? ("⬇ Download Excel ("+n+" trade"+(n!==1?"s":"")+")") : "⬇ Download Excel — no trades in range";
 }
-function exportExcel(){
+async function exportExcel(){
   const st=document.getElementById("xlsStatus");
   if(typeof XLSX==="undefined"){ st.textContent="Excel library not loaded."; return; }
   if(!rangeTradeRows().length){ st.textContent="No trades in this range."; return; }
   st.textContent="Preparing…";
   try{
     const {wb,filename}=buildWorkbook();
-    let done=false;
-    try{ XLSX.writeFile(wb, filename); done=true; }catch(e){ done=false; }
-    if(!done){
-      const b64=XLSX.write(wb,{type:"base64",bookType:"xlsx"});
-      const url="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,"+b64;
-      try{ const a=document.createElement("a"); a.href=url; a.download=filename;
-           document.body.appendChild(a); a.click(); a.remove(); }
-      catch(e2){ window.open(url); }
-    }
-    st.textContent="Downloaded "+filename;
+    await saveWorkbook(wb,filename);
+    st.textContent="Excel export opened: "+filename;
   }catch(err){ st.textContent="Export failed — tap to retry"; }
 }
 
