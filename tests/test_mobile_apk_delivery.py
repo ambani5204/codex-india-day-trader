@@ -18,7 +18,7 @@ class ApkDelivery(unittest.TestCase):
     def test_auto_build_only_main_app_updates(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("  workflow_dispatch:", text)
-        self.assertIn("  push:\\n    branches: [main]", text.replace("\\n", "\\n"))
+        self.assertIn("  push:\n    branches: [main]", text)
         self.assertIn('      - "mobile/www/**"', text)
         self.assertIn('      - ".github/workflows/build-apk.yml"', text)
         self.assertIn("monitor-apk-${GITHUB_SHA::12}-${GITHUB_RUN_ID}", text)
@@ -32,7 +32,7 @@ class ApkDelivery(unittest.TestCase):
             git(repo, "init", "-q")
             git(repo, "config", "user.name", "ALGOBANI rollback CI")
             git(repo, "config", "user.email", "rollback@invalid.example")
-            original = "name: Build Monitor APK\\non:\\n  workflow_dispatch:\\n"
+            original = "name: Build Monitor APK\non:\n  workflow_dispatch:\n"
             modified = WORKFLOW.read_text(encoding="utf-8")
             source = repo / ".github/workflows/build-apk.yml"
             source.parent.mkdir(parents=True)
