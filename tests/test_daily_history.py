@@ -27,6 +27,14 @@ class DailyHistory(unittest.TestCase):
                      "market": "SENSEX", "status": "COMPLETE", "summary": {}})
         return rows
 
+    def test_full_trade_timeline_not_truncated_to_60(self):
+        rows=[("ORB",100.0,110.0,80.0,"TARGET") for _ in range(65)]
+        d=self._journal("2026-12-03",self._session(rows))
+        result=daily_history.day_record(d,"2026-12-03")
+        self.assertEqual(result["trades"],65)
+        self.assertEqual(len(result["trades_detail"]),65)
+        self.assertEqual(result["wins"],65)
+
     def test_empty(self):
         self.assertEqual(daily_history.build_history(tempfile.mkdtemp())["days"], [])
 

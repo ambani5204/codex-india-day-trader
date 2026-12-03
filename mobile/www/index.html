@@ -681,8 +681,15 @@ function exportTradeRows(rows,filename){
   try{
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([TRADE_COLUMNS].concat(rows)),"Trades");
-    XLSX.writeFile(wb,filename);
-    st.textContent="Excel export prepared: "+filename;
+    let complete=false;
+    try{XLSX.writeFile(wb,filename);complete=true;}catch(e){}
+    if(!complete){
+      const b64=XLSX.write(wb,{type:"base64",bookType:"xlsx"});
+      const a=document.createElement("a");
+      a.href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,"+b64;
+      a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    }
+    st.textContent="Excel export requested: "+filename;
   }catch(err){st.textContent="Excel export failed on this device. Try again or use Performance export.";}
 }
 function exportTodayTrades(){const rows=todayTradeRows();exportTradeRows(rows,"Algobani_Trades_"+((_data&&_data.session_date)||todayIST())+".xlsx");}
