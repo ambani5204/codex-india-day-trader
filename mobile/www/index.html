@@ -443,13 +443,14 @@ function renderToday(){
     list.innerHTML = pos.map((p,i)=>{
       const live = (p.unrealized_pnl!=null && p.unrealized_pnl!=="") ? Number(p.unrealized_pnl) : null;
       const ltp  = (p.ltp!=null && p.ltp!=="") ? Number(p.ltp) : null;
+      const recovery=effectiveSessionStatus(d)==="RECOVERY_REQUIRED";
       const liveRow = (ltp!=null)
-        ? `<span>Price ${prem(ltp)}</span>`+(live!=null?`<span class="${cls(live)}" style="font-weight:800">${money(live)}</span>`:``)
-        : `<span>Opened ${p.time||"—"}</span><span class="pps">live P&L pending</span>`;
+        ? `<span>Last price ${prem(ltp)}</span>`+(!recovery&&live!=null?`<span class="${cls(live)}" style="font-weight:800">${money(live)}</span>`:``)
+        : `<span>Opened ${p.time||"—"}</span>`;
       return `<div class="pos-card tap" onclick="openPosDetail(${i})">
         <div class="pos-top">
           <span class="pos-symbol">${trimSym(p.symbol)}</span>
-          <span class="pos-meta">${p.strategy||"?"} · <span class="pps">OPEN</span><br>${lotLabel(p.symbol,p.qty)}</span>
+          <span class="pos-meta">${p.strategy||"?"} · <span class="pps">${recovery?"RECOVERY REQUIRED":"OPEN"}</span><br>${lotLabel(p.symbol,p.qty)}</span>
         </div>
         <div class="pos-grid">
           <div class="pos-cell"><div class="label">Buy / share</div><div class="value">${prem(p.entry)}</div></div>
@@ -524,14 +525,15 @@ function openPosDetail(i){
   const p=_openPos[i]; if(!p) return;
   const live=(p.unrealized_pnl!=null&&p.unrealized_pnl!=="")?Number(p.unrealized_pnl):null;
   const ltp =(p.ltp!=null&&p.ltp!=="")?Number(p.ltp):null;
-  _showTV("Trade View · Open", p.symbol, [
+  const recovery=effectiveSessionStatus(_data)==="RECOVERY_REQUIRED";
+  _showTV(recovery?"Trade View · Recovery":"Trade View · Open", p.symbol, [
     _cell("Strategy", p.strategy||"—", "", true),
     _cell("Signal entry", p.time||"—"), _cell("Signal exit", "— (open)"),
     _cell("Entry qty", p.qty||"—"), _cell("Lots", lotLabel(p.symbol,p.qty)),
-    _cell("Entry price", prem(p.entry)), _cell("Status", "OPEN"),
+    _cell("Entry price", prem(p.entry)), _cell("Status", recovery?"RECOVERY REQUIRED":"OPEN"),
     _cell("Stop loss", prem(p.sl), "sl"), _cell("Target", prem(p.tp), "tp"),
-    _cell("Live price", ltp!=null?prem(ltp):"—"),
-    _cell("Live P&L", live!=null?money(live):"live P&L pending", live!=null?cls(live):"", true),
+    _cell("Last recorded price", ltp!=null?prem(ltp):"—"),
+    _cell(recovery?"Net P&L":"Unrealised P&L", recovery?"—":live!=null?money(live):"—", !recovery&&live!=null?cls(live):"", true),
   ]);
 }
 
@@ -878,9 +880,24 @@ document.querySelectorAll(".nav-btn").forEach(tb=>tb.onclick=()=>{
 });
 
 // ================= LIVE FEED =================
+// CHG-20261203-1930: a feed label is not proof that a worker is alive.
+function effectiveSessionStatus(d, now=new Date()){
+  if(!d || !d.status) return "OFFLINE";
+  const parts = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kolkata",
+    year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
+    .formatToParts(now);
+  const t=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  const day=t.year+"-"+t.month+"-"+t.day;
+  const cutoff=Number(t.hour)*60+Number(t.minute)>=15*60+22;
+  const old=d.session_date!==day;
+  const open=Array.isArray(d.open_positions)&&d.open_positions.length>0;
+  if(open && (old||cutoff||d.status==="COMPLETE")) return "RECOVERY_REQUIRED";
+  if(d.status==="RUNNING" && (old||cutoff)) return "STATUS_UNCONFIRMED";
+  return d.status;
+}
 function applyStatus(d){
   const st={RUNNING:["status-pill live","RUNNING"],COMPLETE:["status-pill closed","ENDED"],
-            NO_SESSION:["status-pill closed","NOT STARTED"]}[d.status]||["status-pill closed",d.status||"—"];
+            NO_SESSION:["status-pill closed","NOT STARTED"],RECOVERY_REQUIRED:["status-pill halted","RECOVERY REQUIRED"],STATUS_UNCONFIRMED:["status-pill closed","UNCONFIRMED"]}[effectiveSessionStatus(d)]||["status-pill closed",d.status||"—"];
   if(document.getElementById("killBtn").dataset.k!=="1"){
     document.getElementById("statusPill").className=st[0];
     document.getElementById("statusTxt").textContent=st[1];
