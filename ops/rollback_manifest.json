@@ -45,6 +45,11 @@
       "kind": "git-only",
       "commit": "f77148e45e98ba862b96229a3834dd548569dfb9",
       "desc": "Compact fail-closed exit button in Trade View (#141)"
+    },
+    "CHG-20261203-2130": {
+      "kind": "git-only",
+      "commit": "3c72de47ac4081cb0ec3492d58991ecc6e4f7ee7",
+      "desc": "Native Capacitor Excel save and share (#142)"
     }
   }
 }
