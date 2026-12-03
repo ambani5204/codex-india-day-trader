@@ -20,6 +20,11 @@
       "kind": "git-only",
       "commit": "74260feb223627cc1c41e4447d4cccf228f38a70",
       "desc": "Mandatory paper exit, quote validation, today's gross/options charges/net P&L (#135)"
+    },
+    "CHG-20261203-1930": {
+      "kind": "git-only",
+      "commit": "d1554ae23e3c1df0e93afd8d76daf902bec8ee2e",
+      "desc": "Monitor overdue paper position status guard (#137)"
     }
   }
 }
