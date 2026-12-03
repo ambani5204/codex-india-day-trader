@@ -207,6 +207,10 @@
     color:var(--red);font-weight:800;letter-spacing:1px;padding:14px;border-radius:var(--radius);
     font-size:12.5px;cursor:pointer}
   .kill-btn.active{background:#15502f;border-color:#1c7a48;color:#5bffa0}
+  .xls-btn{margin:16px 14px 0;width:calc(100% - 28px);background:var(--greenbg);
+    border:1px solid var(--greenline);color:var(--green);font-weight:800;letter-spacing:.4px;
+    padding:13px;border-radius:var(--radius);font-size:13px;cursor:pointer}
+  .xls-btn:disabled{opacity:.45;cursor:default}
 
   /* ---- bottom nav ---- */
   nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
@@ -310,6 +314,10 @@
         <div class="sec">Overall · <span id="kpiRangeTxt">—</span></div>
         <div class="kpi-grid" id="kpiGrid"></div>
         <div id="kpiNote" class="note"></div>
+
+        <!-- Excel export for selected range -->
+        <button class="xls-btn" id="xlsBtn">⬇ Download Excel</button>
+        <div id="xlsStatus" class="note" style="text-align:center;margin-top:6px"></div>
       </div>
     </section>
 
@@ -344,6 +352,7 @@
 
 </div>
 
+<script src="vendor/xlsx.full.min.js"></script>
 <script>
 // ---- strategy config (More) ----
 const configs = [
@@ -633,6 +642,90 @@ function renderKPIs(){
   grid.innerHTML=cells.map(c=>`<div class="kpi"><div class="k">${c[0]}</div>
     <div class="v ${c[3]||""}">${c[1]}</div>${c[2]?`<div class="vs">${c[2]}</div>`:""}</div>`).join("");
   note.textContent = k.haveWL ? "" : "Win%, profit factor and per-strategy figures appear once per-day session history is archived.";
+  updateXlsBtn();
+}
+
+// ================= EXCEL EXPORT (selected range) =================
+function lotsNum(sym, qty){
+  const q=Number(qty); if(!q||isNaN(q)) return "";
+  const u=String(sym||"").replace(/^[A-Za-z]+:/,"").toUpperCase();
+  const key=Object.keys(LOTS).find(k=>u.startsWith(k)||u.includes("_"+k)||u.includes(k));
+  return (key && q%LOTS[key]===0) ? q/LOTS[key] : "";
+}
+function rangeTradeRows(){
+  // trades_detail row: [exit_time, strategy, symbol, entry_px, exit_px, reason, pnl, entry_time, qty, status]
+  const rows=[], num=v=>(typeof v==="number"?v:(v===""||v==null?"":(Number(v)||"")));
+  daysInRange().forEach(d=>(d.trades_detail||[]).forEach(r=>{
+    const sym=String(r[2]||"").replace(/^[A-Za-z]+:/,"");
+    rows.push([d.date, r[7]||"", r[0]||"", r[1]||"", sym, num(r[3]), num(r[4]),
+               (Number(r[8])||r[8]||""), lotsNum(sym,r[8]), r[5]||"", r[9]||"CLOSED",
+               (typeof r[6]==="number"?r[6]:(r[6]==null?"":(Number(r[6])||0)))]);
+  }));
+  return rows;
+}
+function buildWorkbook(){
+  const [from,to]=rangeDates(), days=daysInRange(), k=computeKPIs(days);
+  const trades=rangeTradeRows(), wb=XLSX.utils.book_new();
+  const tHead=["Date","Entry Time","Exit Time","Strategy","Symbol","Entry Price","Exit Price","Qty","Lots","Exit Reason","Status","P&L"];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([tHead].concat(trades)), "Trades");
+  const dAoa=[["Date","Trades","Wins","Losses","Win %","Net P&L"]].concat(days.map(d=>{
+    const wl=(d.wins!=null||d.losses!=null), tot=(d.wins||0)+(d.losses||0);
+    return [d.date, d.trades||0, d.wins!=null?d.wins:"", d.losses!=null?d.losses:"",
+            (wl&&tot>0)?Math.round(100*(d.wins||0)/tot)+"%":"—", Math.round((d.net_pnl||0)*100)/100];
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dAoa), "Daily");
+  const agg={};
+  days.forEach(d=>(d.strategies||[]).forEach(s=>{const a=agg[s.name]||(agg[s.name]={trades:0,wins:0,pnl:0});
+    a.trades+=s.trades||0;a.wins+=s.wins||0;a.pnl+=s.pnl||0;}));
+  const sAoa=[["Strategy","Trades","Wins","Win %","Net P&L"]].concat(
+    Object.keys(agg).sort((a,b)=>agg[b].pnl-agg[a].pnl).map(n=>{const a=agg[n];
+      return [n, a.trades, a.wins, a.trades?Math.round(100*a.wins/a.trades)+"%":"—", Math.round(a.pnl*100)/100];}));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sAoa), "By Strategy");
+  const r2=v=>Math.round(v*100)/100;
+  const avgWin=k.wins?r2(k.gp/k.wins):"", avgLoss=k.losses?r2(-k.gl/k.losses):"";
+  const pf=k.pf===null?"—":(k.pf===Infinity?"Inf":r2(k.pf));
+  const sumAoa=[["Metric","Value","Note"],
+    ["Range", from+" to "+to, ""],
+    ["Net P&L", r2(k.net), ""],
+    ["Trades", k.trades, k.tradingDays+" trading days"],
+    ["Win %", k.winRate, k.haveWL?(k.wins+"W / "+k.losses+"L"):"needs history"],
+    ["Max Drawdown", k.maxDD?-r2(k.maxDD):0, "peak-to-trough"],
+    ["Profit Factor", pf, ""],
+    ["Avg Win", avgWin, ""],
+    ["Avg Loss", avgLoss, ""],
+    ["Best Day", k.best?r2(k.best.net_pnl):"", k.best?k.best.date:""],
+    ["Worst Day", k.worst?r2(k.worst.net_pnl):"", k.worst?k.worst.date:""],
+    ["Trading Days", k.tradingDays, ""],
+    ["Win Days", k.winDays, ""],
+    ["", "", ""],
+    ["Paper trading — no real orders. Algobani monitor.", "", ""]];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumAoa), "Summary");
+  return {wb, filename:"Algobani_"+from+"_"+to+".xlsx", nTrades:trades.length};
+}
+function updateXlsBtn(){
+  const b=document.getElementById("xlsBtn"); if(!b) return;
+  const n=rangeTradeRows().length;
+  b.disabled=(n===0);
+  b.textContent = n? ("⬇ Download Excel ("+n+" trade"+(n!==1?"s":"")+")") : "⬇ Download Excel — no trades in range";
+}
+function exportExcel(){
+  const st=document.getElementById("xlsStatus");
+  if(typeof XLSX==="undefined"){ st.textContent="Excel library not loaded."; return; }
+  if(!rangeTradeRows().length){ st.textContent="No trades in this range."; return; }
+  st.textContent="Preparing…";
+  try{
+    const {wb,filename}=buildWorkbook();
+    let done=false;
+    try{ XLSX.writeFile(wb, filename); done=true; }catch(e){ done=false; }
+    if(!done){
+      const b64=XLSX.write(wb,{type:"base64",bookType:"xlsx"});
+      const url="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,"+b64;
+      try{ const a=document.createElement("a"); a.href=url; a.download=filename;
+           document.body.appendChild(a); a.click(); a.remove(); }
+      catch(e2){ window.open(url); }
+    }
+    st.textContent="Downloaded "+filename;
+  }catch(err){ st.textContent="Export failed — tap to retry"; }
 }
 
 // ================= CALENDAR (range selector + P&L heatmap) =================
@@ -761,6 +854,7 @@ function applyKill(live){
 }
 if(LS.get(killKey,"0")==="1") applyKill(true);
 document.getElementById("killBtn").onclick=function(){const live=this.dataset.k!=="1";LS.set(killKey,live?"1":"0");applyKill(live);};
+document.getElementById("xlsBtn").onclick=exportExcel;
 
 // ================= NAV =================
 document.querySelectorAll(".nav-btn").forEach(tb=>tb.onclick=()=>{

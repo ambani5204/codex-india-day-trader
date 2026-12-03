@@ -87,6 +87,10 @@ def day_record(journal_dir: str, date: str) -> dict:
         "gross_profit": round(gross_profit, 2),
         "gross_loss": round(gross_loss, 2),
         "strategies": strategies,
+        # Per-trade rows for the Excel export (same 10-field schema as the live
+        # feed): [exit_time, strat, symbol, entry_px, exit_px, reason, pnl,
+        # entry_time, qty, status].
+        "trades_detail": rows,
     }
 
 
