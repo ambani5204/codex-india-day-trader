@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T09:50:45",
+  "generated_at": "2026-12-03T09:59:54",
   "session_date": "2026-12-03",
   "status": "RUNNING",
   "source": "LIVE",
@@ -26,7 +26,10 @@
       "sl": 670.85,
       "tp": 999.2,
       "qty": 80,
-      "time": "13:35"
+      "time": "13:35",
+      "status": "OPEN",
+      "ltp": null,
+      "unrealized_pnl": null
     }
   ],
   "history": [
@@ -37,7 +40,10 @@
       752.93,
       620.14,
       "STOP",
-      -2733.02
+      -2733.02,
+      "10:15",
+      20,
+      "CLOSED"
     ],
     [
       "12:16",
@@ -46,7 +52,10 @@
       752.78,
       864.67,
       "TIME_EXIT",
-      2151.7
+      2151.7,
+      "11:45",
+      20,
+      "CLOSED"
     ]
   ],
   "signals_by_strategy": [
