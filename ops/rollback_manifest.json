@@ -15,6 +15,11 @@
       "kind": "git-only",
       "commit": "e6d7e3ce1255e17ada4db7df144e1fe9dd8f419b",
       "desc": "Firestore purge tool, dry-run default (#71)"
+    },
+    "CHG-20261203-1900": {
+      "kind": "git-only",
+      "commit": "74260feb223627cc1c41e4447d4cccf228f38a70",
+      "desc": "Mandatory paper exit, quote validation, today's gross/options charges/net P&L (#135)"
     }
   }
 }
