@@ -490,7 +490,7 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
                     pos=None
                 else:
                     try:
-                        if now.time()<dt.time(15,30):
+                        if now.time() < min(session_end, dt.time(15,30)):
                             q=api.full_quote(pos['contract']['instrument_key'])
                             engine.last_quote=q
                         forced=engine.force_close('MANDATORY_EOD_EXIT',now=now,
