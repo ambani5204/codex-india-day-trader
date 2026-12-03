@@ -122,16 +122,18 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
                 "tp": _first(e, ("target", "tp", "target_price"), ""),
                 "qty": _first(e, ("quantity", "qty"), ""),
                 "time": _short_time(_first(e, ("timestamp", "time"), "")),
+                "status": "OPEN", "ltp": None, "unrealized_pnl": None,
             }
         if ev == "SUITE_AUDIT" and e.get("action") == "OPEN":
             sym = e.get("symbol", "")
             strat = str(e.get("strategy", "?"))
             open_positions[(sess, sym)] = {
                 "strategy": strat, "symbol": sym,
-                "entry": e.get("entry_premium", ""),
-                "sl": e.get("sl", ""), "tp": e.get("tp", ""),
-                "qty": e.get("qty", ""),
+                "entry": _first(e, ENTRY_PX_FIELDS, ""),
+                "sl": _first(e, ("sl", "stop"), ""), "tp": _first(e, ("tp", "target"), ""),
+                "qty": _first(e, ("qty", "quantity"), ""),
                 "time": _short_time(_first(e, ("ts", "timestamp"), "")),
+                "status": "OPEN", "ltp": None, "unrealized_pnl": None,
             }
         # Remove from open when closed
         if ev in CLOSED_EVENTS:
@@ -149,7 +151,9 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
             strat = str(e.get("strategy", "?"))
             closed.append((_short_time(e.get("ts", "")), strat, e.get("symbol", ""),
                            _first(e, ENTRY_PX_FIELDS, ""), _first(e, EXIT_PX_FIELDS, ""),
-                           e.get("exit_type", e.get("reason", "")), p))
+                           e.get("exit_type", e.get("reason", "")), p,
+                           _short_time(_first(e, ("signal_time", "entry_time"), "")),
+                           _first(e, ("qty", "quantity"), "")))
             by_strat.setdefault(strat, []).append(p)
         elif ev in CLOSED_EVENTS:
             p = _pnl(e)
@@ -159,7 +163,9 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
             strat = _label_legacy(str(raw_strat))
             closed.append((_short_time(_first(e, ("time", "timestamp"), "")), strat,
                            e.get("symbol", ""), _first(e, ENTRY_PX_FIELDS, ""),
-                           _first(e, EXIT_PX_FIELDS, ""), e.get("reason", ""), p))
+                           _first(e, EXIT_PX_FIELDS, ""), e.get("reason", ""), p,
+                           _short_time(_first(e, ("buy_time", "signal_time", "entry_time"), "")),
+                           _first(e, ("quantity", "qty"), "")))
             by_strat.setdefault(strat, []).append(p)
         elif ev in SIGNAL_EVENTS:
             signals.append([_short_time(_first(e, ("time", "timestamp"), "")),
@@ -167,7 +173,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
                             e.get("direction", e.get("ordertype", "")),
                             str(_first(e, ("signal_close", "signal_price", "signalprice"), ""))])
 
-    pnls = [p for _, _, _, _, _, _, p in closed if p is not None]
+    pnls = [c[6] for c in closed if c[6] is not None]
     wins = [p for p in pnls if p > 0]
     # Status: a split schedule (morning + afternoon) may have a SESSION_SUMMARY
     # from the morning while the afternoon is still RUNNING. Check whether a
@@ -228,8 +234,13 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         "strategies": strategies,
         "signals": signals[-25:],
         "open_positions": list(open_positions.values()),
-        "history": [[t, s, sym, i, o, r, (round(p, 2) if p is not None else None)]
-                    for (t, s, sym, i, o, r, p) in closed[-40:]],
+        # Per-trade rows (backward-compatible 7-field prefix + appended detail):
+        # [exit_time, strategy, symbol, entry_px, exit_px, reason, pnl,
+        #  entry_time, qty, status]
+        "history": [[c[0], c[1], c[2], c[3], c[4], c[5],
+                     (round(c[6], 2) if c[6] is not None else None),
+                     c[7], c[8], "CLOSED"]
+                    for c in closed[-60:]],
         # SAFE-to-publish aggregate counts — per strategy only, no per-trade rows.
         # The Signals/Orders tabs consume these in public mode so they are useful
         # (not empty) without ever leaking per-trade detail to the public repo.

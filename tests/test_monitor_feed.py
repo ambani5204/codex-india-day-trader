@@ -62,6 +62,28 @@ class Feed(unittest.TestCase):
         self.assertFalse(pub["detail_private"])
         self.assertEqual(pub["signals"], [])              # raw signal log still stripped
 
+    def test_history_rows_carry_entry_time_qty_status(self):
+        # Dhansetu-style detail: history rows append entry_time, qty, status
+        # after the 7 backward-compatible fields; open positions carry status.
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "SENSEX", "capital": 0, "mode": "p"},
+            {"event": "PAPER_TRADE_CLOSED", "strategy": "ORB", "symbol": "BFO:SENSEX_83600_PE",
+             "buy_time": "2026-11-30T11:05:00+05:30", "timestamp": "2026-11-30T11:25:10+05:30",
+             "buy_price": 142.5, "sell_price": 79.35, "quantity": 80, "reason": "STOP", "net_pnl": -100.0},
+            {"event": "OPTION_PAPER_OPENED", "strategy": "EMA", "symbol": "BFO:SENSEX_83600_CE",
+             "price": 815.41, "stop": 670.85, "target": 999.2, "quantity": 80,
+             "timestamp": "2026-11-30T13:35:00+05:30"},
+        ])
+        out = monitor_feed.build(d, "2026-11-30", public=True)
+        row = out["history"][0]
+        self.assertEqual(len(row), 10)
+        self.assertEqual(row[7], "11:05")   # entry_time
+        self.assertEqual(row[8], 80)        # qty
+        self.assertEqual(row[9], "CLOSED")  # status
+        op = out["open_positions"][0]
+        self.assertEqual(op["status"], "OPEN")
+        self.assertIn("ltp", op)            # slot for live price (A)
+
     def test_paper_trade_closed_buy_sell_price_populate_history(self):
         # Main CE/PE worker (paper_sim) emits buy_price/sell_price, not
         # entry_price/exit_price. Feed must map them so Buy/Exit aren't empty.

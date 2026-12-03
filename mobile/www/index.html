@@ -175,6 +175,20 @@
     border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:12px;font-family:inherit}
   .sheet .apply{width:100%;background:var(--blue);color:#06101f;border:none;border-radius:10px;
     padding:12px;font-weight:800;font-size:13px;cursor:pointer}
+  /* ---- trade view detail ---- */
+  .tv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .tv-x{background:none;border:none;color:var(--faint);font-size:16px;cursor:pointer;padding:2px 6px}
+  .tv-sym{font-size:13px;font-weight:800;word-break:break-all;margin:2px 0 12px;color:var(--txt)}
+  .tv-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .tv-cell{background:var(--panel2);padding:9px 11px;min-height:40px}
+  .tv-cell.full{grid-column:1 / -1}
+  .tv-cell .k{font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .tv-cell .v{font-size:13px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+  .tv-cell .v.pos{color:var(--green)} .tv-cell .v.neg{color:var(--red)}
+  .tv-cell .v.sl{color:var(--red)} .tv-cell .v.tp{color:var(--green)}
+  .tap{cursor:pointer}
+  tr.tap:active{background:var(--panel2)}
 
   /* ---- strategy config (More) ---- */
   .strat-cfg{display:flex;flex-direction:column;gap:10px;margin:0 14px}
@@ -318,6 +332,16 @@
       More</button>
   </nav>
 
+  <!-- TRADE VIEW detail sheet -->
+  <div class="sheet-bg" id="tvBg" onclick="closeTV()"></div>
+  <div class="sheet" id="tvSheet">
+    <div class="tv-head">
+      <h4 id="tvTitle">Trade View</h4>
+      <button class="tv-x" onclick="closeTV()">✕</button>
+    </div>
+    <div id="tvBody"></div>
+  </div>
+
 </div>
 
 <script>
@@ -385,6 +409,8 @@ let _fg = null;        // first_goal_report.json
 let _hist = null;      // daily_history.json (per-day performance archive)
 let _seg = "today";
 let _range = "today";  // active preset name, or "custom"
+let _openPos = [];     // current open positions (for Trade View)
+let _todayTrades = []; // today's closed trades, most-recent first (for Trade View)
 let _custom = {from:null, to:null};   // resolved custom range (calendar-driven)
 let _pendStart = null; // pending range start while picking on the calendar
 let _calMonth = null;  // {y,m} shown in the calendar
@@ -397,19 +423,20 @@ function renderToday(){
   const cnt  = document.getElementById("openPosCount");
   const emp  = document.getElementById("openPosEmpty");
   const pos  = Array.isArray(d.open_positions) ? d.open_positions : [];
+  _openPos = pos;
   cnt.textContent = pos.length;
   if(pos.length){
     emp.style.display="none";
-    list.innerHTML = pos.map(p=>{
+    list.innerHTML = pos.map((p,i)=>{
       const live = (p.unrealized_pnl!=null && p.unrealized_pnl!=="") ? Number(p.unrealized_pnl) : null;
       const ltp  = (p.ltp!=null && p.ltp!=="") ? Number(p.ltp) : null;
-      const liveRow = (live!=null)
-        ? `<span>LTP ${prem(ltp)}</span><span class="${cls(live)}" style="font-weight:800">${money(live)}</span>`
+      const liveRow = (ltp!=null)
+        ? `<span>Price ${prem(ltp)}</span>`+(live!=null?`<span class="${cls(live)}" style="font-weight:800">${money(live)}</span>`:``)
         : `<span>Opened ${p.time||"—"}</span><span class="pps">live P&L pending</span>`;
-      return `<div class="pos-card">
+      return `<div class="pos-card tap" onclick="openPosDetail(${i})">
         <div class="pos-top">
           <span class="pos-symbol">${trimSym(p.symbol)}</span>
-          <span class="pos-meta">${p.strategy||"?"}<br>${lotLabel(p.symbol,p.qty)}</span>
+          <span class="pos-meta">${p.strategy||"?"} · <span class="pps">OPEN</span><br>${lotLabel(p.symbol,p.qty)}</span>
         </div>
         <div class="pos-grid">
           <div class="pos-cell"><div class="label">Buy / share</div><div class="value">${prem(p.entry)}</div></div>
@@ -431,12 +458,13 @@ function renderToday(){
   const rows = Array.isArray(d.history) ? d.history : [];
   tc.textContent = rows.length || (d.day ? (d.day.trades||0) : 0);
   if(rows.length){
-    body.innerHTML = rows.slice().reverse().map(r=>{
+    _todayTrades = rows.slice().reverse();
+    body.innerHTML = _todayTrades.map((r,i)=>{
       const [t,strat,sym,ins,out,exit,pnl] = r;
       const p = (pnl==null||pnl==="") ? null : Number(pnl);
       const rc = {TARGET:"p-green",TP:"p-green",STOP:"p-red",SL:"p-red",TRAIL:"p-amber",TIME:"p-muted",EOD:"p-muted"};
       const rk = Object.keys(rc).find(k=>String(exit||"").toUpperCase().includes(k));
-      return `<tr>
+      return `<tr class="tap" onclick="openTradeDetail(${i})">
         <td class="mono">${t||"—"}<div class="sub">${stratShort(strat)}</div></td>
         <td>${compactSym(sym)}<div class="sub">${exit?`<span class="pill ${rc[rk]||'p-muted'}">${exit}</span>`:""}</div></td>
         <td class="r mono">${prem(ins)}</td>
@@ -450,6 +478,48 @@ function renderToday(){
     note.textContent = d.status==="NO_SESSION" ? "No session yet today."
       : (d.detail_private ? "Per-trade rows are not in this feed yet." : "No trades yet this session.");
   }
+}
+
+// ================= TRADE VIEW (Dhansetu-style detail) =================
+function _mins(hhmm){ const m=String(hhmm||"").match(/^(\d{1,2}):(\d{2})/); return m?(+m[1]*60+ +m[2]):null; }
+function _dur(a,b){ const x=_mins(a),y=_mins(b); if(x==null||y==null) return "—"; let d=y-x; if(d<0) d+=1440;
+  return d<60?`${d}m`:`${Math.floor(d/60)}h ${d%60}m`; }
+function _cell(k,v,klass,full){ return `<div class="tv-cell${full?" full":""}"><div class="k">${k}</div><div class="v${klass?" "+klass:""}">${v}</div></div>`; }
+function _showTV(title, sym, cells){
+  document.getElementById("tvTitle").textContent = title;
+  document.getElementById("tvBody").innerHTML =
+    `<div class="tv-sym">${trimSym(sym)||"—"}</div><div class="tv-grid">${cells.join("")}</div>`;
+  document.getElementById("tvBg").classList.add("on");
+  document.getElementById("tvSheet").classList.add("on");
+}
+function closeTV(){ document.getElementById("tvBg").classList.remove("on"); document.getElementById("tvSheet").classList.remove("on"); }
+function openTradeDetail(i){
+  const r=_todayTrades[i]; if(!r) return;
+  const [xt,strat,sym,ins,out,reason,pnl,ent,qty,status]=r;
+  const p=(pnl==null||pnl==="")?null:Number(pnl);
+  _showTV("Trade View", sym, [
+    _cell("Strategy", strat||"—", "", true),
+    _cell("Signal entry", ent||"—"), _cell("Signal exit", xt||"—"),
+    _cell("Duration", _dur(ent,xt)), _cell("Status", status||"CLOSED"),
+    _cell("Entry qty", qty||"—"), _cell("Exit qty", qty||"—"),
+    _cell("Lots", lotLabel(sym,qty)), _cell("Exit reason", reason||"—"),
+    _cell("Entry price", prem(ins)), _cell("Exit price", prem(out)),
+    _cell("P&L", p==null?"—":money(p), p==null?"":cls(p), true),
+  ]);
+}
+function openPosDetail(i){
+  const p=_openPos[i]; if(!p) return;
+  const live=(p.unrealized_pnl!=null&&p.unrealized_pnl!=="")?Number(p.unrealized_pnl):null;
+  const ltp =(p.ltp!=null&&p.ltp!=="")?Number(p.ltp):null;
+  _showTV("Trade View · Open", p.symbol, [
+    _cell("Strategy", p.strategy||"—", "", true),
+    _cell("Signal entry", p.time||"—"), _cell("Signal exit", "— (open)"),
+    _cell("Entry qty", p.qty||"—"), _cell("Lots", lotLabel(p.symbol,p.qty)),
+    _cell("Entry price", prem(p.entry)), _cell("Status", "OPEN"),
+    _cell("Stop loss", prem(p.sl), "sl"), _cell("Target", prem(p.tp), "tp"),
+    _cell("Live price", ltp!=null?prem(ltp):"—"),
+    _cell("Live P&L", live!=null?money(live):"live P&L pending", live!=null?cls(live):"", true),
+  ]);
 }
 
 // ================= DATE RANGE =================
