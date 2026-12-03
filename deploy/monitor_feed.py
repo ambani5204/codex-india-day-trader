@@ -26,6 +26,11 @@ from typing import Iterable
 CLOSED_EVENTS = {"PAPER_TRADE_CLOSED", "OPTION_PAPER_CLOSED"}
 OPEN_EVENTS = {"PAPER_BUY_FILLED", "OPTION_PAPER_OPENED"}
 PNL_FIELDS = ("net_pnl_inr", "net_pnl", "Total", "total")
+# Per-trade entry/exit premium can arrive under different keys depending on the
+# emitter: the suite engine uses entry_premium/exit_premium, the main CE/PE
+# worker (paper_sim) uses buy_price/sell_price, the ORB path uses entry_price.
+ENTRY_PX_FIELDS = ("entry_premium", "entry_price", "buy_price", "price", "avg_price")
+EXIT_PX_FIELDS = ("exit_premium", "exit_price", "sell_price")
 SIGNAL_EVENTS = {"INDEX_SIGNAL"}
 
 
@@ -112,9 +117,10 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
             strat = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
             open_positions[(sess, sym)] = {
                 "strategy": strat, "symbol": sym,
-                "entry": e.get("price", e.get("entry_premium", "")),
-                "sl": e.get("stop", ""), "tp": e.get("target", ""),
-                "qty": e.get("quantity", e.get("qty", "")),
+                "entry": _first(e, ENTRY_PX_FIELDS, ""),
+                "sl": _first(e, ("stop", "sl", "stop_price"), ""),
+                "tp": _first(e, ("target", "tp", "target_price"), ""),
+                "qty": _first(e, ("quantity", "qty"), ""),
                 "time": _short_time(_first(e, ("timestamp", "time"), "")),
             }
         if ev == "SUITE_AUDIT" and e.get("action") == "OPEN":
@@ -141,8 +147,8 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         if ev == "SUITE_AUDIT" and e.get("action") == "CLOSE":
             p = _pnl(e)
             strat = str(e.get("strategy", "?"))
-            closed.append((e.get("ts", ""), strat, e.get("symbol", ""),
-                           e.get("entry_premium", ""), e.get("exit_premium", ""),
+            closed.append((_short_time(e.get("ts", "")), strat, e.get("symbol", ""),
+                           _first(e, ENTRY_PX_FIELDS, ""), _first(e, EXIT_PX_FIELDS, ""),
                            e.get("exit_type", e.get("reason", "")), p))
             by_strat.setdefault(strat, []).append(p)
         elif ev in CLOSED_EVENTS:
@@ -152,8 +158,8 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
                 raw_strat = last_signal_strat_by_session.get(sess, "legacy")
             strat = _label_legacy(str(raw_strat))
             closed.append((_short_time(_first(e, ("time", "timestamp"), "")), strat,
-                           e.get("symbol", ""), _first(e, ("entry_price",), ""),
-                           _first(e, ("exit_price",), ""), e.get("reason", ""), p))
+                           e.get("symbol", ""), _first(e, ENTRY_PX_FIELDS, ""),
+                           _first(e, EXIT_PX_FIELDS, ""), e.get("reason", ""), p))
             by_strat.setdefault(strat, []).append(p)
         elif ev in SIGNAL_EVENTS:
             signals.append([_short_time(_first(e, ("time", "timestamp"), "")),
@@ -252,9 +258,9 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
 
 def _short_time(ts: str) -> str:
     try:
-        return dt.datetime.fromisoformat(str(ts)).strftime("%H:%M:%S")
+        return dt.datetime.fromisoformat(str(ts)).strftime("%H:%M")
     except (ValueError, TypeError):
-        return str(ts)[:8]
+        return str(ts)[:5]
 
 
 def main():

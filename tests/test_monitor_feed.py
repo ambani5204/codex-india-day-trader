@@ -62,6 +62,22 @@ class Feed(unittest.TestCase):
         self.assertFalse(pub["detail_private"])
         self.assertEqual(pub["signals"], [])              # raw signal log still stripped
 
+    def test_paper_trade_closed_buy_sell_price_populate_history(self):
+        # Main CE/PE worker (paper_sim) emits buy_price/sell_price, not
+        # entry_price/exit_price. Feed must map them so Buy/Exit aren't empty.
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "SENSEX", "capital": 0, "mode": "p"},
+            {"event": "PAPER_TRADE_CLOSED", "strategy": "OPENING_RANGE_BREAKOUT",
+             "symbol": "BFO:SENSEX_83600_PE", "timestamp": "2026-11-30T11:25:10+05:30",
+             "buy_price": 142.5, "sell_price": 79.35, "quantity": 80, "reason": "STOP",
+             "net_pnl": -2733.02},
+        ])
+        pub = monitor_feed.build(d, "2026-11-30", public=True)
+        row = pub["history"][0]
+        self.assertEqual(row[0], "11:25")      # HH:MM, no seconds
+        self.assertEqual(row[3], 142.5)        # buy price populated
+        self.assertEqual(row[4], 79.35)        # sell price populated
+
     def test_suite_audit_close(self):
         d = self._journal([
             {"event": "SESSION_START", "session": "suite", "market": "BOTH", "capital": 15000, "mode": "p"},

@@ -222,6 +222,7 @@
           <button class="chip-btn" data-r="7d">7D</button>
           <button class="chip-btn" data-r="30d">30D</button>
           <button class="chip-btn" data-r="month">This month</button>
+          <button class="chip-btn" data-r="lastmonth">Last month</button>
           <button class="chip-btn" data-r="custom">Custom</button>
         </div>
         <div class="range-lbl" id="rangeLbl" style="display:none"></div>
@@ -347,7 +348,8 @@ const LOTS = {SENSEX:20, BANKEX:15, NIFTY:75, BANKNIFTY:35, FINNIFTY:65, MIDCPNI
 function lotLabel(sym, qty){
   const q = Number(qty);
   if(!q || isNaN(q)) return (qty?qty+" qty":"—");
-  const key = Object.keys(LOTS).find(k => String(sym||"").toUpperCase().startsWith(k));
+  const u = String(sym||"").replace(/^[A-Za-z]+:/,"").toUpperCase();
+  const key = Object.keys(LOTS).find(k => u.startsWith(k) || u.includes("_"+k) || u.includes(k));
   if(key && q % LOTS[key] === 0){ const l=q/LOTS[key]; return l+" lot"+(l>1?"s":"")+" · "+q+" qty"; }
   return q+" qty";
 }
@@ -361,9 +363,9 @@ function stratShort(n){ const k=String(n||"").toUpperCase().replace(/^S\d+_/,"")
   return SMAP[k] || SMAP[String(n||"").toUpperCase()] || String(n||"").replace(/_/g," ").slice(0,9); }
 // compact option label for tight tables: "SENSEX 83000 PE" -> "83000 PE"
 function compactSym(s){
-  s=String(s||"");
+  s=String(s||"").replace(/^[A-Za-z]+:/,"");   // strip BFO:/NFO: exchange prefix
   const type=(s.match(/(CE|PE)/i)||[])[0];
-  const strike=(s.match(/\b(\d{4,6})\b/)||[])[1];
+  const strike=(s.split(/[_\s-]/).find(p=>/^\d{4,6}$/.test(p)))||"";
   if(strike) return strike+(type?" "+type.toUpperCase():"");
   return trimSym(s);
 }
@@ -486,6 +488,9 @@ function rangeDates(){
     case "7d":     return [addDays(t,-6), t];
     case "30d":    return [addDays(t,-29), t];
     case "month":  return [monthStart(t), t];
+    case "lastmonth": { const d=new Date(t+"T00:00:00+05:30"); const f=new Date(d.getFullYear(),d.getMonth()-1,1);
+                        const l=new Date(d.getFullYear(),d.getMonth(),0); const iso=x=>x.toLocaleDateString("en-CA");
+                        return [iso(f), iso(l)]; }
     case "custom": return [_custom.from||t, _custom.to||t];
     default:       return [t,t];
   }
@@ -715,8 +720,10 @@ async function loadData(){
     // re-render active segment
     showSegRefresh();
   } else {
-    document.getElementById("srcBadge").textContent="OFFLINE";
+    document.getElementById("statusPill").className="status-pill closed";
     document.getElementById("statusTxt").textContent="OFFLINE";
+    const badge=document.getElementById("srcBadge");
+    badge.textContent="OFFLINE"; badge.classList.remove("on");
   }
   if(!_timer){ _timer=setInterval(loadData, isMarketHours()?60000:300000); }
 }
