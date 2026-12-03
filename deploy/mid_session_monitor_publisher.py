@@ -65,11 +65,21 @@ def publish_once(session_date: str, token: str, repo: str):
     except Exception:
         pass
 
+    # Also build the per-day performance archive (date-range KPIs)
+    hist_data = None
+    try:
+        from deploy.daily_history import build_history
+        hist_data = build_history(journal_dir)
+    except Exception:
+        pass
+
     # Write feeds to a temp dir
     feed_dir = Path(tempfile.mkdtemp(prefix="monitor-feed-"))
     (feed_dir / "data.json").write_text(json.dumps(data, indent=2))
     if goal_data:
         (feed_dir / "goal_check.json").write_text(json.dumps(goal_data, indent=2))
+    if hist_data:
+        (feed_dir / "daily_history.json").write_text(json.dumps(hist_data, indent=2))
 
     # Clone/fetch the monitor-data branch into a worktree
     wt = Path(tempfile.mkdtemp(prefix="monitor-wt-"))
@@ -100,6 +110,8 @@ def publish_once(session_date: str, token: str, repo: str):
     _git("add", "-f", "data.json", cwd=str(wt))
     if goal_data:
         _git("add", "-f", "goal_check.json", cwd=str(wt))
+    if hist_data:
+        _git("add", "-f", "daily_history.json", cwd=str(wt))
 
     # Check if there are changes
     diff = subprocess.run(

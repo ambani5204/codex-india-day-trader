@@ -44,6 +44,7 @@ jobs:
             DATE_ARG=""
           fi
           python -m deploy.monitor_feed --journal-dir "$DIR" --public $DATE_ARG --out data.json
+          python -m deploy.daily_history --journal-dir "$DIR" --out daily_history.json
           python -m deploy.daily_goal_check --journal-dir "$DIR" $DATE_ARG --out goal_check.json
           python -m deploy.weekly_report --journal-dir "$DIR" --out weekly_report.json
           python -m deploy.first_goal_report --journal-dir "$DIR" --out first_goal_report.md --json-out first_goal_report.json
@@ -57,8 +58,8 @@ jobs:
         run: |
           set -e
           gh release view monitor-data --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            && gh release upload monitor-data data.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md --repo "$GITHUB_REPOSITORY" --clobber \
-            || gh release create monitor-data data.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md --repo "$GITHUB_REPOSITORY" \
+            && gh release upload monitor-data data.json daily_history.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md --repo "$GITHUB_REPOSITORY" --clobber \
+            || gh release create monitor-data data.json daily_history.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md --repo "$GITHUB_REPOSITORY" \
                  --title "Algobani Monitor live data" \
                  --notes "Public aggregate paper-session data for the monitor app. No raw quotes or per-trade rows."
       - name: Also push feeds to the monitor-data branch (WebView-safe URL)
@@ -72,7 +73,7 @@ jobs:
           # Stash the generated feeds, then write them to the monitor-data
           # branch in a separate worktree so the main workspace is untouched.
           mkdir -p /tmp/feeds
-          cp -f data.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md /tmp/feeds/
+          cp -f data.json daily_history.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md /tmp/feeds/
           git config user.name "algobani-feed-bot"
           git config user.email "noreply@anthropic.com"
           # Make sure the branch exists on the remote (create as orphan the first time).
@@ -85,8 +86,8 @@ jobs:
             git worktree add -B monitor-data /tmp/feedwt origin/monitor-data
             cd /tmp/feedwt
           fi
-          cp -f /tmp/feeds/data.json /tmp/feeds/goal_check.json /tmp/feeds/weekly_report.json                 /tmp/feeds/first_goal_report.json /tmp/feeds/first_goal_report.md .
-          git add -f data.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md
+          cp -f /tmp/feeds/data.json /tmp/feeds/daily_history.json /tmp/feeds/goal_check.json /tmp/feeds/weekly_report.json                 /tmp/feeds/first_goal_report.json /tmp/feeds/first_goal_report.md .
+          git add -f data.json daily_history.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md
           if git diff --cached --quiet; then
             echo "no feed changes to push"
           else

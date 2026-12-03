@@ -147,7 +147,20 @@
   .cal-cell.empty{background:transparent;border-color:transparent}
   .cal-cell .d{font-size:8.5px;color:var(--faint);font-weight:700;line-height:1}
   .cal-cell .p{font-size:9px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}
-  .cal-cell.sel{outline:2px solid var(--blue);outline-offset:-2px}
+  .cal-cell.tap{cursor:pointer}
+  .cal-cell.inrange{outline:2px solid rgba(76,141,255,.4);outline-offset:-2px}
+  .cal-cell.ep{outline:2.5px solid var(--blue);outline-offset:-2px;box-shadow:0 0 0 2px rgba(76,141,255,.3)}
+  .cal-hint{font-size:9.5px;color:var(--faint);text-align:center;margin:8px 14px 2px;line-height:1.4}
+
+  /* ---- KPI grid (overall performance) ---- */
+  .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
+  .kpi .k{font-size:8.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .kpi .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px;line-height:1.15}
+  .kpi .vs{font-size:9px;color:var(--faint);font-weight:600;margin-top:2px}
+  .rhead-sub{font-size:10px;color:var(--mut);font-weight:700;padding:8px 2px 0;
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .rhead-sub .ft{font-size:9.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
 
   /* ---- bottom sheet (custom range) ---- */
   .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none}
@@ -213,19 +226,22 @@
       <div class="rhead">
         <div class="seg" id="seg">
           <button data-s="today" class="on">Today</button>
-          <button data-s="strat">Strategies</button>
-          <button data-s="cal">Calendar</button>
+          <button data-s="perf">Performance</button>
         </div>
         <div class="rchips" id="rchips" style="display:none">
           <button class="chip-btn on" data-r="today">Today</button>
           <button class="chip-btn" data-r="yday">Yesterday</button>
-          <button class="chip-btn" data-r="7d">7D</button>
-          <button class="chip-btn" data-r="30d">30D</button>
+          <button class="chip-btn" data-r="week">This week</button>
           <button class="chip-btn" data-r="month">This month</button>
           <button class="chip-btn" data-r="lastmonth">Last month</button>
-          <button class="chip-btn" data-r="custom">Custom</button>
+          <button class="chip-btn" data-r="fy">This FY</button>
+          <button class="chip-btn" data-r="all">All</button>
+          <button class="chip-btn" data-r="custom" id="chipCustom" style="display:none">Custom</button>
         </div>
-        <div class="range-lbl" id="rangeLbl" style="display:none"></div>
+        <div class="rhead-sub" id="rangeHead" style="display:none">
+          <span id="rangeLbl">—</span>
+          <span class="ft" id="rangeFT"></span>
+        </div>
         <div class="sumbar">
           <div class="sum-main">
             <div class="lbl" id="sumLbl">Today · Net P&L</div>
@@ -254,20 +270,9 @@
         <div id="tradesNote" class="note"></div>
       </div>
 
-      <!-- STRATEGIES -->
-      <div id="segStrat" style="display:none">
-        <div class="sec">Strategy-wise P&L <span class="count-badge" id="stratCount">0</span></div>
-        <div class="scroll-wrap">
-          <table class="tbl"><thead><tr>
-            <th>Strategy</th><th class="r">Trades</th><th class="r">Win</th><th class="r">Net P&amp;L</th>
-          </tr></thead><tbody id="stratBody"></tbody>
-          <tfoot id="stratFoot"></tfoot></table>
-        </div>
-        <div id="stratNote" class="note"></div>
-      </div>
-
-      <!-- CALENDAR -->
-      <div id="segCal" style="display:none">
+      <!-- PERFORMANCE -->
+      <div id="segPerf" style="display:none">
+        <!-- calendar = range selector + per-day P&L heatmap -->
         <div class="cal-head">
           <button class="cal-nav" id="calPrev">‹</button>
           <span class="cal-mon" id="calMon">—</span>
@@ -275,14 +280,22 @@
         </div>
         <div class="cal-grid" id="calDow"></div>
         <div class="cal-grid" id="calGrid" style="margin-top:4px"></div>
-        <div class="sec">Day-wise · <span id="calRangeTxt">—</span></div>
+        <div class="cal-hint" id="calHint">Tap a day to start a range · tap a second day to set the end</div>
+
+        <!-- strategy-wise KPIs for selected range -->
+        <div class="sec">Strategy-wise <span class="count-badge" id="stratCount">0</span></div>
         <div class="scroll-wrap">
           <table class="tbl"><thead><tr>
-            <th>Date</th><th class="r">Trades</th><th class="r">Net P&amp;L</th><th class="r">Cumulative</th>
-          </tr></thead><tbody id="dayBody"></tbody>
-          <tfoot id="dayFoot"></tfoot></table>
+            <th>Strategy</th><th class="r">Trades</th><th class="r">Win%</th><th class="r">Net P&amp;L</th>
+          </tr></thead><tbody id="stratBody"></tbody>
+          <tfoot id="stratFoot"></tfoot></table>
         </div>
-        <div id="dayNote" class="note"></div>
+        <div id="stratNote" class="note"></div>
+
+        <!-- overall KPIs for selected range -->
+        <div class="sec">Overall · <span id="kpiRangeTxt">—</span></div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div id="kpiNote" class="note"></div>
       </div>
     </section>
 
@@ -305,14 +318,6 @@
       More</button>
   </nav>
 
-  <!-- CUSTOM RANGE SHEET -->
-  <div class="sheet-bg" id="sheetBg"></div>
-  <div class="sheet" id="sheet">
-    <h4>Custom date range</h4>
-    <label>From</label><input type="date" id="dFrom">
-    <label>To</label><input type="date" id="dTo">
-    <button class="apply" id="applyRange">Apply</button>
-  </div>
 </div>
 
 <script>
@@ -377,11 +382,12 @@ const REL="https://github.com/ambani5204/codex-india-day-trader/releases/downloa
 // ---- state ----
 let _data = null;      // today's data.json
 let _fg = null;        // first_goal_report.json
+let _hist = null;      // daily_history.json (per-day performance archive)
 let _seg = "today";
-let _range = "today";  // for strat + cal
-let _custom = {from:null, to:null};
-let _calMonth = null;  // {y,m} shown in heatmap
-let _selDay = null;
+let _range = "today";  // active preset name, or "custom"
+let _custom = {from:null, to:null};   // resolved custom range (calendar-driven)
+let _pendStart = null; // pending range start while picking on the calendar
+let _calMonth = null;  // {y,m} shown in the calendar
 
 // ================= RENDER: TODAY =================
 function renderToday(){
@@ -446,210 +452,221 @@ function renderToday(){
   }
 }
 
-// ================= RENDER: STRATEGIES =================
-function renderStrat(){
-  const body = document.getElementById("stratBody");
-  const foot = document.getElementById("stratFoot");
-  const note = document.getElementById("stratNote");
-  const cnt  = document.getElementById("stratCount");
-  const d = _data || {};
-  // per-strategy breakdown is only archived for the current session
-  const strat = Array.isArray(d.strategies) ? d.strategies.filter(s=>s && s.name) : [];
-  const showingToday = (_range==="today");
-  cnt.textContent = strat.length;
-  if(strat.length){
-    body.innerHTML = strat.map(s=>{
-      const p = Number(s.pnl)||0;
-      const win = (s.win!=null && s.win!=="") ? (typeof s.win==="number"? s.win+"%" : s.win) : "—";
-      return `<tr><td>${s.name}</td>
-        <td class="r mono">${s.trades||0}</td>
-        <td class="r mono">${win}</td>
-        <td class="r mono ${cls(p)}" style="font-weight:800">${p?money(p):"—"}</td></tr>`;
-    }).join("");
-    const tot = strat.reduce((a,s)=>a+(Number(s.pnl)||0),0);
-    const tt  = strat.reduce((a,s)=>a+(s.trades||0),0);
-    foot.innerHTML = `<tr><td>TOTAL</td><td class="r mono">${tt}</td><td class="r"></td>
-      <td class="r mono ${cls(tot)}">${money(tot)}</td></tr>`;
-    note.textContent = showingToday ? "" : "Per-strategy breakdown is archived for the current session only — showing today.";
-  } else {
-    body.innerHTML=""; foot.innerHTML="";
-    note.textContent = "No strategy trades yet.";
-  }
-}
-
 // ================= DATE RANGE =================
 function addDays(dStr, n){ const d=new Date(dStr+"T00:00:00+05:30"); d.setDate(d.getDate()+n); return d.toLocaleDateString("en-CA",{timeZone:IST}); }
-function monthStart(dStr){ return dStr.slice(0,8)+"01"; }
+const isoLocal = dt => dt.toLocaleDateString("en-CA");
+function histDays(){ return (_hist && Array.isArray(_hist.days)) ? _hist.days : null; }
+// All known days; prefer the per-day archive, else fall back to first_goal_report sessions.
+function allDays(){
+  const h = histDays();
+  if(h && h.length) return h;
+  const s = (_fg && _fg.sessions) ? _fg.sessions : [];
+  return s.map(x=>({date:x.date, net_pnl:x.net_pnl||0, trades:x.trades||0, _fallback:true}));
+}
+function earliestDay(){ const a=allDays(); return a.length ? a.map(d=>d.date).sort()[0] : todayIST(); }
 function rangeDates(){
   const t = todayIST();
   switch(_range){
     case "today":  return [t,t];
     case "yday":   { const y=addDays(t,-1); return [y,y]; }
-    case "7d":     return [addDays(t,-6), t];
-    case "30d":    return [addDays(t,-29), t];
-    case "month":  return [monthStart(t), t];
+    case "week":   { const d=new Date(t+"T00:00:00+05:30"); const dow=(d.getDay()+6)%7; return [addDays(t,-dow), t]; }
+    case "month":  return [t.slice(0,8)+"01", t];
     case "lastmonth": { const d=new Date(t+"T00:00:00+05:30"); const f=new Date(d.getFullYear(),d.getMonth()-1,1);
-                        const l=new Date(d.getFullYear(),d.getMonth(),0); const iso=x=>x.toLocaleDateString("en-CA");
-                        return [iso(f), iso(l)]; }
-    case "custom": return [_custom.from||t, _custom.to||t];
+                        const l=new Date(d.getFullYear(),d.getMonth(),0); return [isoLocal(f), isoLocal(l)]; }
+    case "fy":     { const d=new Date(t+"T00:00:00+05:30"); const y=d.getMonth()>=3?d.getFullYear():d.getFullYear()-1;
+                     return [y+"-04-01", t]; }
+    case "all":    return [earliestDay(), t];
+    case "custom": return [_custom.from||t, _custom.to||_custom.from||t];
     default:       return [t,t];
   }
 }
-function sessionsInRange(){
-  const [from,to] = rangeDates();
-  const s = (_fg && _fg.sessions) ? _fg.sessions : [];
-  return s.filter(x=>x.date && x.date>=from && x.date<=to).sort((a,b)=>a.date<b.date?-1:1);
+const fmtDay = ds => new Date(ds+"T00:00:00+05:30").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const fmtDayShort = ds => new Date(ds+"T00:00:00+05:30").toLocaleDateString("en-IN",{day:"2-digit",month:"short"});
+function daysInRange(){
+  const [from,to]=rangeDates();
+  return allDays().filter(d=>d.date&&d.date>=from&&d.date<=to).sort((a,b)=>a.date<b.date?-1:1);
+}
+function rangeText(){ const [f,t]=rangeDates(); return f===t?fmtDay(f):(fmtDayShort(f)+" – "+fmtDay(t)); }
+
+// ================= KPI COMPUTATION =================
+function computeKPIs(days){
+  let net=0,trades=0,wins=0,losses=0,gp=0,gl=0,tradingDays=0,winDays=0,best=null,worst=null,haveWL=false;
+  days.forEach(d=>{
+    net+=d.net_pnl||0; trades+=d.trades||0;
+    if(d.wins!=null||d.losses!=null){ haveWL=true; wins+=d.wins||0; losses+=d.losses||0; }
+    gp+=d.gross_profit||0; gl+=d.gross_loss||0;
+    if((d.trades||0)>0) tradingDays++;
+    if((d.net_pnl||0)>0) winDays++;
+    if(best===null||(d.net_pnl||0)>best.net_pnl) best={date:d.date,net_pnl:d.net_pnl||0};
+    if(worst===null||(d.net_pnl||0)<worst.net_pnl) worst={date:d.date,net_pnl:d.net_pnl||0};
+  });
+  let cum=0,peak=0,dd=0;
+  days.forEach(d=>{ cum+=d.net_pnl||0; if(cum>peak)peak=cum; dd=Math.max(dd,peak-cum); });
+  const winRate = haveWL&&(wins+losses)>0 ? Math.round(100*wins/(wins+losses))+"%" : "—";
+  const pf = gl>0 ? (gp/gl) : (gp>0?Infinity:null);
+  return {net,trades,wins,losses,gp,gl,tradingDays,winDays,best,worst,maxDD:dd,winRate,pf,haveWL};
 }
 
-// ================= RENDER: CALENDAR =================
+// ================= RENDER: STRATEGY-WISE (range) =================
+function renderStrat(){
+  const body=document.getElementById("stratBody"), foot=document.getElementById("stratFoot");
+  const note=document.getElementById("stratNote"), cnt=document.getElementById("stratCount");
+  const days=daysInRange();
+  const haveStrat = days.some(d=>Array.isArray(d.strategies));
+  const agg={};
+  days.forEach(d=>(d.strategies||[]).forEach(s=>{
+    const a=agg[s.name]||(agg[s.name]={trades:0,wins:0,pnl:0});
+    a.trades+=s.trades||0; a.wins+=s.wins||0; a.pnl+=s.pnl||0;
+  }));
+  const rows=Object.keys(agg).map(k=>({name:k,...agg[k]})).sort((a,b)=>b.pnl-a.pnl);
+  cnt.textContent=rows.length;
+  if(rows.length){
+    body.innerHTML=rows.map(s=>{
+      const wr=s.trades?Math.round(100*s.wins/s.trades)+"%":"—";
+      return `<tr><td>${stratShort(s.name)}<div class="sub">${s.name.replace(/_/g," ").slice(0,16)}</div></td>
+        <td class="r mono">${s.trades}</td><td class="r mono">${wr}</td>
+        <td class="r mono ${cls(s.pnl)}" style="font-weight:800">${s.pnl?money(s.pnl):"₹0"}</td></tr>`;
+    }).join("");
+    const tp=rows.reduce((a,s)=>a+s.pnl,0), tt=rows.reduce((a,s)=>a+s.trades,0);
+    foot.innerHTML=`<tr><td>TOTAL</td><td class="r mono">${tt}</td><td class="r"></td>
+      <td class="r mono ${cls(tp)}">${money(tp)}</td></tr>`;
+    note.textContent="";
+  } else {
+    body.innerHTML="";foot.innerHTML="";
+    note.textContent = haveStrat ? "No strategy trades in this range."
+      : (days.length ? "Per-strategy breakdown needs session history (not archived for these dates)."
+                     : "No sessions in this range.");
+  }
+}
+
+// ================= RENDER: OVERALL KPIs (range) =================
+function renderKPIs(){
+  const grid=document.getElementById("kpiGrid"), note=document.getElementById("kpiNote");
+  document.getElementById("kpiRangeTxt").textContent=rangeText();
+  const days=daysInRange();
+  if(!days.length){ grid.innerHTML=""; note.textContent="No sessions in this range."; return; }
+  const k=computeKPIs(days);
+  const pfTxt = k.pf===null?"—":(k.pf===Infinity?"∞":k.pf.toFixed(2));
+  const avgWin = k.wins?(k.gp/k.wins):null, avgLoss = k.losses?(-k.gl/k.losses):null;
+  const cells=[
+    ["Net P&L", money(k.net), "", cls(k.net)],
+    ["Trades", k.trades, k.tradingDays+" trading day"+(k.tradingDays!==1?"s":""), ""],
+    ["Win %", k.winRate, k.haveWL?(k.wins+"W / "+k.losses+"L"):"needs history", ""],
+    ["Max Drawdown", k.maxDD?("−₹"+Math.round(k.maxDD).toLocaleString("en-IN")):"₹0", "peak-to-trough", k.maxDD?"neg":"flat"],
+    ["Profit Factor", pfTxt, k.haveWL?"gross P / gross L":"needs history", ""],
+    ["Win Days", k.winDays+" / "+k.tradingDays, "profitable days", ""],
+    ["Avg Win", avgWin!=null?money(avgWin):"—", "", avgWin!=null?"pos":""],
+    ["Avg Loss", avgLoss!=null?money(avgLoss):"—", "", avgLoss!=null?"neg":""],
+    ["Best Day", k.best?money(k.best.net_pnl):"—", k.best?fmtDayShort(k.best.date):"", (k.best&&k.best.net_pnl>0)?"pos":""],
+    ["Worst Day", k.worst?money(k.worst.net_pnl):"—", k.worst?fmtDayShort(k.worst.date):"", (k.worst&&k.worst.net_pnl<0)?"neg":""],
+  ];
+  grid.innerHTML=cells.map(c=>`<div class="kpi"><div class="k">${c[0]}</div>
+    <div class="v ${c[3]||""}">${c[1]}</div>${c[2]?`<div class="vs">${c[2]}</div>`:""}</div>`).join("");
+  note.textContent = k.haveWL ? "" : "Win%, profit factor and per-strategy figures appear once per-day session history is archived.";
+}
+
+// ================= CALENDAR (range selector + P&L heatmap) =================
 const DOW = ["M","T","W","T","F","S","S"];
-function sessionMap(){ const m={}; ((_fg&&_fg.sessions)||[]).forEach(s=>m[s.date]=s); return m; }
+function dayNetMap(){ const m={}; allDays().forEach(d=>m[d.date]=d); return m; }
 function renderCalGrid(){
   if(!_calMonth){ const t=todayIST(); _calMonth={y:+t.slice(0,4), m:+t.slice(5,7)}; }
-  const {y,m} = _calMonth;
-  document.getElementById("calMon").textContent =
-    new Date(y, m-1, 1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
-  document.getElementById("calDow").innerHTML = DOW.map(x=>`<div class="cal-dow">${x}</div>`).join("");
-  const map = sessionMap();
-  const first = new Date(y, m-1, 1);
-  let lead = (first.getDay()+6)%7; // Monday-first
-  const days = new Date(y, m, 0).getDate();
-  // magnitude for intensity
-  let maxAbs = 1;
+  const {y,m}=_calMonth;
+  document.getElementById("calMon").textContent=new Date(y,m-1,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+  document.getElementById("calDow").innerHTML=DOW.map(x=>`<div class="cal-dow">${x}</div>`).join("");
+  const map=dayNetMap();
+  const first=new Date(y,m-1,1), lead=(first.getDay()+6)%7, days=new Date(y,m,0).getDate();
+  const [from,to]=rangeDates();
+  let maxAbs=1;
   Object.values(map).forEach(s=>{ if(s.date.slice(0,7)===`${y}-${String(m).padStart(2,"0")}`) maxAbs=Math.max(maxAbs,Math.abs(s.net_pnl||0)); });
   let cells="";
   for(let i=0;i<lead;i++) cells+=`<div class="cal-cell empty"></div>`;
-  for(let dnum=1;dnum<=days;dnum++){
-    const ds=`${y}-${String(m).padStart(2,"0")}-${String(dnum).padStart(2,"0")}`;
-    const s=map[ds];
-    let style="", pTxt="", color="var(--faint)";
+  for(let dn=1;dn<=days;dn++){
+    const ds=`${y}-${String(m).padStart(2,"0")}-${String(dn).padStart(2,"0")}`;
+    const s=map[ds]; let style="",pTxt="",color="var(--faint)";
     if(s && (s.trades>0 || s.net_pnl)){
-      const net=s.net_pnl||0;
-      const inten=Math.min(.85, .18 + Math.abs(net)/maxAbs*.6);
-      if(net>0){ style=`background:rgba(34,216,126,${inten});border-color:transparent`; color="#eafff4"; }
-      else if(net<0){ style=`background:rgba(255,90,90,${inten});border-color:transparent`; color="#fff0f0"; }
-      else { style=`background:#1b2130`; }
+      const net=s.net_pnl||0, inten=Math.min(.82,.18+Math.abs(net)/maxAbs*.6);
+      if(net>0){ style=`background:rgba(34,216,126,${inten})`; color="#eafff4"; }
+      else if(net<0){ style=`background:rgba(255,90,90,${inten})`; color="#fff0f0"; }
+      else style=`background:#1b2130`;
       pTxt=fmtShort(net);
     } else if(s){ pTxt="0"; }
-    const sel = (_selDay===ds)?" sel":"";
-    cells+=`<div class="cal-cell${sel}" style="${style}" data-d="${ds}">
-      <div class="d">${dnum}</div><div class="p" style="color:${color}">${pTxt}</div></div>`;
+    let klass="cal-cell tap";
+    if(_pendStart===ds) klass+=" ep";
+    else if(_range!=="today" || _custom.from){ if(ds>=from && ds<=to) klass += (ds===from||ds===to)?" ep":" inrange"; }
+    else if(ds===from) klass+=" ep";
+    cells+=`<div class="${klass}" style="${style}" data-d="${ds}">
+      <div class="d">${dn}</div><div class="p" style="color:${color}">${pTxt}</div></div>`;
   }
-  document.getElementById("calGrid").innerHTML = cells;
-  document.querySelectorAll("#calGrid .cal-cell[data-d]").forEach(c=>c.onclick=()=>{
-    _selDay = (_selDay===c.dataset.d)?null:c.dataset.d; renderCalGrid();
-  });
+  document.getElementById("calGrid").innerHTML=cells;
+  document.querySelectorAll("#calGrid .cal-cell[data-d]").forEach(c=>c.onclick=()=>onCalDay(c.dataset.d));
+  document.getElementById("calHint").textContent = _pendStart
+    ? ("Start "+fmtDayShort(_pendStart)+" — tap the end day (any month)")
+    : "Tap a day to start a range · tap a second day to set the end";
 }
-function renderDayTable(){
-  const [from,to]=rangeDates();
-  document.getElementById("calRangeTxt").textContent = (from===to)?from:(from+" → "+to);
-  const body=document.getElementById("dayBody");
-  const foot=document.getElementById("dayFoot");
-  const note=document.getElementById("dayNote");
-  const rows=sessionsInRange();
-  if(rows.length){
-    let cum=0;
-    body.innerHTML = rows.map(s=>{
-      cum+=s.net_pnl||0;
-      const dd=new Date(s.date+"T00:00:00+05:30").toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short"});
-      return `<tr><td>${dd}</td>
-        <td class="r mono">${s.trades||0}</td>
-        <td class="r mono ${cls(s.net_pnl||0)}" style="font-weight:800">${(s.net_pnl)?money(s.net_pnl):"₹0"}</td>
-        <td class="r mono flat">${money(cum)}</td></tr>`;
-    }).join("");
-    const net=rows.reduce((a,s)=>a+(s.net_pnl||0),0);
-    const tr =rows.reduce((a,s)=>a+(s.trades||0),0);
-    foot.innerHTML=`<tr><td>RANGE TOTAL</td><td class="r mono">${tr}</td>
-      <td class="r mono ${cls(net)}">${money(net)}</td><td class="r"></td></tr>`;
-    note.textContent="";
+function onCalDay(ds){
+  if(_pendStart===null){
+    _pendStart=ds; _custom={from:ds,to:ds}; setCustomActive(); renderPerf();
   } else {
-    body.innerHTML=""; foot.innerHTML="";
-    note.textContent="No sessions in this range.";
+    let a=_pendStart, b=ds; if(b<a){ const t=a;a=b;b=t; }
+    _custom={from:a,to:b}; _pendStart=null; setCustomActive(); renderPerf();
   }
+}
+function setCustomActive(){
+  _range="custom";
+  document.querySelectorAll("#rchips .chip-btn").forEach(b=>b.classList.remove("on"));
+  const c=document.getElementById("chipCustom"); c.style.display="inline-block"; c.classList.add("on");
 }
 
-// ================= SUMMARY BAR =================
+// ================= RANGE HEAD / SUMMARY =================
+function updateRangeHead(){
+  const head=document.getElementById("rangeHead");
+  if(_seg!=="perf"){ head.style.display="none"; return; }
+  head.style.display="flex";
+  const [f,t]=rangeDates();
+  document.getElementById("rangeLbl").textContent=rangeText();
+  document.getElementById("rangeFT").textContent = f===t ? f : (f+"  →  "+t);
+}
 function updateSummary(){
-  const lbl=document.getElementById("sumLbl");
-  const pnlEl=document.getElementById("sumPnl");
-  const trEl=document.getElementById("sumTr");
-  const winEl=document.getElementById("sumWin");
+  const lbl=document.getElementById("sumLbl"), pnlEl=document.getElementById("sumPnl");
+  const trEl=document.getElementById("sumTr"), winEl=document.getElementById("sumWin");
   const wl=document.getElementById("wlbar"), wlf=document.getElementById("wlfill");
-  let net=0, tr=0, win="—", label="";
-  if(_seg==="cal"){
-    const rows=sessionsInRange();
-    net=rows.reduce((a,s)=>a+(s.net_pnl||0),0);
-    tr =rows.reduce((a,s)=>a+(s.trades||0),0);
-    const [f,t]=rangeDates(); label=(f===t?f:"Range")+" · Net P&L"; win="—";
-    wl.style.display="none";
+  let net=0,tr=0,win="—",label="Today · Net P&L";
+  if(_seg==="perf"){
+    const k=computeKPIs(daysInRange()); net=k.net; tr=k.trades; win=k.winRate; label="Range · Net P&L";
   } else {
-    // today + strategies both reflect today's session
-    const d=_data||{}; const day=d.day||{};
-    net=day.net_pnl||0; tr=day.trades||0; win=day.win_rate||"—";
-    label=(_seg==="strat"?"Today · Net P&L":"Today · Net P&L");
-    const wr=parseInt(win);
-    if(!isNaN(wr)){ wl.style.display="block"; wlf.style.width=wr+"%"; } else wl.style.display="none";
+    const day=(_data||{}).day||{}; net=day.net_pnl||0; tr=day.trades||0; win=day.win_rate||"—";
   }
+  const wr=parseInt(win); if(!isNaN(wr)){ wl.style.display="block"; wlf.style.width=wr+"%"; } else wl.style.display="none";
   lbl.textContent=label;
   pnlEl.textContent=money(net); pnlEl.className="val "+cls(net);
   trEl.textContent=tr; winEl.textContent=win;
 }
 
-// ================= SEGMENT / RANGE SWITCH =================
+// ================= SEGMENT / RANGE / PERF =================
+function renderPerf(){ renderCalGrid(); renderStrat(); renderKPIs(); updateRangeHead(); updateSummary(); }
 function showSeg(s){
   _seg=s;
   document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
   document.getElementById("segToday").style.display = s==="today"?"block":"none";
-  document.getElementById("segStrat").style.display = s==="strat"?"block":"none";
-  document.getElementById("segCal").style.display   = s==="cal"?"block":"none";
-  const showChips = (s!=="today");
-  document.getElementById("rchips").style.display = showChips?"flex":"none";
-  document.getElementById("rangeLbl").style.display = (showChips && _range!=="today")?"block":"none";
-  if(s==="today") renderToday();
-  if(s==="strat") renderStrat();
-  if(s==="cal"){ renderCalGrid(); renderDayTable(); }
-  updateSummary();
+  document.getElementById("segPerf").style.display  = s==="perf"?"block":"none";
+  document.getElementById("rchips").style.display   = s==="perf"?"flex":"none";
+  if(s==="today"){ renderToday(); document.getElementById("rangeHead").style.display="none"; updateSummary(); }
+  else renderPerf();
   document.querySelector("main").scrollTop=0;
 }
 function setRange(r){
-  _range=r;
+  _range=r; _pendStart=null; _custom={from:null,to:null};
   document.querySelectorAll("#rchips .chip-btn").forEach(b=>b.classList.toggle("on",b.dataset.r===r));
-  const [f,t]=rangeDates();
-  const lbl=document.getElementById("rangeLbl");
-  lbl.textContent = (f===t)?("Showing "+f):("Showing "+f+" → "+t);
-  lbl.style.display = (r!=="today")?"block":"none";
-  if(_seg==="strat") renderStrat();
-  if(_seg==="cal") renderDayTable();
-  updateSummary();
+  document.getElementById("chipCustom").style.display="none";
+  renderPerf();
 }
-
 document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>showSeg(b.dataset.s));
 document.querySelectorAll("#rchips .chip-btn").forEach(b=>b.onclick=()=>{
-  if(b.dataset.r==="custom"){ openSheet(); return; }
+  if(b.dataset.r==="custom") return;   // Custom is a state (set by the calendar), not a shortcut
   setRange(b.dataset.r);
 });
 document.getElementById("calPrev").onclick=()=>{ let {y,m}=_calMonth; m--; if(m<1){m=12;y--;} _calMonth={y,m}; renderCalGrid(); };
 document.getElementById("calNext").onclick=()=>{ let {y,m}=_calMonth; m++; if(m>12){m=1;y++;} _calMonth={y,m}; renderCalGrid(); };
-
-// ---- custom range sheet ----
-function openSheet(){
-  const [f,t]=rangeDates();
-  document.getElementById("dFrom").value=_custom.from||f;
-  document.getElementById("dTo").value=_custom.to||t;
-  document.getElementById("sheetBg").classList.add("on");
-  document.getElementById("sheet").classList.add("on");
-}
-function closeSheet(){ document.getElementById("sheetBg").classList.remove("on"); document.getElementById("sheet").classList.remove("on"); }
-document.getElementById("sheetBg").onclick=closeSheet;
-document.getElementById("applyRange").onclick=()=>{
-  const f=document.getElementById("dFrom").value, t=document.getElementById("dTo").value;
-  if(f&&t){ _custom={from:(f<=t?f:t), to:(f<=t?t:f)}; closeSheet();
-    document.querySelectorAll("#rchips .chip-btn").forEach(b=>b.classList.toggle("on",b.dataset.r==="custom"));
-    _range="custom"; const lbl=document.getElementById("rangeLbl");
-    lbl.textContent="Showing "+_custom.from+" → "+_custom.to; lbl.style.display="block";
-    if(_seg==="strat") renderStrat(); if(_seg==="cal") renderDayTable(); updateSummary();
-  }
-};
 
 // ================= MORE: toggles + kill =================
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}},
@@ -714,8 +731,11 @@ async function loadData(){
       else{ badge.textContent=d.session_date||"CACHED"; badge.classList.remove("on"); }
     } else { badge.textContent="LIVE · "+(d.session_date||""); badge.classList.add("on"); }
     if(_n===1 || _n%5===0){
+      const hist=await fetchJson([RAW+"daily_history.json", REL+"daily_history.json", "daily_history.json"]);
+      if(hist){ _hist=hist; }
       const fg=await fetchJson([RAW+"first_goal_report.json", REL+"first_goal_report.json", "first_goal_report.json"]);
-      if(fg){ _fg=fg; if(_seg==="cal"){ renderCalGrid(); renderDayTable(); } }
+      if(fg){ _fg=fg; }
+      if(_seg==="perf") renderPerf();
     }
     // re-render active segment
     showSegRefresh();
@@ -728,10 +748,8 @@ async function loadData(){
   if(!_timer){ _timer=setInterval(loadData, isMarketHours()?60000:300000); }
 }
 function showSegRefresh(){
-  if(_seg==="today") renderToday();
-  else if(_seg==="strat") renderStrat();
-  else if(_seg==="cal"){ renderCalGrid(); renderDayTable(); }
-  updateSummary();
+  if(_seg==="today"){ renderToday(); updateSummary(); }
+  else renderPerf();
 }
 
 // init
