@@ -52,7 +52,7 @@ def _pct(w, n):
 
 def day_record(journal_dir: str, date: str) -> dict:
     """One per-day KPI record derived from that date's journals."""
-    d = build(journal_dir, date)
+    d = build(journal_dir, date, all_trade_history=True)
     rows = d.get("history", []) or []   # [time, strat, symbol, in, out, reason, pnl]
     wins = losses = 0
     gross_profit = gross_loss = 0.0

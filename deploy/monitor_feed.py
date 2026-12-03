@@ -80,7 +80,8 @@ def _iter_events(paths: Iterable[Path]):
                 yield e
 
 
-def build(journal_dir: str, session_date: str | None = None, public: bool = False) -> dict:
+def build(journal_dir: str, session_date: str | None = None, public: bool = False,
+          all_trade_history: bool = False) -> dict:
     d = Path(journal_dir)
     session_date = session_date or (dt.date.today().isoformat())
     # Filter journals by the session_date prefix so per-day aggregations
@@ -286,7 +287,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         "history": [[c[0], c[1], c[2], c[3], c[4], c[5],
                      (round(c[6], 2) if c[6] is not None else None),
                      c[7], c[8], "CLOSED"]
-                    for c in closed[-60:]],
+                    for c in (closed if all_trade_history else closed[-60:])],
         # SAFE-to-publish aggregate counts — per strategy only, no per-trade rows.
         # The Signals/Orders tabs consume these in public mode so they are useful
         # (not empty) without ever leaking per-trade detail to the public repo.
