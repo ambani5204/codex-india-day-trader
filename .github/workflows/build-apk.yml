@@ -5,6 +5,11 @@ name: Build Monitor APK
 # Produces a sideloadable debug APK as a run artifact. PAPER monitor only.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/www/**"
+      - ".github/workflows/build-apk.yml"
 
 jobs:
   apk:
@@ -41,13 +46,13 @@ jobs:
           name: algobani-monitor-apk
           path: algobani-monitor-debug.apk
           if-no-files-found: error
-      - name: Publish APK to a Release (direct phone-installable link)
+      - name: Publish immutable versioned APK release (keep previous builds)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -e
-          gh release delete monitor-apk --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create monitor-apk algobani-monitor-debug.apk \
+          set -euo pipefail
+          TAG="monitor-apk-${GITHUB_SHA::12}-${GITHUB_RUN_ID}"
+          gh release create "$TAG" algobani-monitor-debug.apk \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Algobani Monitor (debug APK)" \
-            --notes "Debug, sideloadable. PAPER monitor only. Built $(date -u +%FT%TZ) from ${GITHUB_SHA::7}. Install: open this APK on Android and allow install from this source."
+            --title "Algobani Monitor (paper) ${GITHUB_SHA::12}" \
+            --notes "Debug, sideloadable, paper-only. Built $(date -u +%FT%TZ) from commit ${GITHUB_SHA}. Previous APK versions remain available in Releases. No live orders." 
