@@ -80,6 +80,9 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
     # Track open positions: keyed by (session, symbol) → position dict.
     # An OPEN event creates it; a CLOSE event removes it.
     open_positions = {}  # (session, symbol) -> {strategy, symbol, entry, sl, tp, qty, time}
+    # Latest live mark per option symbol (from QUOTE_SNAPSHOT the live workers
+    # already emit each loop) -> current price, for live open-trade P&L.
+    quote_marks = {}     # symbol -> ltp
     # Aggregate-only per-strategy counts for the Signals/Orders tabs.
     # These are SAFE to publish publicly: counts + strategy name + market, no
     # per-trade prices/strikes/order IDs. Give the user a useful view without
@@ -172,6 +175,27 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
                             e.get("market", ""), str(e.get("strike", e.get("direction", ""))),
                             e.get("direction", e.get("ordertype", "")),
                             str(_first(e, ("signal_close", "signal_price", "signalprice"), ""))])
+        elif ev == "QUOTE_SNAPSHOT":
+            sym = e.get("symbol", "")
+            ltp = _first(e, ("last", "ltp", "bid"), None)
+            if sym and isinstance(ltp, (int, float)) and ltp > 0:
+                quote_marks[sym] = ltp   # keep latest (events are chronological)
+
+    # Merge the latest live mark into each open position -> live price + P&L.
+    for pos in open_positions.values():
+        sym = pos.get("symbol", "")
+        ltp = quote_marks.get(sym)
+        if ltp is None:   # tolerate exchange-prefix mismatch (e.g. "BFO:...")
+            tail = sym.split(":")[-1]
+            for k, v in quote_marks.items():
+                if k.split(":")[-1] == tail:
+                    ltp = v
+                    break
+        entry = pos.get("entry")
+        qty = pos.get("qty")
+        if isinstance(ltp, (int, float)) and isinstance(entry, (int, float)) and isinstance(qty, (int, float)):
+            pos["ltp"] = round(ltp, 2)
+            pos["unrealized_pnl"] = round((ltp - entry) * qty, 2)
 
     pnls = [c[6] for c in closed if c[6] is not None]
     wins = [p for p in pnls if p > 0]

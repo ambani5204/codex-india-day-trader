@@ -62,6 +62,21 @@ class Feed(unittest.TestCase):
         self.assertFalse(pub["detail_private"])
         self.assertEqual(pub["signals"], [])              # raw signal log still stripped
 
+    def test_open_position_live_price_from_quote_snapshot(self):
+        # Live workers emit QUOTE_SNAPSHOT (bid/ask/last) each loop; the feed
+        # merges the latest into open positions as ltp + unrealized_pnl.
+        d = self._journal([
+            {"event": "SESSION_START", "session": "s", "market": "SENSEX", "capital": 0, "mode": "p"},
+            {"event": "OPTION_PAPER_OPENED", "strategy": "EMA", "symbol": "BFO:SENSEX_83600_CE",
+             "price": 800.0, "stop": 700.0, "target": 1000.0, "quantity": 80,
+             "timestamp": "2026-11-30T13:35:00+05:30"},
+            {"event": "QUOTE_SNAPSHOT", "timestamp": "2026-11-30T14:00:00+05:30",
+             "symbol": "BFO:SENSEX_83600_CE", "bid": 820.0, "ask": 822.0, "last": 850.0},
+        ])
+        op = monitor_feed.build(d, "2026-11-30", public=True)["open_positions"][0]
+        self.assertEqual(op["ltp"], 850.0)                 # uses 'last'
+        self.assertAlmostEqual(op["unrealized_pnl"], (850.0 - 800.0) * 80)
+
     def test_history_rows_carry_entry_time_qty_status(self):
         # Dhansetu-style detail: history rows append entry_time, qty, status
         # after the 7 backward-compatible fields; open positions carry status.
