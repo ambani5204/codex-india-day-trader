@@ -1,0 +1,176 @@
+"""Periodically rebuild and push data.json to the monitor-data branch mid-session.
+
+Runs as a background sidecar alongside the paper session. Every INTERVAL seconds
+it re-runs the monitor feed builder (deploy.monitor_feed) and pushes the updated
+data.json to the `monitor-data` branch on GitHub, so the monitor app sees live
+updates during market hours instead of waiting for the post-session publish.
+
+Requires: JOURNAL_REPO_TOKEN (or GITHUB_TOKEN with contents:write), and the
+journals to be accumulating in trader/paper_upstox/ on the runner.
+
+PAPER ONLY — reports what the journals contain, never invents trades or prices.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from india_trader.core import IST
+
+STOP = False
+INTERVAL = 300  # 5 minutes
+
+
+def request_stop(*_args):
+    global STOP
+    STOP = True
+
+
+def _git(*args, cwd=None, check=True):
+    """Run a git command, return stdout."""
+    r = subprocess.run(
+        ["git"] + list(args),
+        cwd=cwd, capture_output=True, text=True,
+        timeout=120,
+    )
+    if check and r.returncode != 0:
+        raise RuntimeError(f"git {args[0]} failed: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def publish_once(session_date: str, token: str, repo: str):
+    """Build data.json and push to monitor-data branch."""
+    from deploy.monitor_feed import build
+    import json
+
+    journal_dir = "trader/paper_upstox"
+    if not Path(journal_dir).exists():
+        return
+
+    data = build(journal_dir, session_date, public=True)
+    if data["status"] == "NO_SESSION":
+        return
+
+    # Also build goal_check.json
+    goal_data = None
+    try:
+        from deploy.daily_goal_check import build as goal_build
+        goal_data = goal_build(journal_dir, session_date)
+    except Exception:
+        pass
+
+    # Also build the per-day performance archive (date-range KPIs)
+    hist_data = None
+    try:
+        from deploy.daily_history import build_history
+        hist_data = build_history(journal_dir)
+    except Exception:
+        pass
+
+    # Write feeds to a temp dir
+    feed_dir = Path(tempfile.mkdtemp(prefix="monitor-feed-"))
+    (feed_dir / "data.json").write_text(json.dumps(data, indent=2))
+    if goal_data:
+        (feed_dir / "goal_check.json").write_text(json.dumps(goal_data, indent=2))
+    if hist_data:
+        (feed_dir / "daily_history.json").write_text(json.dumps(hist_data, indent=2))
+
+    # Clone/fetch the monitor-data branch into a worktree
+    wt = Path(tempfile.mkdtemp(prefix="monitor-wt-"))
+    remote_url = f"https://x-access-token:{token}@github.com/{repo}.git"
+
+    # Check if branch exists
+    ls = subprocess.run(
+        ["git", "ls-remote", "--heads", remote_url, "monitor-data"],
+        capture_output=True, text=True, timeout=30,
+    )
+    branch_exists = "monitor-data" in ls.stdout
+
+    if branch_exists:
+        _git("clone", "--depth=1", "--branch", "monitor-data",
+             "--single-branch", remote_url, str(wt))
+    else:
+        _git("clone", "--depth=1", remote_url, str(wt))
+        _git("checkout", "--orphan", "monitor-data", cwd=str(wt))
+        _git("rm", "-rf", ".", cwd=str(wt), check=False)
+
+    _git("config", "user.name", "algobani-feed-bot", cwd=str(wt))
+    _git("config", "user.email", "noreply@anthropic.com", cwd=str(wt))
+
+    # Copy feeds
+    for f in feed_dir.iterdir():
+        (wt / f.name).write_bytes(f.read_bytes())
+
+    _git("add", "-f", "data.json", cwd=str(wt))
+    if goal_data:
+        _git("add", "-f", "goal_check.json", cwd=str(wt))
+    if hist_data:
+        _git("add", "-f", "daily_history.json", cwd=str(wt))
+
+    # Check if there are changes
+    diff = subprocess.run(
+        ["git", "diff", "--cached", "--quiet"],
+        cwd=str(wt), capture_output=True,
+    )
+    if diff.returncode == 0:
+        print(f"[mid-session-publisher] No feed changes at "
+              f"{dt.datetime.now(IST).strftime('%H:%M:%S')}", flush=True)
+    else:
+        ts = dt.datetime.now(IST).strftime("%H:%M:%S")
+        _git("commit", "-q", "-m",
+             f"feed: mid-session {dt.datetime.now(dt.timezone.utc).strftime('%FT%TZ')}",
+             cwd=str(wt))
+        _git("push", "-q", "origin", "monitor-data", cwd=str(wt))
+        print(f"[mid-session-publisher] Pushed data.json at {ts} IST — "
+              f"trades={data['day']['trades']} status={data['status']}",
+              flush=True)
+
+    # Cleanup
+    import shutil
+    shutil.rmtree(wt, ignore_errors=True)
+    shutil.rmtree(feed_dir, ignore_errors=True)
+
+
+def main():
+    signal.signal(signal.SIGTERM, request_stop)
+    signal.signal(signal.SIGINT, request_stop)
+
+    token = os.environ.get("JOURNAL_REPO_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not token:
+        print("[mid-session-publisher] No token available; exiting", flush=True)
+        return
+
+    repo = os.environ.get("GITHUB_REPOSITORY", "ambani5204/codex-india-day-trader")
+    session_date = dt.datetime.now(IST).date().isoformat()
+
+    print(f"[mid-session-publisher] Starting for {session_date}, "
+          f"interval={INTERVAL}s", flush=True)
+
+    # Wait 2 minutes before first publish to let journals accumulate
+    for _ in range(24):
+        if STOP:
+            return
+        time.sleep(5)
+
+    while not STOP:
+        try:
+            publish_once(session_date, token, repo)
+        except Exception as exc:
+            print(f"[mid-session-publisher] Error: {type(exc).__name__}: {exc}",
+                  flush=True)
+        for _ in range(INTERVAL // 5):
+            if STOP:
+                return
+            time.sleep(5)
+
+    print("[mid-session-publisher] Stopped", flush=True)
+
+
+if __name__ == "__main__":
+    main()
