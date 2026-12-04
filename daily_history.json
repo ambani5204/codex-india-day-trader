@@ -1,63 +1,6 @@
 {
-  "generated_at": "2026-12-04T09:54:44+00:00",
+  "generated_at": "2026-12-04T19:10:02+00:00",
   "days": [
-    {
-      "date": "2026-12-03",
-      "net_pnl": -581.32,
-      "trades": 2,
-      "wins": 1,
-      "losses": 1,
-      "win_rate": "50%",
-      "gross_profit": 2151.7,
-      "gross_loss": 2733.02,
-      "strategies": [
-        {
-          "name": "OPENING_RANGE_BREAKOUT",
-          "trades": 2,
-          "wins": 1,
-          "pnl": -581.32,
-          "win_rate": "50%"
-        }
-      ],
-      "trades_detail": [
-        [
-          "11:25",
-          "OPENING_RANGE_BREAKOUT",
-          "BFO:SENSEX_83600_2026-12-10_PE",
-          752.93,
-          620.14,
-          "STOP",
-          -2733.02,
-          "10:15",
-          20,
-          "CLOSED"
-        ],
-        [
-          "12:16",
-          "OPENING_RANGE_BREAKOUT",
-          "BFO:SENSEX_83600_2026-12-10_PE",
-          752.78,
-          864.67,
-          "TIME_EXIT",
-          2151.7,
-          "11:45",
-          20,
-          "CLOSED"
-        ]
-      ],
-      "unresolved_positions": [
-        {
-          "strategy": "EMA_8_21_CROSS",
-          "symbol": "BFO:SENSEX_83600_2026-12-10_CE",
-          "entry": 815.41,
-          "time": "13:35",
-          "qty": 80,
-          "sl": 670.85,
-          "tp": 999.2
-        }
-      ],
-      "opened_trades": 3
-    },
     {
       "date": "2026-12-04",
       "net_pnl": -22475.36,
