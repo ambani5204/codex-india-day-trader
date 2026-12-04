@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T04:45:52",
+  "generated_at": "2026-12-04T04:50:54",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
@@ -14,9 +14,30 @@
   },
   "strategies": [],
   "signals": [],
-  "open_positions": [],
+  "open_positions": [
+    {
+      "strategy": "OPENING_RANGE_BREAKOUT",
+      "symbol": "NFO:NIFTY_25700_2026-12-08_CE",
+      "entry": 191.55,
+      "sl": 129.89,
+      "tp": 329.52,
+      "qty": 325,
+      "time": "10:20",
+      "status": "OPEN",
+      "ltp": 191.0,
+      "unrealized_pnl": -178.75
+    }
+  ],
   "history": [],
   "signals_by_strategy": [
+    {
+      "strategy": "OPENING_RANGE_BREAKOUT",
+      "count": 1,
+      "markets": [
+        "NIFTY"
+      ],
+      "last_hhmm": "10:20"
+    },
     {
       "strategy": "OPENING_RANGE_TRAP",
       "count": 1,
@@ -27,6 +48,12 @@
     }
   ],
   "orders_by_strategy": [
+    {
+      "strategy": "OPENING_RANGE_BREAKOUT",
+      "opens": 1,
+      "closes": 0,
+      "blocked": 0
+    },
     {
       "strategy": "OPENING_RANGE_TRAP",
       "opens": 1,
