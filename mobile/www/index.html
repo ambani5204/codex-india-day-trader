@@ -244,7 +244,7 @@
   </header>
   <div class="paper-bar">
     <span>PAPER MODE — NO REAL ORDERS</span>
-    <span class="feed-badge" id="srcBadge">CONNECTING</span>
+    <span class="feed-badge" id="srcBadge">CONNECTING</span><button type="button" id="refreshFeed" class="mini-download" aria-label="Refresh trading data">↻</button>
   </div>
 
   <main>
@@ -386,7 +386,7 @@ const configs = [
 
 // ---- utils ----
 const IST = "Asia/Kolkata";
-const todayIST = () => new Date().toLocaleDateString("en-CA",{timeZone:IST});
+const todayIST = () => {const p=new Intl.DateTimeFormat("en-GB",{timeZone:IST,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const t=Object.fromEntries(p.map(x=>[x.type,x.value]));return t.year+"-"+t.month+"-"+t.day;};
 const money = n => (n>0?"+":n<0?"−":"")+"₹"+Math.abs(Math.round(n)).toLocaleString("en-IN");
 const cls = n => n>0?"pos":n<0?"neg":"flat";
 const prem = x => { const v=Number(x); return (x===""||x==null||isNaN(v))?"—":"₹"+v.toFixed(2); };
@@ -428,8 +428,10 @@ function compactSym(s){
 // ---- feed URLs ----
 const RAW="https://raw.githubusercontent.com/ambani5204/codex-india-day-trader/monitor-data/";
 const REL="https://github.com/ambani5204/codex-india-day-trader/releases/download/monitor-data/";
+const API="https://api.github.com/repos/ambani5204/codex-india-day-trader/contents/";
 
 // ---- state ----
+let _connected=false;
 let _data = null;      // today's data.json
 let _fg = null;        // first_goal_report.json
 let _archive = null; // durable completed-day history, independent of current runner
@@ -483,8 +485,8 @@ function renderToday(){
   const body = document.getElementById("tradesBody");
   const note = document.getElementById("tradesNote");
   const tc   = document.getElementById("tradesCount");
-  const rows = Array.isArray(d.history) ? d.history : [];
-  tc.textContent = rows.length || (d.day ? (d.day.trades||0) : 0);
+  const rows = d.session_date===todayIST() && Array.isArray(d.history) ? d.history : [];
+  tc.textContent = d.session_date===todayIST() ? (rows.length || (d.day ? (d.day.trades||0) : 0)) : "—";
   document.getElementById("todayXlsBtn").disabled = rows.length===0;
   if(rows.length){
     _todayTrades = rows.slice().reverse();
@@ -503,8 +505,8 @@ function renderToday(){
     }).join("");
     note.textContent="";
   } else {
-    body.innerHTML="";
-    note.textContent = d.status==="NO_SESSION" ? "No session yet today."
+    _todayTrades=[]; body.innerHTML="";
+    note.textContent = !_connected && !d.session_date ? "Data unavailable" : d.session_date!==todayIST() ? "Today’s data unavailable" : d.status==="NO_SESSION" ? "No session yet today."
       : (d.detail_private ? "Per-trade rows are not in this feed yet." : "No trades yet this session.");
   }
 }
@@ -579,7 +581,7 @@ function allDays(){
   const complete=d=>Number.isInteger(d.trades)&&Array.isArray(d.trades_detail)&&d.trades_detail.length===d.trades&&Array.isArray(d.strategies)&&d.strategies.reduce((n,x)=>n+x.trades,0)===d.trades;
   for(const d of [...(histDays()||[]),...((_archive&&Array.isArray(_archive.days))?_archive.days:[])]){
     const prev=map.get(d.date);
-    if(!prev || (complete(d)&&(!complete(prev)||d.trades>=prev.trades)) || (!complete(prev)&&d.trades>=prev.trades)) map.set(d.date,d);
+    if(!prev || (d.trades>=prev.trades && (complete(d)||!complete(prev)))) map.set(d.date,d);
   }
   if(_data && _data.session_date===todayIST() && _data.day && Array.isArray(_data.history)){
     const d=_data.day,rows=_data.history,known=rows.every(r=>typeof r[6]==="number"&&Number.isFinite(r[6]));
@@ -587,7 +589,7 @@ function allDays(){
     for(const r of rows){const a=groups.get(r[1])||{name:r[1],trades:0,wins:0,pnl:0};a.trades++;if(typeof r[6]==="number"){a.pnl+=r[6];if(r[6]>0)a.wins++;}groups.set(r[1],a);}
     const current={date:_data.session_date,net_pnl:d.net_pnl,trades:d.trades,trades_detail:rows,strategies:[...groups.values()]};
     if(known&&rows.length===d.trades){current.wins=rows.filter(r=>r[6]>0).length;current.losses=rows.filter(r=>r[6]<0).length;current.gross_profit=rows.reduce((n,r)=>n+Math.max(0,r[6]),0);current.gross_loss=rows.reduce((n,r)=>n+Math.max(0,-r[6]),0);}
-    const prev=map.get(current.date);if(!prev||current.trades>=prev.trades)map.set(current.date,current);
+    const prev=map.get(current.date);if(!prev||(current.trades>=prev.trades&&(complete(current)||!complete(prev))))map.set(current.date,current);
   }
   return [...map.values()].filter(d=>typeof d.date==="string");
 }
@@ -907,7 +909,7 @@ function updateSummary(){
   const wr=parseInt(win); if(!isNaN(wr)){ wl.style.display="block"; wlf.style.width=wr+"%"; } else wl.style.display="none";
   lbl.textContent=label;
   pnlEl.textContent=_seg==="today"&&!current?"—":money(net); pnlEl.className="val "+(_seg==="today"&&!current?"flat":cls(net));
-  trEl.textContent=tr; winEl.textContent=win;
+  trEl.textContent=_seg==="today"&&!current?"—":tr; winEl.textContent=_seg==="today"&&!current?"—":win;
 }
 
 // ================= SEGMENT / RANGE / PERF =================
@@ -994,45 +996,67 @@ function applyStatus(d){
   }
 }
 async function fetchJson(urls){
-  for(const u of urls){ try{const r=await fetch(u,{cache:"no-store"}); if(r.ok) return await r.json();}catch(e){} }
+  for(const u of urls){
+    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),7000);
+    try{
+      const r=await fetch(u,{cache:"no-store",signal:controller.signal});
+      if(!r.ok)continue;
+      const obj=await r.json();
+      if(obj&&obj.encoding==="base64"&&typeof obj.content==="string"){
+        const bytes=Uint8Array.from(atob(obj.content.replace(/\s/g,"")),c=>c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+      if(obj&&typeof obj==="object")return obj;
+    }catch(e){}finally{clearTimeout(timeout);}
+  }
   return null;
 }
+function fetchFeed(name){
+  return fetchJson([RAW+name+"?v="+Math.floor(Date.now()/60000),API+name+"?ref=monitor-data",REL+name,name]);
+}
+function loadCache(key){try{return JSON.parse(LS.get("algobani.feed."+key,"null"));}catch(e){return null;}}
+function storeCache(key,value){if(value)LS.set("algobani.feed."+key,JSON.stringify(value));}
 function isMarketHours(){
   const ist=new Date(new Date().toLocaleString("en-US",{timeZone:IST}));
   const mins=ist.getHours()*60+ist.getMinutes();
   return mins>=9*60+10 && mins<=15*60+35;
 }
-let _timer=null, _n=0;
+function feedAge(d){if(!d||!d.generated_at)return Infinity;let ts=d.generated_at; if(!/(Z|[+-]\d{2}:\d{2})$/.test(ts))ts+="Z";return (Date.now()-Date.parse(ts))/1000;}
+let _timer=null, _n=0, _loading=false;
 async function loadData(){
-  _n++;
-  const d=await fetchJson([RAW+"data.json", REL+"data.json", "data.json"]);
-  if(d){
-    _data=d; applyStatus(d);
-    const badge=document.getElementById("srcBadge");
-    if(d.generated_at){
-      const ago=Math.round((Date.now()-new Date(d.generated_at).getTime())/1000);
-      if(ago<600){ badge.textContent="LIVE · "+(ago<60?ago+"s ago":Math.round(ago/60)+"m ago"); badge.classList.add("on"); }
-      else{ badge.textContent=d.session_date||"CACHED"; badge.classList.remove("on"); }
-    } else { badge.textContent="LIVE · "+(d.session_date||""); badge.classList.add("on"); }
-    if(_n===1 || _n%5===0){
-      const archive=await fetchJson([RAW+"archived_history.json"]);
-      if(archive&&Array.isArray(archive.days)){_archive=archive;}
-      const hist=await fetchJson([RAW+"daily_history.json", REL+"daily_history.json", "daily_history.json"]);
-      if(hist){ _hist=hist; }
-      const fg=await fetchJson([RAW+"first_goal_report.json", REL+"first_goal_report.json", "first_goal_report.json"]);
-      if(fg){ _fg=fg; }
-      if(_seg==="perf") renderPerf();
+  if(_loading)return;_loading=true;_n++;
+  const refresh=document.getElementById("refreshFeed");refresh.disabled=true;
+  try{
+    const loadHistory=(_n===1 || _n%5===0 || !_archive);
+    const history=loadHistory?Promise.all([fetchFeed("archived_history.json"),fetchFeed("daily_history.json"),fetchFeed("first_goal_report.json")]):Promise.resolve([]);
+    const d=await fetchFeed("data.json");
+    const badge=document.getElementById("srcBadge"), pill=document.getElementById("statusPill"), label=document.getElementById("statusTxt");
+    _connected=!!(d&&d.status&&d.day);
+    if(_connected){_data=d;storeCache("today",d);applyStatus(d);}
+    const age=feedAge(_data);
+    const fresh=_connected&&age>=-30&&age<600&&_data.session_date===todayIST();
+    if(fresh){badge.textContent="LIVE · "+Math.max(0,Math.floor(age/60))+"m ago";badge.classList.add("on");}
+    else{
+      badge.textContent=_data?"CACHED · "+(_data.session_date||""):"DATA UNAVAILABLE";badge.classList.remove("on");
+      if(document.getElementById("killBtn").dataset.k!=="1"){
+        if(_data&&effectiveSessionStatus(_data)==="RECOVERY_REQUIRED"){applyStatus(_data);}
+        else{pill.className="status-pill closed";label.textContent=_connected?"STALE DATA":"OFFLINE";}
+      }
     }
-    // re-render active segment
     showSegRefresh();
-  } else {
-    document.getElementById("statusPill").className="status-pill closed";
-    document.getElementById("statusTxt").textContent="OFFLINE";
-    const badge=document.getElementById("srcBadge");
-    badge.textContent="OFFLINE"; badge.classList.remove("on");
+    const [archive,hist,fg]=await history;
+    if(archive&&Array.isArray(archive.days)){_archive=archive;storeCache("archive",archive);}
+    if(hist&&Array.isArray(hist.days)){_hist=hist;storeCache("daily",hist);}
+    if(fg&&Array.isArray(fg.sessions)){_fg=fg;storeCache("goal",fg);}
+    if(_seg==="perf")renderPerf();
+  }finally{
+    _loading=false;refresh.disabled=false;
+    if(_timer)clearTimeout(_timer);
+    _timer=setTimeout(loadData,isMarketHours()?60000:300000);
   }
-  if(!_timer){ _timer=setInterval(loadData, isMarketHours()?60000:300000); }
 }
+document.getElementById("refreshFeed").onclick=()=>{_n=0;loadData();};
+_data=loadCache("today");_archive=loadCache("archive");_hist=loadCache("daily");_fg=loadCache("goal");
 function showSegRefresh(){
   if(_seg==="today"){ renderToday(); updateSummary(); }
   else renderPerf();

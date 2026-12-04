@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "mobile/www/**"
+      - "mobile/android-template/**"
       - ".github/workflows/build-apk.yml"
 
 jobs:
