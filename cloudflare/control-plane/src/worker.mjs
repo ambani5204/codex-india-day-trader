@@ -67,13 +67,21 @@ export default {async fetch(req,env){
       await env.DB.prepare("INSERT INTO daily_snapshots(session_date,source_sha,report) VALUES(?,?,?)").bind(v.date,v.source_sha,payload).run();
       return reply({status:"STAGED"},201);
     }
+    if(p.startsWith("/commands/")&&req.method==="GET"&&who==="owner"){
+      const id=p.slice("/commands/".length);
+      if(!idOk(id))return reply({error:"invalid command id"},400);
+      const row=await env.DB.prepare("SELECT id,kind,created_at FROM paper_commands WHERE id=?").bind(id).first();
+      return row?reply({id:row.id,kind:row.kind,created_at:row.created_at,status:"STAGED_NOT_EXECUTED",executed:false}):reply({error:"not found"},404);
+    }
     if(p==="/commands"&&req.method==="POST"&&who==="owner"){
       let v;try{v=validateCommand(await body(req));}catch{return reply({error:"invalid body"},400);}
       if(!v)return reply({error:"invalid command"},400);
       const payload=JSON.stringify(v.payload),old=await env.DB.prepare("SELECT kind,payload FROM paper_commands WHERE id=?").bind(v.id).first();
       if(old)return old.kind===v.kind&&old.payload===payload?reply({status:"ALREADY_STAGED",executed:false}):reply({error:"id conflict"},409);
-      await env.DB.prepare("INSERT INTO paper_commands(id,kind,payload) VALUES(?,?,?)").bind(v.id,v.kind,payload).run();
-      return reply({status:"STAGED_NOT_EXECUTED",executed:false},202);
+      const inserted=await env.DB.prepare("INSERT INTO paper_commands(id,kind,payload) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING").bind(v.id,v.kind,payload).run();
+      const saved=await env.DB.prepare("SELECT kind,payload FROM paper_commands WHERE id=?").bind(v.id).first();
+      if(!saved||saved.kind!==v.kind||saved.payload!==payload)return reply({error:"id conflict"},409);
+      return inserted.meta?.changes===1?reply({status:"STAGED_NOT_EXECUTED",executed:false},202):reply({status:"ALREADY_STAGED",executed:false});
     }
     return reply({error:"not found or not permitted"},404);
   }catch{return reply({error:"service unavailable"},503);}

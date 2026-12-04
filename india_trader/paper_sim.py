@@ -181,6 +181,7 @@ class PaperEngine:
         if self.position is not None:
             reason=None
             if force_exit_reason=='INDEX_STOP':reason='INDEX_STOP'
+            elif force_exit_reason=='MANUAL_EXIT':reason='MANUAL_EXIT'
             elif quote.bid<=self.position['stop_price']:reason='STOP'
             elif quote.bid>=self.position['target_price']:reason='TARGET'
             elif quote.timestamp.astimezone(IST).time()>=self.flat_by:reason='TIME_EXIT'

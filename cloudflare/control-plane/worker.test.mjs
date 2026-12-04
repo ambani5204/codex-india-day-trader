@@ -24,3 +24,22 @@ test("unauthenticated or unconfigured requests fail closed",async()=>{
  assert.equal((await app.fetch(req,env)).status,401);
  assert.equal((await app.fetch(new Request(req,{headers:{authorization:"Bearer "+env.OWNER_TOKEN}}),env)).status,200);
 });
+
+test("owner-only staged command status, replay and conflict never imply execution",async()=>{
+ const rows=new Map();
+ const db={prepare(sql){return {bind(...v){return {async first(){
+  return rows.get(v[0])??null;
+ },async run(){if(!rows.has(v[0])){rows.set(v[0],{id:v[0],kind:v[1],payload:v[2],created_at:1});return {meta:{changes:1}};}return {meta:{changes:0}};}};}};}};
+ const env={DB:db,OWNER_TOKEN:"a".repeat(43),IMPORT_TOKEN:"b".repeat(43)};
+ const request=(path,role,body)=>new Request("https://example.test"+path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+role,"content-type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+ const cmd={id:"x",kind:"EXIT_POSITION",payload:{position_id:"position-a"}};
+ assert.equal((await app.fetch(request("/commands",env.IMPORT_TOKEN,cmd),env)).status,404);
+ const first=await app.fetch(request("/commands",env.OWNER_TOKEN,cmd),env);
+ assert.equal(first.status,202);assert.equal((await first.json()).executed,false);
+ assert.equal((await app.fetch(request("/commands",env.OWNER_TOKEN,cmd),env)).status,200);
+ assert.equal((await app.fetch(request("/commands",env.OWNER_TOKEN,{...cmd,payload:{position_id:"different"}}),env)).status,409);
+ const status=await app.fetch(request("/commands/x",env.OWNER_TOKEN),env);
+ assert.equal(status.status,200);assert.equal((await status.json()).status,"STAGED_NOT_EXECUTED");
+ assert.equal((await app.fetch(request("/commands/x",env.IMPORT_TOKEN),env)).status,404);
+ assert.equal((await app.fetch(request("/commands/missing",env.OWNER_TOKEN),env)).status,404);
+});
