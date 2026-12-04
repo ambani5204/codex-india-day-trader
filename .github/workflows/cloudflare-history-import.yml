@@ -1,0 +1,47 @@
+name: Import verified Cloudflare staging history
+on:
+  push:
+    branches: [fix/cloudflare-free-control-plane]
+    paths:
+      - '.github/workflows/cloudflare-history-import.yml'
+      - 'deploy/cloudflare_history_projection.mjs'
+      - 'cloudflare/control-plane/import_history.py'
+permissions:
+  contents: read
+concurrency:
+  group: algobani-cloudflare-staging
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/fix/cloudflare-free-control-plane'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline import regression
+        run: |
+          python -m unittest discover -s tests -p 'test_cloudflare_*.py'
+          node --test deploy/cloudflare_history_preflight.test.mjs
+      - name: Reconcile source blob and prepare exact projection
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/monitor-data
+          blob=$(git rev-parse FETCH_HEAD:archived_history.json)
+          test "$blob" = 9cfdc1d707a85a840d6b8bf886fde193f1309dff
+          git show FETCH_HEAD:archived_history.json > "$RUNNER_TEMP/archived_history.json"
+          node deploy/cloudflare_history_projection.mjs "$RUNNER_TEMP/archived_history.json" "$blob" "$RUNNER_TEMP/staged_history.json"
+      - name: Recheck strict endpoint security
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python cloudflare/control-plane/smoke_staging.py
+      - name: Insert only missing staging records and verify exact readback
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python cloudflare/control-plane/import_history.py "$RUNNER_TEMP/staged_history.json"
