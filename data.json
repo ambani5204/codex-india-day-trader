@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T08:59:00",
+  "generated_at": "2026-12-04T09:04:02",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -14113.41,
-    "gross_pnl": -13605.6,
-    "options_charges": 507.81,
-    "pnl_coverage": 4,
-    "trades": 4,
-    "win_rate": "25%",
+    "net_pnl": -18988.05,
+    "gross_pnl": -18389.6,
+    "options_charges": 598.45,
+    "pnl_coverage": 5,
+    "trades": 5,
+    "win_rate": "20%",
     "trades_zero_reason": null
   },
   "strategies": [
@@ -21,9 +21,9 @@
     },
     {
       "name": "OPENING_RANGE_BREAKOUT",
-      "pnl": -3545.2,
-      "trades": 2,
-      "win": "50%"
+      "pnl": -8419.84,
+      "trades": 3,
+      "win": "33%"
     },
     {
       "name": "OPENING_RANGE_TRAP",
@@ -35,18 +35,6 @@
   "signals": [],
   "open_positions": [
     {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "symbol": "NFO:NIFTY_25750_2026-12-08_CE",
-      "entry": 169.78,
-      "sl": 129.25,
-      "tp": 217.65,
-      "qty": 130,
-      "time": "13:40",
-      "status": "OPEN",
-      "ltp": 128.7,
-      "unrealized_pnl": -5340.4
-    },
-    {
       "strategy": "EMA_8_21_CROSS",
       "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
       "entry": 621.43,
@@ -55,8 +43,8 @@
       "qty": 60,
       "time": "14:20",
       "status": "OPEN",
-      "ltp": 697.45,
-      "unrealized_pnl": 4561.2
+      "ltp": 682.9,
+      "unrealized_pnl": 3688.2
     }
   ],
   "history": [
@@ -82,6 +70,18 @@
       -8077.97,
       "12:31",
       325,
+      "CLOSED"
+    ],
+    [
+      "14:29",
+      "OPENING_RANGE_BREAKOUT",
+      "NFO:NIFTY_25750_2026-12-08_CE",
+      169.78,
+      132.98,
+      "STOP",
+      -4874.64,
+      "13:40",
+      130,
       "CLOSED"
     ],
     [
@@ -146,7 +146,7 @@
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
       "opens": 3,
-      "closes": 2,
+      "closes": 3,
       "blocked": 0
     },
     {
