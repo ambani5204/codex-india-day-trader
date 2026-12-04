@@ -1,0 +1,31 @@
+name: Cloudflare historical import preflight (read only)
+on:
+  push:
+    branches: [fix/cloudflare-free-control-plane]
+    paths:
+      - 'deploy/cloudflare_history_preflight*'
+      - 'cloudflare/control-plane/src/worker.mjs'
+      - '.github/workflows/cloudflare-history-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regression tests
+        run: node --test deploy/cloudflare_history_preflight.test.mjs
+      - name: Read and reconcile pinned Git archive
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/monitor-data
+          blob=$(git rev-parse FETCH_HEAD:archived_history.json)
+          git show FETCH_HEAD:archived_history.json > "$RUNNER_TEMP/archived_history.json"
+          node deploy/cloudflare_history_preflight.mjs "$RUNNER_TEMP/archived_history.json" "$blob" | tee "$RUNNER_TEMP/preflight.json"
+          cat "$RUNNER_TEMP/preflight.json" >> "$GITHUB_STEP_SUMMARY"

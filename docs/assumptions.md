@@ -15,3 +15,6 @@ Source of truth: Master Prompt v2 §§0,3,17,20. These are low-risk, reversible 
 | ASM-009 | UI visualization-first skill is required but cannot hide incomplete financial KPIs or operational warnings. | Master Prompt priorities and owner screenshots. Source UI draft PR #5 only, no deployment. | Feature flags/abandon draft if false information risk |
 
 **Current phase:** Phase 0 ACTIVE / stop for integrity; Phase 1 NOT STARTED. No capital, leverage, order, strategy-qualification or loss threshold changes. Assumptions are optional for owner review; no critical asks.
+
+
+| ASM-010 | Cloudflare migration is free-first without fixed budget ceiling; one exchange-defined lot per new paper trade. | Owner clarification 2026-12-04; stage Workers + D1 before any execution cutover. | Abandon staging PR; retain existing runner and journals. |

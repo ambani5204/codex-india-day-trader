@@ -1,0 +1,10 @@
+name = "algobani-paper-staging"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-04"
+workers_dev = true
+preview_urls = false
+[[d1_databases]]
+binding = "DB"
+database_name = "algobani-paper-staging"
+database_id = "REPLACE_WITH_STAGING_D1_ID"
+migrations_dir = "migrations"

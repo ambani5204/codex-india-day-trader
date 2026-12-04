@@ -1,0 +1,53 @@
+name: Deploy Cloudflare staging
+on:
+  push:
+    branches: [fix/cloudflare-free-control-plane]
+    paths:
+      - ".github/workflows/cloudflare-staging.yml"
+      - "cloudflare/control-plane/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: algobani-cloudflare-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/fix/cloudflare-free-control-plane'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cloudflare/control-plane
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Offline API and schema checks
+        run: |
+          node --test worker.test.mjs
+          cd ../..
+          python -m unittest discover -s tests -p 'test_cloudflare_*.py'
+      - name: Install Wrangler without deployment credentials
+        run: |
+          npm install --no-audit --no-fund --save-exact wrangler@4.171.0
+          ./node_modules/.bin/wrangler --version
+      - name: Authenticate and provision isolated D1
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python provision_staging.py
+      - name: Apply initial append-only schema and deploy Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CI: "true"
+        run: |
+          ./node_modules/.bin/wrangler d1 migrations apply DB --remote
+          ./node_modules/.bin/wrangler deploy
+      - name: Verify endpoint denies unauthenticated requests
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python smoke_staging.py
