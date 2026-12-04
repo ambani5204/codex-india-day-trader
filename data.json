@@ -1,46 +1,53 @@
 {
-  "generated_at": "2026-12-04T06:41:47",
+  "generated_at": "2026-12-04T06:46:49",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": 0,
-    "gross_pnl": null,
-    "options_charges": null,
-    "pnl_coverage": 0,
-    "trades": 0,
-    "win_rate": "\u2014",
+    "net_pnl": -3545.2,
+    "gross_pnl": -3277.45,
+    "options_charges": 267.75,
+    "pnl_coverage": 2,
+    "trades": 2,
+    "win_rate": "50%",
     "trades_zero_reason": null
   },
-  "strategies": [],
-  "signals": [],
-  "open_positions": [
+  "strategies": [
     {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "symbol": "NFO:NIFTY_25700_2026-12-08_CE",
-      "entry": 191.55,
-      "sl": 129.89,
-      "tp": 329.52,
-      "qty": 325,
-      "time": "10:20",
-      "status": "OPEN",
-      "ltp": 178.65,
-      "unrealized_pnl": -4192.5
-    },
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
-      "entry": 678.49,
-      "sl": 594.3,
-      "tp": 994.31,
-      "qty": 20,
-      "time": "10:30",
-      "status": "OPEN",
-      "ltp": 745.5,
-      "unrealized_pnl": 1340.2
+      "name": "OPENING_RANGE_BREAKOUT",
+      "pnl": -3545.2,
+      "trades": 2,
+      "win": "50%"
     }
   ],
-  "history": [],
+  "signals": [],
+  "open_positions": [],
+  "history": [
+    [
+      "12:15",
+      "OPENING_RANGE_BREAKOUT",
+      "NFO:NIFTY_25700_2026-12-08_CE",
+      191.55,
+      177.46,
+      "MANDATORY_EOD_EXIT",
+      -4766.45,
+      "10:20",
+      325,
+      "CLOSED"
+    ],
+    [
+      "12:15",
+      "OPENING_RANGE_BREAKOUT",
+      "BFO:SENSEX_83900_2026-12-10_CE",
+      678.49,
+      743.58,
+      "MANDATORY_EOD_EXIT",
+      1221.25,
+      "10:30",
+      20,
+      "CLOSED"
+    ]
+  ],
   "signals_by_strategy": [
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
@@ -64,7 +71,7 @@
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
       "opens": 2,
-      "closes": 0,
+      "closes": 2,
       "blocked": 0
     },
     {
