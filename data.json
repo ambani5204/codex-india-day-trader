@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T04:55:57",
+  "generated_at": "2026-12-04T05:00:59",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
@@ -24,19 +24,32 @@
       "qty": 325,
       "time": "10:20",
       "status": "OPEN",
-      "ltp": 168.3,
-      "unrealized_pnl": -7556.25
+      "ltp": 163.05,
+      "unrealized_pnl": -9262.5
+    },
+    {
+      "strategy": "OPENING_RANGE_BREAKOUT",
+      "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+      "entry": 678.49,
+      "sl": 594.3,
+      "tp": 994.31,
+      "qty": 20,
+      "time": "10:30",
+      "status": "OPEN",
+      "ltp": 676.65,
+      "unrealized_pnl": -36.8
     }
   ],
   "history": [],
   "signals_by_strategy": [
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "count": 1,
+      "count": 2,
       "markets": [
-        "NIFTY"
+        "NIFTY",
+        "SENSEX"
       ],
-      "last_hhmm": "10:20"
+      "last_hhmm": "10:30"
     },
     {
       "strategy": "OPENING_RANGE_TRAP",
@@ -50,7 +63,7 @@
   "orders_by_strategy": [
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "opens": 1,
+      "opens": 2,
       "closes": 0,
       "blocked": 0
     },
