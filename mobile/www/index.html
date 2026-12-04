@@ -244,7 +244,7 @@
   </header>
   <div class="paper-bar">
     <span>PAPER MODE — NO REAL ORDERS</span>
-    <span class="feed-badge" id="srcBadge">CONNECTING</span>
+    <span class="feed-badge" id="srcBadge">CONNECTING</span><button type="button" id="refreshFeed" class="mini-download" aria-label="Refresh trading data">↻</button>
   </div>
 
   <main>
@@ -323,6 +323,10 @@
         </div>
         <div id="stratNote" class="note"></div>
 
+        <div class="sec">Trades · Range <span class="count-badge" id="rangeTradeCount">0</span></div>
+        <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Date / Strategy</th><th>Symbol</th><th class="r">Entry</th><th class="r">Exit</th><th class="r">Net P&amp;L</th></tr></thead><tbody id="rangeTradesBody"></tbody></table></div>
+        <div class="note" id="rangeTradesNote"></div>
+
         <!-- overall KPIs for selected range -->
         <div class="sec">Overall · <span id="kpiRangeTxt">—</span></div>
         <div class="kpi-grid" id="kpiGrid"></div>
@@ -382,7 +386,7 @@ const configs = [
 
 // ---- utils ----
 const IST = "Asia/Kolkata";
-const todayIST = () => new Date().toLocaleDateString("en-CA",{timeZone:IST});
+const todayIST = () => {const p=new Intl.DateTimeFormat("en-GB",{timeZone:IST,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const t=Object.fromEntries(p.map(x=>[x.type,x.value]));return t.year+"-"+t.month+"-"+t.day;};
 const money = n => (n>0?"+":n<0?"−":"")+"₹"+Math.abs(Math.round(n)).toLocaleString("en-IN");
 const cls = n => n>0?"pos":n<0?"neg":"flat";
 const prem = x => { const v=Number(x); return (x===""||x==null||isNaN(v))?"—":"₹"+v.toFixed(2); };
@@ -424,10 +428,13 @@ function compactSym(s){
 // ---- feed URLs ----
 const RAW="https://raw.githubusercontent.com/ambani5204/codex-india-day-trader/monitor-data/";
 const REL="https://github.com/ambani5204/codex-india-day-trader/releases/download/monitor-data/";
+const API="https://api.github.com/repos/ambani5204/codex-india-day-trader/contents/";
 
 // ---- state ----
+let _connected=false;
 let _data = null;      // today's data.json
 let _fg = null;        // first_goal_report.json
+let _archive = null; // durable completed-day history, independent of current runner
 let _hist = null;      // daily_history.json (per-day performance archive)
 let _seg = "today";
 let _range = "today";  // active preset name, or "custom"
@@ -478,8 +485,8 @@ function renderToday(){
   const body = document.getElementById("tradesBody");
   const note = document.getElementById("tradesNote");
   const tc   = document.getElementById("tradesCount");
-  const rows = Array.isArray(d.history) ? d.history : [];
-  tc.textContent = rows.length || (d.day ? (d.day.trades||0) : 0);
+  const rows = d.session_date===todayIST() && Array.isArray(d.history) ? d.history : [];
+  tc.textContent = d.session_date===todayIST() ? (rows.length || (d.day ? (d.day.trades||0) : 0)) : "—";
   document.getElementById("todayXlsBtn").disabled = rows.length===0;
   if(rows.length){
     _todayTrades = rows.slice().reverse();
@@ -498,8 +505,8 @@ function renderToday(){
     }).join("");
     note.textContent="";
   } else {
-    body.innerHTML="";
-    note.textContent = d.status==="NO_SESSION" ? "No session yet today."
+    _todayTrades=[]; body.innerHTML="";
+    note.textContent = !_connected && !d.session_date ? "Data unavailable" : d.session_date!==todayIST() ? "Today’s data unavailable" : d.status==="NO_SESSION" ? "No session yet today."
       : (d.detail_private ? "Per-trade rows are not in this feed yet." : "No trades yet this session.");
   }
 }
@@ -569,10 +576,22 @@ const isoLocal = dt => dt.toLocaleDateString("en-CA");
 function histDays(){ return (_hist && Array.isArray(_hist.days)) ? _hist.days : null; }
 // All known days; prefer the per-day archive, else fall back to first_goal_report sessions.
 function allDays(){
-  const h = histDays();
-  if(h && h.length) return h;
-  const s = (_fg && _fg.sessions) ? _fg.sessions : [];
-  return s.map(x=>({date:x.date, net_pnl:x.net_pnl||0, trades:x.trades||0, _fallback:true}));
+  const s = (_fg && Array.isArray(_fg.sessions)) ? _fg.sessions : [];
+  const map=new Map(s.map(x=>[x.date,{date:x.date,net_pnl:x.net_pnl,trades:x.trades,_fallback:true}]));
+  const complete=d=>Number.isInteger(d.trades)&&Array.isArray(d.trades_detail)&&d.trades_detail.length===d.trades&&Array.isArray(d.strategies)&&d.strategies.reduce((n,x)=>n+x.trades,0)===d.trades;
+  for(const d of [...(histDays()||[]),...((_archive&&Array.isArray(_archive.days))?_archive.days:[])]){
+    const prev=map.get(d.date);
+    if(!prev || (d.trades>=prev.trades && (complete(d)||!complete(prev)))) map.set(d.date,d);
+  }
+  if(_data && _data.session_date===todayIST() && _data.day && Array.isArray(_data.history)){
+    const d=_data.day,rows=_data.history,known=rows.every(r=>typeof r[6]==="number"&&Number.isFinite(r[6]));
+    const groups=new Map();
+    for(const r of rows){const a=groups.get(r[1])||{name:r[1],trades:0,wins:0,pnl:0};a.trades++;if(typeof r[6]==="number"){a.pnl+=r[6];if(r[6]>0)a.wins++;}groups.set(r[1],a);}
+    const current={date:_data.session_date,net_pnl:d.net_pnl,trades:d.trades,trades_detail:rows,strategies:[...groups.values()]};
+    if(known&&rows.length===d.trades){current.wins=rows.filter(r=>r[6]>0).length;current.losses=rows.filter(r=>r[6]<0).length;current.gross_profit=rows.reduce((n,r)=>n+Math.max(0,r[6]),0);current.gross_loss=rows.reduce((n,r)=>n+Math.max(0,-r[6]),0);}
+    const prev=map.get(current.date);if(!prev||(current.trades>=prev.trades&&(complete(current)||!complete(prev))))map.set(current.date,current);
+  }
+  return [...map.values()].filter(d=>typeof d.date==="string");
 }
 function earliestDay(){ const a=allDays(); return a.length ? a.map(d=>d.date).sort()[0] : todayIST(); }
 function rangeDates(){
@@ -601,10 +620,10 @@ function rangeText(){ const [f,t]=rangeDates(); return f===t?fmtDay(f):(fmtDaySh
 
 // ================= KPI COMPUTATION =================
 function computeKPIs(days){
-  let net=0,trades=0,wins=0,losses=0,gp=0,gl=0,tradingDays=0,winDays=0,best=null,worst=null,haveWL=false;
+  let net=0,trades=0,wins=0,losses=0,gp=0,gl=0,tradingDays=0,winDays=0,best=null,worst=null,haveWL=days.length>0;
   days.forEach(d=>{
     net+=d.net_pnl||0; trades+=d.trades||0;
-    if(d.wins!=null||d.losses!=null){ haveWL=true; wins+=d.wins||0; losses+=d.losses||0; }
+    if(d.wins!=null&&d.losses!=null){ wins+=d.wins; losses+=d.losses; }else if(d.trades!==0){haveWL=false;}
     gp+=d.gross_profit||0; gl+=d.gross_loss||0;
     if((d.trades||0)>0) tradingDays++;
     if((d.net_pnl||0)>0) winDays++;
@@ -614,7 +633,7 @@ function computeKPIs(days){
   let cum=0,peak=0,dd=0;
   days.forEach(d=>{ cum+=d.net_pnl||0; if(cum>peak)peak=cum; dd=Math.max(dd,peak-cum); });
   const winRate = haveWL&&(wins+losses)>0 ? Math.round(100*wins/(wins+losses))+"%" : "—";
-  const pf = gl>0 ? (gp/gl) : (gp>0?Infinity:null);
+  const pf = haveWL ? (gl>0 ? (gp/gl) : (gp>0?Infinity:null)) : null;
   return {net,trades,wins,losses,gp,gl,tradingDays,winDays,best,worst,maxDD:dd,winRate,pf,haveWL};
 }
 
@@ -641,7 +660,7 @@ function renderStrat(){
     const tp=rows.reduce((a,s)=>a+s.pnl,0), tt=rows.reduce((a,s)=>a+s.trades,0);
     foot.innerHTML=`<tr><td>TOTAL</td><td class="r mono">${tt}</td><td class="r"></td>
       <td class="r mono ${cls(tp)}">${money(tp)}</td></tr>`;
-    note.textContent="";
+    note.textContent=tt===days.reduce((n,d)=>n+(d.trades||0),0)?"":"Partial strategy coverage";
   } else {
     body.innerHTML="";foot.innerHTML="";
     note.textContent = haveStrat ? "No strategy trades in this range."
@@ -655,10 +674,10 @@ function renderKPIs(){
   const grid=document.getElementById("kpiGrid"), note=document.getElementById("kpiNote");
   document.getElementById("kpiRangeTxt").textContent=rangeText();
   const days=daysInRange();
-  if(!days.length){ grid.innerHTML=""; note.textContent="No sessions in this range."; return; }
+  if(!days.length){ grid.innerHTML=""; note.textContent="No verified sessions"; updateXlsBtn(); return; }
   const k=computeKPIs(days);
   const pfTxt = k.pf===null?"—":(k.pf===Infinity?"∞":k.pf.toFixed(2));
-  const avgWin = k.wins?(k.gp/k.wins):null, avgLoss = k.losses?(-k.gl/k.losses):null;
+  const avgWin = k.haveWL&&k.wins?(k.gp/k.wins):null, avgLoss = k.haveWL&&k.losses?(-k.gl/k.losses):null;
   const cells=[
     ["Net P&L", money(k.net), "", cls(k.net)],
     ["Trades", k.trades, k.tradingDays+" trading day"+(k.tradingDays!==1?"s":""), ""],
@@ -695,6 +714,11 @@ function todayTradeRows(){
 async function saveWorkbook(wb,filename){
   const cap=window.Capacitor;
   if(cap && typeof cap.isNativePlatform==="function" && cap.isNativePlatform()){
+    const saver=cap.Plugins&&cap.Plugins.ReportSaver;
+    if(saver){
+      const saved=await saver.save({filename,data:XLSX.write(wb,{type:"base64",bookType:"xlsx"})});
+      return saved.cancelled?"Save cancelled":"Saved: "+saved.name+" · selected folder";
+    }
     const fs=cap.Plugins&&cap.Plugins.Filesystem;
     const share=cap.Plugins&&cap.Plugins.Share;
     if(!fs || !share) throw Error("Native Excel export plugins unavailable");
@@ -703,7 +727,7 @@ async function saveWorkbook(wb,filename){
     const uri=await fs.getUri({path:filename,directory:"CACHE"});
     await share.share({title:"Algobani paper trade report",url:uri.uri,
       dialogTitle:"Save or share Excel report"});
-    return;
+    return "Share dialog opened · choose Save to Files";
   }
   try{XLSX.writeFile(wb,filename);return;}catch(e){}
   const b64=XLSX.write(wb,{type:"base64",bookType:"xlsx"});
@@ -718,8 +742,8 @@ async function exportTradeRows(rows,filename){
   try{
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([TRADE_COLUMNS].concat(rows)),"Trades");
-    await saveWorkbook(wb,filename);
-    st.textContent="Excel export opened: "+filename;
+    const saved=await saveWorkbook(wb,filename);
+    st.textContent=saved || "Download requested: "+filename;
   }catch(err){st.textContent="Excel export failed on this device. Try again or use Performance export.";}
 }
 function exportTodayTrades(){const rows=todayTradeRows();exportTradeRows(rows,"Algobani_Trades_"+((_data&&_data.session_date)||todayIST())+".xlsx");}
@@ -727,14 +751,22 @@ function exportSingleTrade(i){const row=todayTradeRows()[i];if(!row)return;
   exportTradeRows([row],"Algobani_Trade_"+row[0]+"_"+String(i+1).padStart(3,"0")+".xlsx");}
 function rangeTradeRows(){
   // trades_detail row: [exit_time, strategy, symbol, entry_px, exit_px, reason, pnl, entry_time, qty, status]
-  const rows=[], num=v=>(typeof v==="number"?v:(v===""||v==null?"":(Number(v)||"")));
+  const rows=[], num=v=>(v==null||v===""?"":Number.isFinite(Number(v))?Number(v):"");
   daysInRange().forEach(d=>(d.trades_detail||[]).forEach(r=>{
     const sym=String(r[2]||"").replace(/^[A-Za-z]+:/,"");
     rows.push([d.date, r[7]||"", r[0]||"", r[1]||"", sym, num(r[3]), num(r[4]),
                (Number(r[8])||r[8]||""), lotsNum(sym,r[8]), r[5]||"", r[9]||"CLOSED",
-               (typeof r[6]==="number"?r[6]:(r[6]==null?"":(Number(r[6])||0)))]);
+               num(r[6])]);
   }));
   return rows;
+}
+function rangeCoverage(){const days=daysInRange();return {recorded:days.reduce((n,d)=>n+(d.trades||0),0),details:rangeTradeRows().length,days:days.length};}
+function renderRangeTrades(){
+  const rows=rangeTradeRows(),c=rangeCoverage(),body=document.getElementById("rangeTradesBody");
+  document.getElementById("rangeTradeCount").textContent=c.details+"/"+c.recorded;
+  body.replaceChildren();
+  rows.forEach(r=>{const tr=document.createElement("tr");[r[0]+" "+r[3],r[4],r[5],r[6],r[11]===""?"—":money(r[11])].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v===""?"—":String(v);if(i>=2)td.className="r mono";tr.appendChild(td);});body.appendChild(tr);});
+  document.getElementById("rangeTradesNote").textContent=c.recorded!==c.details?"Partial archive · "+c.details+" of "+c.recorded+" trade rows verified":(!c.days?"No verified sessions":(!c.details?"No closed trades":""));
 }
 function buildWorkbook(){
   const [from,to]=rangeDates(), days=daysInRange(), k=computeKPIs(days);
@@ -755,12 +787,13 @@ function buildWorkbook(){
       return [n, a.trades, a.wins, a.trades?Math.round(100*a.wins/a.trades)+"%":"—", Math.round(a.pnl*100)/100];}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sAoa), "By Strategy");
   const r2=v=>Math.round(v*100)/100;
-  const avgWin=k.wins?r2(k.gp/k.wins):"", avgLoss=k.losses?r2(-k.gl/k.losses):"";
+  const avgWin=k.haveWL&&k.wins?r2(k.gp/k.wins):"", avgLoss=k.haveWL&&k.losses?r2(-k.gl/k.losses):"";
   const pf=k.pf===null?"—":(k.pf===Infinity?"Inf":r2(k.pf));
   const sumAoa=[["Metric","Value","Note"],
     ["Range", from+" to "+to, ""],
     ["Net P&L", r2(k.net), ""],
     ["Trades", k.trades, k.tradingDays+" trading days"],
+    ["Detailed trade rows", trades.length, trades.length===k.trades?"Verified count matches":"PARTIAL ARCHIVE — missing rows not fabricated"],
     ["Win %", k.winRate, k.haveWL?(k.wins+"W / "+k.losses+"L"):"needs history"],
     ["Max Drawdown", k.maxDD?-r2(k.maxDD):0, "peak-to-trough"],
     ["Profit Factor", pf, ""],
@@ -777,19 +810,19 @@ function buildWorkbook(){
 }
 function updateXlsBtn(){
   const b=document.getElementById("xlsBtn"); if(!b) return;
-  const n=rangeTradeRows().length;
-  b.disabled=(n===0);
-  b.textContent = n? ("⬇ Download Excel ("+n+" trade"+(n!==1?"s":"")+")") : "⬇ Download Excel — no trades in range";
+  const c=rangeCoverage();
+  b.disabled=!c.days;
+  b.textContent=c.days?("⬇ Download Excel ("+c.details+"/"+c.recorded+" trades)"+(c.details!==c.recorded?" · Partial":"")):"⬇ Download Excel — no verified sessions";
 }
 async function exportExcel(){
   const st=document.getElementById("xlsStatus");
   if(typeof XLSX==="undefined"){ st.textContent="Excel library not loaded."; return; }
-  if(!rangeTradeRows().length){ st.textContent="No trades in this range."; return; }
+  if(!daysInRange().length){ st.textContent="No verified sessions in this range."; return; }
   st.textContent="Preparing…";
   try{
     const {wb,filename}=buildWorkbook();
-    await saveWorkbook(wb,filename);
-    st.textContent="Excel export opened: "+filename;
+    const saved=await saveWorkbook(wb,filename);
+    st.textContent=saved || "Download requested: "+filename;
   }catch(err){ st.textContent="Export failed — tap to retry"; }
 }
 
@@ -876,11 +909,11 @@ function updateSummary(){
   const wr=parseInt(win); if(!isNaN(wr)){ wl.style.display="block"; wlf.style.width=wr+"%"; } else wl.style.display="none";
   lbl.textContent=label;
   pnlEl.textContent=_seg==="today"&&!current?"—":money(net); pnlEl.className="val "+(_seg==="today"&&!current?"flat":cls(net));
-  trEl.textContent=tr; winEl.textContent=win;
+  trEl.textContent=_seg==="today"&&!current?"—":tr; winEl.textContent=_seg==="today"&&!current?"—":win;
 }
 
 // ================= SEGMENT / RANGE / PERF =================
-function renderPerf(){ renderCalGrid(); renderStrat(); renderKPIs(); updateRangeHead(); updateSummary(); }
+function renderPerf(){ renderCalGrid(); renderStrat(); renderRangeTrades(); renderKPIs(); updateRangeHead(); updateSummary(); }
 function showSeg(s){
   _seg=s;
   document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
@@ -963,43 +996,67 @@ function applyStatus(d){
   }
 }
 async function fetchJson(urls){
-  for(const u of urls){ try{const r=await fetch(u,{cache:"no-store"}); if(r.ok) return await r.json();}catch(e){} }
+  for(const u of urls){
+    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),7000);
+    try{
+      const r=await fetch(u,{cache:"no-store",signal:controller.signal});
+      if(!r.ok)continue;
+      const obj=await r.json();
+      if(obj&&obj.encoding==="base64"&&typeof obj.content==="string"){
+        const bytes=Uint8Array.from(atob(obj.content.replace(/\s/g,"")),c=>c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+      if(obj&&typeof obj==="object")return obj;
+    }catch(e){}finally{clearTimeout(timeout);}
+  }
   return null;
 }
+function fetchFeed(name){
+  return fetchJson([RAW+name+"?v="+Math.floor(Date.now()/60000),API+name+"?ref=monitor-data",REL+name,name]);
+}
+function loadCache(key){try{return JSON.parse(LS.get("algobani.feed."+key,"null"));}catch(e){return null;}}
+function storeCache(key,value){if(value)LS.set("algobani.feed."+key,JSON.stringify(value));}
 function isMarketHours(){
   const ist=new Date(new Date().toLocaleString("en-US",{timeZone:IST}));
   const mins=ist.getHours()*60+ist.getMinutes();
   return mins>=9*60+10 && mins<=15*60+35;
 }
-let _timer=null, _n=0;
+function feedAge(d){if(!d||!d.generated_at)return Infinity;let ts=d.generated_at; if(!/(Z|[+-]\d{2}:\d{2})$/.test(ts))ts+="Z";return (Date.now()-Date.parse(ts))/1000;}
+let _timer=null, _n=0, _loading=false;
 async function loadData(){
-  _n++;
-  const d=await fetchJson([RAW+"data.json", REL+"data.json", "data.json"]);
-  if(d){
-    _data=d; applyStatus(d);
-    const badge=document.getElementById("srcBadge");
-    if(d.generated_at){
-      const ago=Math.round((Date.now()-new Date(d.generated_at).getTime())/1000);
-      if(ago<600){ badge.textContent="LIVE · "+(ago<60?ago+"s ago":Math.round(ago/60)+"m ago"); badge.classList.add("on"); }
-      else{ badge.textContent=d.session_date||"CACHED"; badge.classList.remove("on"); }
-    } else { badge.textContent="LIVE · "+(d.session_date||""); badge.classList.add("on"); }
-    if(_n===1 || _n%5===0){
-      const hist=await fetchJson([RAW+"daily_history.json", REL+"daily_history.json", "daily_history.json"]);
-      if(hist){ _hist=hist; }
-      const fg=await fetchJson([RAW+"first_goal_report.json", REL+"first_goal_report.json", "first_goal_report.json"]);
-      if(fg){ _fg=fg; }
-      if(_seg==="perf") renderPerf();
+  if(_loading)return;_loading=true;_n++;
+  const refresh=document.getElementById("refreshFeed");refresh.disabled=true;
+  try{
+    const loadHistory=(_n===1 || _n%5===0 || !_archive);
+    const history=loadHistory?Promise.all([fetchFeed("archived_history.json"),fetchFeed("daily_history.json"),fetchFeed("first_goal_report.json")]):Promise.resolve([]);
+    const d=await fetchFeed("data.json");
+    const badge=document.getElementById("srcBadge"), pill=document.getElementById("statusPill"), label=document.getElementById("statusTxt");
+    _connected=!!(d&&d.status&&d.day);
+    if(_connected){_data=d;storeCache("today",d);applyStatus(d);}
+    const age=feedAge(_data);
+    const fresh=_connected&&age>=-30&&age<600&&_data.session_date===todayIST();
+    if(fresh){badge.textContent="LIVE · "+Math.max(0,Math.floor(age/60))+"m ago";badge.classList.add("on");}
+    else{
+      badge.textContent=_data?"CACHED · "+(_data.session_date||""):"DATA UNAVAILABLE";badge.classList.remove("on");
+      if(document.getElementById("killBtn").dataset.k!=="1"){
+        if(_data&&effectiveSessionStatus(_data)==="RECOVERY_REQUIRED"){applyStatus(_data);}
+        else{pill.className="status-pill closed";label.textContent=_connected?"STALE DATA":"OFFLINE";}
+      }
     }
-    // re-render active segment
     showSegRefresh();
-  } else {
-    document.getElementById("statusPill").className="status-pill closed";
-    document.getElementById("statusTxt").textContent="OFFLINE";
-    const badge=document.getElementById("srcBadge");
-    badge.textContent="OFFLINE"; badge.classList.remove("on");
+    const [archive,hist,fg]=await history;
+    if(archive&&Array.isArray(archive.days)){_archive=archive;storeCache("archive",archive);}
+    if(hist&&Array.isArray(hist.days)){_hist=hist;storeCache("daily",hist);}
+    if(fg&&Array.isArray(fg.sessions)){_fg=fg;storeCache("goal",fg);}
+    if(_seg==="perf")renderPerf();
+  }finally{
+    _loading=false;refresh.disabled=false;
+    if(_timer)clearTimeout(_timer);
+    _timer=setTimeout(loadData,isMarketHours()?60000:300000);
   }
-  if(!_timer){ _timer=setInterval(loadData, isMarketHours()?60000:300000); }
 }
+document.getElementById("refreshFeed").onclick=()=>{_n=0;loadData();};
+_data=loadCache("today");_archive=loadCache("archive");_hist=loadCache("daily");_fg=loadCache("goal");
 function showSegRefresh(){
   if(_seg==="today"){ renderToday(); updateSummary(); }
   else renderPerf();
