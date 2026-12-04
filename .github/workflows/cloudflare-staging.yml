@@ -1,0 +1,74 @@
+name: Deploy Cloudflare staging
+on:
+  push:
+    branches: [fix/cloudflare-free-control-plane]
+    paths:
+      - ".github/workflows/cloudflare-staging.yml"
+      - "cloudflare/control-plane/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: algobani-cloudflare-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/fix/cloudflare-free-control-plane'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cloudflare/control-plane
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Offline API and schema checks
+        run: |
+          node --test worker.test.mjs
+          cd ../..
+          python -m unittest discover -s tests -p test_cloudflare_staging.py
+      - name: Install Wrangler without deployment credentials
+        run: |
+          npm install --no-audit --no-fund --save-exact wrangler@4
+          ./node_modules/.bin/wrangler --version
+      - name: Authenticate and provision isolated D1
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python provision_staging.py
+      - name: Apply initial append-only schema and deploy Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CI: "true"
+        run: |
+          ./node_modules/.bin/wrangler d1 migrations apply DB --remote
+          ./node_modules/.bin/wrangler deploy
+      - name: Verify endpoint denies unauthenticated requests
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, re, urllib.request, urllib.error, time
+          url = "https://api.cloudflare.com/client/v4/accounts/" + os.environ["CLOUDFLARE_ACCOUNT_ID"] + "/workers/subdomain"
+          req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]})
+          with urllib.request.urlopen(req,timeout=30) as r:
+              sub=json.load(r)["result"]["subdomain"]
+          assert re.fullmatch(r"[a-z0-9-]+",sub)
+          endpoint="https://algobani-paper-staging."+sub+".workers.dev/health"
+          for i in range(6):
+              try:
+                  urllib.request.urlopen(endpoint,timeout=15)
+              except urllib.error.HTTPError as e:
+                  if e.code==401 and json.loads(e.read()).get("error")=="unauthorized":
+                      print("Staging Worker deployed: unauthenticated access denied")
+                      with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+                          out.write("Staging D1 and Worker deployed; unauthenticated health returns 401. Runtime authorization is not configured. No production data or execution migrated.\n")
+                      break
+              time.sleep(5)
+          else:
+              raise SystemExit("Worker fail-closed smoke check did not pass")
+          PY
