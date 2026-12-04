@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T04:35:48",
+  "generated_at": "2026-12-04T04:40:50",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
@@ -16,7 +16,23 @@
   "signals": [],
   "open_positions": [],
   "history": [],
-  "signals_by_strategy": [],
-  "orders_by_strategy": [],
+  "signals_by_strategy": [
+    {
+      "strategy": "OPENING_RANGE_TRAP",
+      "count": 1,
+      "markets": [
+        "NIFTY"
+      ],
+      "last_hhmm": "10:10"
+    }
+  ],
+  "orders_by_strategy": [
+    {
+      "strategy": "OPENING_RANGE_TRAP",
+      "opens": 1,
+      "closes": 0,
+      "blocked": 2
+    }
+  ],
   "detail_private": false
 }
