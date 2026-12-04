@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T07:38:27",
+  "generated_at": "2026-12-04T07:43:29",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -3545.2,
-    "gross_pnl": -3277.45,
-    "options_charges": 267.75,
-    "pnl_coverage": 2,
-    "trades": 2,
-    "win_rate": "50%",
+    "net_pnl": -11623.17,
+    "gross_pnl": -11217.2,
+    "options_charges": 405.97,
+    "pnl_coverage": 3,
+    "trades": 3,
+    "win_rate": "33%",
     "trades_zero_reason": null
   },
   "strategies": [
@@ -18,23 +18,16 @@
       "pnl": -3545.2,
       "trades": 2,
       "win": "50%"
+    },
+    {
+      "name": "OPENING_RANGE_TRAP",
+      "pnl": -8077.97,
+      "trades": 1,
+      "win": "0%"
     }
   ],
   "signals": [],
-  "open_positions": [
-    {
-      "strategy": "OPENING_RANGE_TRAP",
-      "symbol": "NFO:NIFTY_25700_2026-12-08_PE",
-      "entry": 137.37,
-      "sl": 113.05,
-      "tp": 191.53,
-      "qty": 325,
-      "time": "12:31",
-      "status": "OPEN",
-      "ltp": 132.4,
-      "unrealized_pnl": -1615.25
-    }
-  ],
+  "open_positions": [],
   "history": [
     [
       "12:15",
@@ -45,6 +38,18 @@
       "MANDATORY_EOD_EXIT",
       -4766.45,
       "10:20",
+      325,
+      "CLOSED"
+    ],
+    [
+      "13:13",
+      "OPENING_RANGE_TRAP",
+      "NFO:NIFTY_25700_2026-12-08_PE",
+      137.37,
+      112.94,
+      "STOP",
+      -8077.97,
+      "12:31",
       325,
       "CLOSED"
     ],
@@ -90,7 +95,7 @@
     {
       "strategy": "OPENING_RANGE_TRAP",
       "opens": 2,
-      "closes": 0,
+      "closes": 1,
       "blocked": 2
     }
   ],

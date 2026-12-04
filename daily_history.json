@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T07:38:27",
+  "generated_at": "2026-12-04T07:43:29",
   "days": [
     {
       "date": "2026-12-04",
-      "net_pnl": -3545.2,
-      "trades": 2,
+      "net_pnl": -11623.17,
+      "trades": 3,
       "wins": 1,
-      "losses": 1,
-      "win_rate": "50%",
+      "losses": 2,
+      "win_rate": "33%",
       "gross_profit": 1221.25,
-      "gross_loss": 4766.45,
+      "gross_loss": 12844.42,
       "strategies": [
         {
           "name": "OPENING_RANGE_BREAKOUT",
@@ -17,6 +17,13 @@
           "wins": 1,
           "pnl": -3545.2,
           "win_rate": "50%"
+        },
+        {
+          "name": "OPENING_RANGE_TRAP",
+          "trades": 1,
+          "wins": 0,
+          "pnl": -8077.97,
+          "win_rate": "0%"
         }
       ],
       "trades_detail": [
@@ -29,6 +36,18 @@
           "MANDATORY_EOD_EXIT",
           -4766.45,
           "10:20",
+          325,
+          "CLOSED"
+        ],
+        [
+          "13:13",
+          "OPENING_RANGE_TRAP",
+          "NFO:NIFTY_25700_2026-12-08_PE",
+          137.37,
+          112.94,
+          "STOP",
+          -8077.97,
+          "12:31",
           325,
           "CLOSED"
         ],
