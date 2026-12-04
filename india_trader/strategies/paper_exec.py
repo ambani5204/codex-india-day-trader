@@ -28,6 +28,7 @@ class OptionQuote:
     ask: float
     exchange: str          # NFO | BFO
     delta: float = 0.5
+    lot_size: Optional[int] = None  # verified contract master size for live paper
 
 
 @dataclass
@@ -177,7 +178,8 @@ class PaperExecutionEngine:
                          action="OPEN_SKIPPED", reason="NO_QUOTE", signal_time=event.bar_time)
             return
         entry = q.ask  # buying the option
-        trade_cost = entry * risk.qty
+        qty = q.lot_size if q.lot_size is not None else risk.qty
+        trade_cost = entry * qty
         # Capital gate: shared pool across all strategies/markets. Block, never fabricate.
         if self.capital_inr > 0 and self._committed_inr + trade_cost > self.capital_inr:
             self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
@@ -196,13 +198,13 @@ class PaperExecutionEngine:
             sl_lvl = entry - risk.sl_points
             tp_lvl = entry + risk.tp_points
         pos = Position(event.strategy, underlying, event.side, q.symbol, q.exchange, entry,
-                       risk.qty, now.isoformat(), sl_lvl, tp_lvl, entry)
+                       qty, now.isoformat(), sl_lvl, tp_lvl, entry)
         b.position = pos
         b.trades_today += 1
         self._committed_inr += trade_cost
         self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
                      action="OPEN", grammar=event.grammar(), side=event.side, symbol=q.symbol,
-                     exchange=q.exchange, entry_premium=entry, qty=risk.qty,
+                     exchange=q.exchange, entry_premium=entry, qty=qty,
                      sl=pos.sl, tp=pos.tp,
                      capital_committed_inr=round(trade_cost, 2),
                      capital_total_committed_inr=round(self._committed_inr, 2),

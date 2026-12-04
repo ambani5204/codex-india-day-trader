@@ -52,7 +52,7 @@ def run_upstox(args,settings,reader=None,clock=None,sleep=None):
     now=clock().astimezone(IST)
     if now.weekday()>4 or not dt.time(9,15)<=now.time()<dt.time(15,10):
         raise UpstoxError('Market session requires weekday 09:15-15:10 IST; exchange holidays need calendar validation')
-    if args.lots<1 or args.poll_seconds<3 or args.candle_poll_seconds<10:
+    if args.lots!=1 or args.poll_seconds<3 or args.candle_poll_seconds<10:
         raise UpstoxError('Invalid sizing or poll interval')
     day=now.date()
     cache=args.master

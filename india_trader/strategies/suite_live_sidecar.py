@@ -72,10 +72,11 @@ class LiveUpstoxProvider:
             q = self.api.full_quote(c["instrument_key"])
         except (UpstoxError, KeyError, ValueError):
             return None
-        if abs((now - q.timestamp).total_seconds()) > 20 or q.bid <= 0 or q.ask <= 0:
+        lot = int(c['lot_size'])
+        if lot <= 0 or abs((now - q.timestamp).total_seconds()) > 20 or q.bid <= 0 or q.ask <= 0 or q.ask_qty < lot or q.bid_qty < lot:
             return None
         self._keys[c["symbol"]] = c["instrument_key"]
-        return OptionQuote(c["symbol"], q.bid, q.ask, c["exchange"])
+        return OptionQuote(c["symbol"], q.bid, q.ask, c["exchange"], lot_size=lot)
 
     def quote(self, symbol, now):
         key = self._keys.get(symbol)

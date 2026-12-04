@@ -77,6 +77,10 @@ def day_record(journal_dir: str, date: str) -> dict:
         for k, v in sorted(per_strat.items())
     ]
     day = d.get("day", {})
+    unresolved = [{"strategy": p.get("strategy"), "symbol": p.get("symbol"),
+                   "entry": p.get("entry"), "time": p.get("time"), "qty": p.get("qty"),
+                   "sl": p.get("sl"), "tp": p.get("tp")}
+                  for p in d.get("open_positions", [])]
     return {
         "date": date,
         "net_pnl": day.get("net_pnl", round(gross_profit - gross_loss, 2)),
@@ -91,6 +95,8 @@ def day_record(journal_dir: str, date: str) -> dict:
         # feed): [exit_time, strat, symbol, entry_px, exit_px, reason, pnl,
         # entry_time, qty, status].
         "trades_detail": rows,
+        "unresolved_positions": unresolved,
+        "opened_trades": len(rows) + len(unresolved),
     }
 
 
@@ -100,7 +106,7 @@ def build_history(journal_dir: str) -> dict:
     for date in _dates_in(journal_dir):
         rec = day_record(journal_dir, date)
         # Keep days that actually had a session (trades or a recorded net).
-        if rec["trades"] or rec["net_pnl"]:
+        if rec["trades"] or rec["net_pnl"] or rec["unresolved_positions"]:
             days.append(rec)
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
