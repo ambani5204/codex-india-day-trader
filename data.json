@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T06:31:42",
+  "generated_at": "2026-12-04T06:36:45",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
@@ -24,8 +24,8 @@
       "qty": 325,
       "time": "10:20",
       "status": "OPEN",
-      "ltp": 172.0,
-      "unrealized_pnl": -6353.75
+      "ltp": 180.2,
+      "unrealized_pnl": -3688.75
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
@@ -36,8 +36,8 @@
       "qty": 20,
       "time": "10:30",
       "status": "OPEN",
-      "ltp": 743.1,
-      "unrealized_pnl": 1292.2
+      "ltp": 750.9,
+      "unrealized_pnl": 1448.2
     }
   ],
   "history": [],
