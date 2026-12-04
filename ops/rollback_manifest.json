@@ -60,6 +60,11 @@
       "kind": "git-only",
       "commit": "031d5d3ebe2df9d8009c953efeebe3e8bb90c63a",
       "desc": "Explicit archive branch ref, preserve same-name release tag"
+    },
+    "CHG-20261204-1125": {
+      "kind": "git-only",
+      "commit": "150443426f9cb053cb76728227571dd7cb02107b",
+      "desc": "Individual historical trade Excel and honest empty-range summary (#144)"
     }
   }
 }
