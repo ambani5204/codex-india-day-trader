@@ -265,7 +265,7 @@ def build(journal_dir: str, session_date: str | None = None, public: bool = Fals
         })
 
     out = {
-        "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "session_date": session_date,
         "status": status,
         "source": "LIVE",

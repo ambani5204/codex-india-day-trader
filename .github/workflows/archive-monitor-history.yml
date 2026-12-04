@@ -1,0 +1,50 @@
+name: Archive Monitor History
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/archive_monitor_history.py'
+      - '.github/workflows/archive-monitor-history.yml'
+  schedule:
+    - cron: '30 0 * * *'
+    - cron: '30 11 * * 1-5'
+  workflow_run:
+    workflows: ["Cloud CE-PE paper split morning afternoon (NO REAL ORDERS)"]
+    types: [completed]
+concurrency:
+  group: archive-monitor-history
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild completed-date history from private archive
+        env:
+          JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+        run: python -m deploy.archive_monitor_history
+      - name: Publish dedicated history file, preserving current feed
+        run: |
+          set -euo pipefail
+          cp archived_history.json /tmp/archived_history.json
+          git config user.name algobani-feed-bot
+          git config user.email algobani-feed-bot@users.noreply.github.com
+          for attempt in 1 2 3 4 5; do
+            git fetch origin monitor-data
+            git worktree add --detach /tmp/archive-wt FETCH_HEAD
+            cd /tmp/archive-wt
+            python -c 'import json,pathlib; p=pathlib.Path("archived_history.json"); new=json.load(open("/tmp/archived_history.json")); old=json.loads(p.read_text()) if p.exists() else {"days":[]}; rows={d["date"]:d for d in old["days"]}; rows.update({d["date"]:d for d in new["days"] if d["date"] not in rows or d["trades"]>=rows[d["date"]]["trades"]}); new["days"]=[rows[k] for k in sorted(rows)]; p.write_text(json.dumps(new,indent=2))'
+            git add archived_history.json
+            git commit -m "feed: preserve completed-day history"
+            if git push origin HEAD:monitor-data; then exit 0; fi
+            cd "$GITHUB_WORKSPACE"
+            git worktree remove /tmp/archive-wt
+            sleep 3
+          done
+          exit 1

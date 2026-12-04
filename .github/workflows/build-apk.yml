@@ -36,6 +36,7 @@ jobs:
             @capacitor/filesystem@6 @capacitor/share@6
           npx --yes cap init "Algobani Monitor" com.algobani.monitor --web-dir www
           npx --yes cap add android
+          cp android-template/*.java android/app/src/main/java/com/algobani/monitor/
           cd android
           ./gradlew --no-daemon assembleDebug
       - name: Rename APK

@@ -103,7 +103,7 @@ def build_history(journal_dir: str) -> dict:
         if rec["trades"] or rec["net_pnl"]:
             days.append(rec)
     return {
-        "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "days": days,
     }
 
