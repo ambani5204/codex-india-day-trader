@@ -4,6 +4,7 @@ on:
     branches: [fix/cloudflare-free-control-plane]
     paths:
       - 'deploy/cloudflare_history_preflight*'
+      - 'cloudflare/control-plane/src/worker.mjs'
       - '.github/workflows/cloudflare-history-preflight.yml'
 permissions:
   contents: read

@@ -32,8 +32,14 @@ export function validateSnapshot(b){
   // Derive strategy totals from exact rows; do not accept arbitrary source fields.
   const g=new Map();for(const r of rows){const a=g.get(r[1])||{name:r[1],trades:0,wins:0,losses:0,pnl:0};a.trades++;a.pnl+=r[6];if(r[6]>0)a.wins++;if(r[6]<0)a.losses++;g.set(r[1],a);}
   const u=b.unresolved_positions??[];
-  if(!Array.isArray(u)||u.some(p=>!p||typeof p.strategy!=="string"||typeof p.symbol!=="string"||!finite(p.entry)||!Number.isSafeInteger(p.qty)||p.qty<=0))return null;
-  return {date:b.date,source_sha:b.source_sha,trades:b.trades,net_pnl:b.net_pnl,trades_detail:rows,strategies:[...g.values()].map(a=>({...a,pnl:Math.round(a.pnl*100)/100})),unresolved_positions:u.map(p=>({strategy:p.strategy,symbol:p.symbol,entry:p.entry,qty:p.qty,status:"RECOVERY_REQUIRED"})),opened_trades:b.trades+u.length};
+  if(!Array.isArray(u)||u.some(p=>!p||typeof p.strategy!=="string"||typeof p.symbol!=="string"||!finite(p.entry)||!Number.isSafeInteger(p.qty)||p.qty<=0||
+    (p.time!=null&&(typeof p.time!=="string"||!/^\d{2}:\d{2}$/.test(p.time)))||(p.sl!=null&&!finite(p.sl))||(p.tp!=null&&!finite(p.tp))))return null;
+  const round=n=>Math.round(n*100)/100;
+  const wins=rows.filter(r=>r[6]>0).length,losses=rows.filter(r=>r[6]<0).length;
+  return {date:b.date,source_sha:b.source_sha,trades:b.trades,net_pnl:b.net_pnl,wins,losses,win_rate:wins+losses?Math.round(100*wins/(wins+losses))+"%":"—",
+    gross_profit:round(rows.reduce((n,r)=>n+Math.max(0,r[6]),0)),gross_loss:round(rows.reduce((n,r)=>n+Math.max(0,-r[6]),0)),
+    trades_detail:rows,strategies:[...g.values()].map(a=>({...a,pnl:round(a.pnl),win_rate:a.wins+a.losses?Math.round(100*a.wins/(a.wins+a.losses))+"%":"—"})),
+    unresolved_positions:u.map(p=>({strategy:p.strategy,symbol:p.symbol,entry:p.entry,qty:p.qty,time:p.time??null,sl:p.sl??null,tp:p.tp??null,status:"RECOVERY_REQUIRED"})),opened_trades:b.trades+u.length};
 }
 async function body(req){
   const raw=await req.text();if(raw.length>250000)throw Error("too large");return JSON.parse(raw);

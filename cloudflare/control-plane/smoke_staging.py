@@ -13,11 +13,20 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def check(endpoint, opener=None):
     opener = opener or urllib.request.build_opener(NoRedirect())
     try:
-        with opener.open(endpoint, timeout=15) as response:
+        request = urllib.request.Request(endpoint, headers={"User-Agent": "Algobani-Staging-Smoke/1.0", "Accept": "application/json"})
+        with opener.open(request, timeout=15) as response:
             return False, "unexpected HTTP " + str(response.status)
     except urllib.error.HTTPError as exc:
         if exc.code != 401:
-            return False, "unexpected HTTP " + str(exc.code)
+            raw=exc.read(4096).decode("utf-8","replace").lower()
+            category="unclassified"
+            if exc.headers.get("cf-mitigated","")=="challenge": category="cloudflare challenge"
+            elif "error 1010" in raw or "error code: 1010" in raw: category="browser integrity"
+            elif "error 1020" in raw or "error code: 1020" in raw: category="access rule"
+            elif "cloudflare access" in raw: category="access gateway"
+            elif "error 1003" in raw: category="direct IP restriction"
+            elif "cloudflare" in raw: category="cloudflare response"
+            return False, "unexpected HTTP " + str(exc.code) + " (" + category + ")"
         try:
             parsed = json.loads(exc.read(4096))
         except (ValueError, OSError):
@@ -38,6 +47,15 @@ def main():
     sub = data.get("result", {}).get("subdomain", "")
     if not data.get("success") or not re.fullmatch(r"[a-z0-9-]+", sub):
         raise SystemExit("Unable to verify account Workers subdomain")
+    script_url="https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/scripts/algobani-paper-staging/subdomain"
+    script_req=urllib.request.Request(script_url,headers={"Authorization":"Bearer "+token})
+    try:
+        with urllib.request.urlopen(script_req,timeout=30) as response:
+            settings=json.load(response)
+        enabled=settings.get("result",{}).get("enabled")
+        print("Script workers.dev route enabled:",enabled if isinstance(enabled,bool) else "unknown",flush=True)
+    except urllib.error.HTTPError as exc:
+        print("Script route diagnostic HTTP",exc.code,flush=True)
     endpoint = "https://algobani-paper-staging." + sub + ".workers.dev/health"
     for attempt in range(12):
         ok, reason = check(endpoint)
