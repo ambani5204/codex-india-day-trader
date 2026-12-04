@@ -55,6 +55,11 @@
       "kind": "git-only",
       "commit": "8b61e65857c17605dce137fa390d63a15d091702",
       "desc": "Durable historical range archive, trade rows, connection fallback and persistent Android Excel save (#143)"
+    },
+    "CHG-20261204-1030": {
+      "kind": "git-only",
+      "commit": "031d5d3ebe2df9d8009c953efeebe3e8bb90c63a",
+      "desc": "Explicit archive branch ref, preserve same-name release tag"
     }
   }
 }
