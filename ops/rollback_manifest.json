@@ -50,6 +50,11 @@
       "kind": "git-only",
       "commit": "3c72de47ac4081cb0ec3492d58991ecc6e4f7ee7",
       "desc": "Native Capacitor Excel save and share (#142)"
+    },
+    "CHG-20261204-1025": {
+      "kind": "git-only",
+      "commit": "8b61e65857c17605dce137fa390d63a15d091702",
+      "desc": "Durable historical range archive, trade rows, connection fallback and persistent Android Excel save (#143)"
     }
   }
 }
