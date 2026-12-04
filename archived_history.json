@@ -1,0 +1,119 @@
+{
+  "generated_at": "2026-12-04T05:00:14+00:00",
+  "days": [
+    {
+      "date": "2026-11-27",
+      "net_pnl": 0,
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": "\u2014",
+      "gross_profit": 0.0,
+      "gross_loss": 0.0,
+      "strategies": [],
+      "trades_detail": []
+    },
+    {
+      "date": "2026-11-30",
+      "net_pnl": -383.4,
+      "trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "win_rate": "0%",
+      "gross_profit": 0.0,
+      "gross_loss": 383.4,
+      "strategies": [
+        {
+          "name": "MEAN_REVERSION",
+          "trades": 1,
+          "wins": 0,
+          "pnl": -383.4,
+          "win_rate": "0%"
+        }
+      ],
+      "trades_detail": [
+        [
+          "12:47",
+          "MEAN_REVERSION",
+          "NFO:NIFTY_25900_2026-12-01_PE",
+          97.45,
+          92.5,
+          "STOP",
+          -383.4,
+          "12:30",
+          65,
+          "CLOSED"
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "net_pnl": 0,
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": "\u2014",
+      "gross_profit": 0.0,
+      "gross_loss": 0.0,
+      "strategies": [],
+      "trades_detail": []
+    },
+    {
+      "date": "2026-12-02",
+      "net_pnl": 0,
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": "\u2014",
+      "gross_profit": 0.0,
+      "gross_loss": 0.0,
+      "strategies": [],
+      "trades_detail": []
+    },
+    {
+      "date": "2026-12-03",
+      "net_pnl": -581.32,
+      "trades": 2,
+      "wins": 1,
+      "losses": 1,
+      "win_rate": "50%",
+      "gross_profit": 2151.7,
+      "gross_loss": 2733.02,
+      "strategies": [
+        {
+          "name": "OPENING_RANGE_BREAKOUT",
+          "trades": 2,
+          "wins": 1,
+          "pnl": -581.32,
+          "win_rate": "50%"
+        }
+      ],
+      "trades_detail": [
+        [
+          "11:25",
+          "OPENING_RANGE_BREAKOUT",
+          "BFO:SENSEX_83600_2026-12-10_PE",
+          752.93,
+          620.14,
+          "STOP",
+          -2733.02,
+          "10:15",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:16",
+          "OPENING_RANGE_BREAKOUT",
+          "BFO:SENSEX_83600_2026-12-10_PE",
+          752.78,
+          864.67,
+          "TIME_EXIT",
+          2151.7,
+          "11:45",
+          20,
+          "CLOSED"
+        ]
+      ]
+    }
+  ]
+}
