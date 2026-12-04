@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T06:58:10",
+  "generated_at": "2026-12-04T07:03:12",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
@@ -21,7 +21,20 @@
     }
   ],
   "signals": [],
-  "open_positions": [],
+  "open_positions": [
+    {
+      "strategy": "OPENING_RANGE_TRAP",
+      "symbol": "NFO:NIFTY_25700_2026-12-08_PE",
+      "entry": 137.37,
+      "sl": 113.05,
+      "tp": 191.53,
+      "qty": 325,
+      "time": "12:31",
+      "status": "OPEN",
+      "ltp": 136.25,
+      "unrealized_pnl": -364.0
+    }
+  ],
   "history": [
     [
       "12:15",
@@ -60,11 +73,11 @@
     },
     {
       "strategy": "OPENING_RANGE_TRAP",
-      "count": 1,
+      "count": 2,
       "markets": [
         "NIFTY"
       ],
-      "last_hhmm": "10:10"
+      "last_hhmm": "12:30"
     }
   ],
   "orders_by_strategy": [
@@ -76,7 +89,7 @@
     },
     {
       "strategy": "OPENING_RANGE_TRAP",
-      "opens": 1,
+      "opens": 2,
       "closes": 0,
       "blocked": 2
     }
