@@ -1,101 +1,22 @@
 {
-  "generated_at": "2026-12-03T12:57:19",
-  "session_date": "2026-12-03",
+  "generated_at": "2026-12-04T03:45:24",
+  "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -581.32,
-    "trades": 2,
-    "win_rate": "50%",
+    "net_pnl": 0,
+    "gross_pnl": null,
+    "options_charges": null,
+    "pnl_coverage": 0,
+    "trades": 0,
+    "win_rate": "\u2014",
     "trades_zero_reason": null
   },
-  "strategies": [
-    {
-      "name": "OPENING_RANGE_BREAKOUT",
-      "pnl": -581.32,
-      "trades": 2,
-      "win": "50%"
-    }
-  ],
+  "strategies": [],
   "signals": [],
-  "open_positions": [
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "symbol": "BFO:SENSEX_83600_2026-12-10_CE",
-      "entry": 815.41,
-      "sl": 670.85,
-      "tp": 999.2,
-      "qty": 80,
-      "time": "13:35",
-      "status": "OPEN",
-      "ltp": 815.9,
-      "unrealized_pnl": 39.2
-    }
-  ],
-  "history": [
-    [
-      "11:25",
-      "OPENING_RANGE_BREAKOUT",
-      "BFO:SENSEX_83600_2026-12-10_PE",
-      752.93,
-      620.14,
-      "STOP",
-      -2733.02,
-      "10:15",
-      20,
-      "CLOSED"
-    ],
-    [
-      "12:16",
-      "OPENING_RANGE_BREAKOUT",
-      "BFO:SENSEX_83600_2026-12-10_PE",
-      752.78,
-      864.67,
-      "TIME_EXIT",
-      2151.7,
-      "11:45",
-      20,
-      "CLOSED"
-    ]
-  ],
-  "signals_by_strategy": [
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "count": 2,
-      "markets": [
-        "NIFTY",
-        "SENSEX"
-      ],
-      "last_hhmm": "13:35"
-    },
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "count": 2,
-      "markets": [
-        "SENSEX"
-      ],
-      "last_hhmm": "11:45"
-    }
-  ],
-  "orders_by_strategy": [
-    {
-      "strategy": "?",
-      "opens": 0,
-      "closes": 0,
-      "blocked": 1
-    },
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "opens": 1,
-      "closes": 0,
-      "blocked": 1
-    },
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "opens": 2,
-      "closes": 2,
-      "blocked": 0
-    }
-  ],
+  "open_positions": [],
+  "history": [],
+  "signals_by_strategy": [],
+  "orders_by_strategy": [],
   "detail_private": false
 }
