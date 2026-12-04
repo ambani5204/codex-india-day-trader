@@ -16,11 +16,11 @@ def git(root,*args):
 class TradeExcel(unittest.TestCase):
     def test_trade_buttons_and_net_only_report(self):
         html=FILE.read_text()
-        self.assertIn('id="todayXlsBtn"',html)
-        self.assertIn('event.stopPropagation();exportSingleTrade(',html)
-        self.assertIn('btn.textContent="↓ Download trade Excel"',html)
+        self.assertNotIn('id="todayXlsBtn"',html)
+        self.assertNotIn('event.stopPropagation();exportSingleTrade(',html)
+        self.assertNotIn('btn.textContent="↓ Download trade Excel"',html)
         self.assertIn('function exportTodayTrades()',html)
-        self.assertIn('function exportSingleTrade(i)',html)
+        self.assertNotIn('function exportSingleTrade(i)',html)
         self.assertIn('const TRADE_COLUMNS=',html)
         self.assertIn('"Net P&L"',html)
         self.assertIn('XLSX.utils.aoa_to_sheet([TRADE_COLUMNS].concat(rows))',html)

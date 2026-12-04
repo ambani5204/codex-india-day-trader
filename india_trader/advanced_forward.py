@@ -410,13 +410,15 @@ def run_advanced(args,settings,reader=None,clock=None,sleep=None):
                                             signal['direction'],last.close,today,
                                             effective_settings,stop_plan,
                                             preferred['expiry'],target_pct=30,
-                                            min_rr=0.5,max_lots=5,
+                                            min_rr=0.5,max_lots=1,
                                             remaining_daily_loss=remaining)
                                     except UpstoxError as exc:
                                         error=str(exc)
                                 if contract:
                                     risk_plan=contract['risk_plan']
                                     qty=risk_plan['quantity']
+                                    if qty != int(contract['lot_size']):
+                                        raise UpstoxError('Paper entry must equal exactly one verified contract lot')
                                     engine=PaperEngine(
                                         contract['symbol'],qty,settings['capital_inr'],
                                         budget['trade_risk_cap_inr'],

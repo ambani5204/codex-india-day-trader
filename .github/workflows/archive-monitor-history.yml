@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'deploy/archive_monitor_history.py'
+      - 'deploy/daily_history.py'
       - '.github/workflows/archive-monitor-history.yml'
   schedule:
     - cron: '30 0 * * *'

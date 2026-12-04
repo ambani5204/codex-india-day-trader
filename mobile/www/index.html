@@ -292,7 +292,7 @@
         <div id="openPosList"></div>
         <div id="openPosEmpty" class="note" style="display:none">No open positions right now.</div>
 
-        <div class="sec">Trades · Today <span class="count-badge" id="tradesCount">0</span><button class="mini-download" id="todayXlsBtn" type="button" onclick="exportTodayTrades()">↓ Excel</button></div>
+        <div class="sec">Trades · Today <span class="count-badge" id="tradesCount">0</span></div>
         <div class="scroll-wrap">
           <table class="tbl"><thead><tr>
             <th>Time</th><th>Symbol</th><th class="r">Buy</th><th class="r">Exit</th><th class="r">P&amp;L</th>
@@ -324,9 +324,8 @@
         <div id="stratNote" class="note"></div>
 
         <div class="sec">Trades · Range <span class="count-badge" id="rangeTradeCount">0</span></div>
-        <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Date / Strategy</th><th>Symbol</th><th class="r">Entry</th><th class="r">Exit</th><th class="r">Net P&amp;L</th></tr></thead><tbody id="rangeTradesBody"></tbody></table></div>
+        <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Strategy / Date</th><th>Symbol</th><th class="r">Net P&amp;L</th><th>Status</th></tr></thead><tbody id="rangeTradesBody"></tbody></table></div>
         <div class="note" id="rangeTradesNote"></div>
-        <div class="note" id="rangeTradeExportStatus" aria-live="polite"></div>
 
         <!-- overall KPIs for selected range -->
         <div class="sec">Overall · <span id="kpiRangeTxt">—</span></div>
@@ -488,7 +487,6 @@ function renderToday(){
   const tc   = document.getElementById("tradesCount");
   const rows = d.session_date===todayIST() && Array.isArray(d.history) ? d.history : [];
   tc.textContent = d.session_date===todayIST() ? (rows.length || (d.day ? (d.day.trades||0) : 0)) : "—";
-  document.getElementById("todayXlsBtn").disabled = rows.length===0;
   if(rows.length){
     _todayTrades = rows.slice().reverse();
     body.innerHTML = _todayTrades.map((r,i)=>{
@@ -497,7 +495,7 @@ function renderToday(){
       const rc = {TARGET:"p-green",TP:"p-green",STOP:"p-red",SL:"p-red",TRAIL:"p-amber",TIME:"p-muted",EOD:"p-muted"};
       const rk = Object.keys(rc).find(k=>String(exit||"").toUpperCase().includes(k));
       return `<tr class="tap" onclick="openTradeDetail(${i})">
-        <td class="mono">${t||"—"}<div class="sub">${stratShort(strat)}</div><button class="mini-download" type="button" aria-label="Export this trade to Excel" onclick="event.stopPropagation();exportSingleTrade(${i})">↓</button></td>
+        <td class="mono">${t||"—"}<div class="sub">${stratShort(strat)}</div></td>
         <td>${compactSym(sym)}<div class="sub">${exit?`<span class="pill ${rc[rk]||'p-muted'}">${exit}</span>`:""}</div></td>
         <td class="r mono">${prem(ins)}</td>
         <td class="r mono">${prem(out)}</td>
@@ -538,10 +536,6 @@ function openTradeDetail(i){
     _cell("Entry price", prem(ins)), _cell("Exit price", prem(out)),
     _cell("P&L", p==null?"—":money(p), p==null?"":cls(p), true),
   ]);
-  const row=document.createElement("div"); row.className="trade-actions";
-  const btn=document.createElement("button"); btn.type="button"; btn.className="mini-download";
-  btn.textContent="↓ Download trade Excel"; btn.onclick=()=>exportSingleTrade(i);
-  row.appendChild(btn);document.getElementById("tvBody").appendChild(row);
 }
 function openPosDetail(i){
   const p=_openPos[i]; if(!p) return;
@@ -554,6 +548,8 @@ function openPosDetail(i){
     _cell("Entry qty", p.qty||"—"), _cell("Lots", lotLabel(p.symbol,p.qty)),
     _cell("Entry price", prem(p.entry)), _cell("Status", recovery?"RECOVERY REQUIRED":"OPEN"),
     _cell("Stop loss", prem(p.sl), "sl"), _cell("Target", prem(p.tp), "tp"),
+    _cell("SL distance", Number.isFinite(Number(p.entry))&&p.sl!==""&&p.sl!=null?prem(Number(p.entry)-Number(p.sl))+" pts":"—"),
+    _cell("TP distance", Number.isFinite(Number(p.entry))&&p.tp!==""&&p.tp!=null?prem(Number(p.tp)-Number(p.entry))+" pts":"—"),
     _cell("Last recorded price", ltp!=null?prem(ltp):"—"),
     _cell(recovery?"Net P&L":"Unrealised P&L", recovery?"—":live!=null?money(live):"—", !recovery&&live!=null?cls(live):"", true),
   ]);
@@ -748,8 +744,6 @@ async function exportTradeRows(rows,filename,statusId="tradesNote"){
   }catch(err){st.textContent="Excel export failed on this device. Try again or use Performance export.";}
 }
 function exportTodayTrades(){const rows=todayTradeRows();exportTradeRows(rows,"Algobani_Trades_"+((_data&&_data.session_date)||todayIST())+".xlsx");}
-function exportSingleTrade(i){const row=todayTradeRows()[i];if(!row)return;
-  exportTradeRows([row],"Algobani_Trade_"+row[0]+"_"+String(i+1).padStart(3,"0")+".xlsx");}
 function rangeTradeRows(){
   // trades_detail row: [exit_time, strategy, symbol, entry_px, exit_px, reason, pnl, entry_time, qty, status]
   const rows=[], num=v=>(v==null||v===""?"":Number.isFinite(Number(v))?Number(v):"");
@@ -762,66 +756,41 @@ function rangeTradeRows(){
   return rows;
 }
 function rangeCoverage(){const days=daysInRange();return {recorded:days.reduce((n,d)=>n+(d.trades||0),0),details:rangeTradeRows().length,days:days.length};}
-function exportRangeTrade(row,ordinal){
-  return exportTradeRows([row],"Algobani_Trade_"+row[0]+"_"+String(ordinal).padStart(3,"0")+".xlsx","rangeTradeExportStatus");
+function unresolvedRows(){
+  return daysInRange().flatMap(d=>(d.unresolved_positions||[]).map(p=>[d.date,p.time||"","",p.strategy||"",String(p.symbol||"").replace(/^[A-Za-z]+:/,""),p.entry??"","",p.qty??"","","NO_VERIFIED_EXIT","RECOVERY_REQUIRED",""]));
 }
 function renderRangeTrades(){
-  const rows=rangeTradeRows(),c=rangeCoverage(),body=document.getElementById("rangeTradesBody");
+  const rows=[...rangeTradeRows(),...unresolvedRows()],c=rangeCoverage(),body=document.getElementById("rangeTradesBody");
   document.getElementById("rangeTradeCount").textContent=c.details+"/"+c.recorded;
   body.replaceChildren();
-  const perDate=new Map();
   rows.forEach(r=>{
     const tr=document.createElement("tr");
-    const ordinal=(perDate.get(r[0])||0)+1; perDate.set(r[0],ordinal);
-    [r[0]+" "+r[3],r[4],r[5],r[6],r[11]===""?"—":money(r[11])].forEach((v,i)=>{
-      const td=document.createElement("td");td.textContent=v===""?"—":String(v);if(i>=2)td.className="r mono";
-      if(i===0){const btn=document.createElement("button");btn.type="button";btn.className="mini-download";
-        btn.textContent="↓ Excel";btn.setAttribute("aria-label","Download historical trade Excel");
-        btn.onclick=()=>exportRangeTrade(r,ordinal);td.appendChild(document.createElement("br"));td.appendChild(btn);}
-      tr.appendChild(td);
-    });body.appendChild(tr);
+    const desc=document.createElement("td");
+    const name=document.createElement("div");name.textContent=stratShort(r[3]);desc.appendChild(name);
+    const sub=document.createElement("div");sub.className="sub";sub.textContent=r[0]+" · "+r[1]+(r[2]?" → "+r[2]:"");desc.appendChild(sub);tr.appendChild(desc);
+    [compactSym(r[4]),r[11]===""?"—":money(r[11]),r[10]==="RECOVERY_REQUIRED"?"Recovery":"Closed"].forEach((v,i)=>{const td=document.createElement("td");td.textContent=String(v);if(i===1)td.className="r mono";tr.appendChild(td);});body.appendChild(tr);
   });
-  document.getElementById("rangeTradesNote").textContent=c.recorded!==c.details?"Partial archive · "+c.details+" of "+c.recorded+" trade rows verified":(!c.days?"No verified sessions":(!c.details?"No closed trades":""));
+  document.getElementById("rangeTradesNote").textContent=c.recorded!==c.details?"Partial archive · "+c.details+" of "+c.recorded+" closed rows":(unresolvedRows().length?unresolvedRows().length+" unresolved · P&L excluded":(!c.days?"No verified sessions":(!c.details?"No closed trades":"")));
 }
 function buildWorkbook(){
-  const [from,to]=rangeDates(), days=daysInRange(), k=computeKPIs(days);
-  const trades=rangeTradeRows(), wb=XLSX.utils.book_new();
-  const tHead=TRADE_COLUMNS;
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([tHead].concat(trades)), "Trades");
-  const dAoa=[["Date","Trades","Wins","Losses","Win %","Net P&L"]].concat(days.map(d=>{
-    const wl=(d.wins!=null||d.losses!=null), tot=(d.wins||0)+(d.losses||0);
-    return [d.date, d.trades||0, d.wins!=null?d.wins:"", d.losses!=null?d.losses:"",
-            (wl&&tot>0)?Math.round(100*(d.wins||0)/tot)+"%":"—", Math.round((d.net_pnl||0)*100)/100];
-  }));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dAoa), "Daily");
-  const agg={};
-  days.forEach(d=>(d.strategies||[]).forEach(s=>{const a=agg[s.name]||(agg[s.name]={trades:0,wins:0,pnl:0});
-    a.trades+=s.trades||0;a.wins+=s.wins||0;a.pnl+=s.pnl||0;}));
-  const sAoa=[["Strategy","Trades","Wins","Win %","Net P&L"]].concat(
-    Object.keys(agg).sort((a,b)=>agg[b].pnl-agg[a].pnl).map(n=>{const a=agg[n];
-      return [n, a.trades, a.wins, a.trades?Math.round(100*a.wins/a.trades)+"%":"—", Math.round(a.pnl*100)/100];}));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sAoa), "By Strategy");
+  const [from,to]=rangeDates(),days=daysInRange(),k=computeKPIs(days),closed=rangeTradeRows(),pending=unresolvedRows(),trades=[...closed,...pending],wb=XLSX.utils.book_new();
   const r2=v=>Math.round(v*100)/100;
-  const avgWin=k.haveWL&&k.wins?r2(k.gp/k.wins):"", avgLoss=k.haveWL&&k.losses?r2(-k.gl/k.losses):"";
   const pf=k.pf===null?"—":(k.pf===Infinity?"Inf":r2(k.pf));
-  const sumAoa=[["Metric","Value","Note"],
-    ["Range", from+" to "+to, ""],
-    ["Net P&L", r2(k.net), ""],
-    ["Trades", k.trades, k.tradingDays+" trading days"],
-    ["Detailed trade rows", trades.length, trades.length===k.trades?"Verified count matches":"PARTIAL ARCHIVE — missing rows not fabricated"],
-    ["Win %", k.winRate, k.haveWL?(k.wins+"W / "+k.losses+"L"):"needs history"],
-    ["Max Drawdown", k.maxDD?-r2(k.maxDD):0, "peak-to-trough"],
-    ["Profit Factor", pf, ""],
-    ["Avg Win", avgWin, ""],
-    ["Avg Loss", avgLoss, ""],
-    ["Best Day", k.best?r2(k.best.net_pnl):"", k.best?k.best.date:""],
-    ["Worst Day", k.worst?r2(k.worst.net_pnl):"", k.worst?k.worst.date:""],
-    ["Trading Days", k.tradingDays, ""],
-    ["Win Days", k.winDays, ""],
-    ["", "", ""],
-    ["Paper trading — no real orders. Algobani monitor.", "", ""]];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumAoa), "Summary");
-  return {wb, filename:"Algobani_"+from+"_"+to+".xlsx", nTrades:trades.length};
+  const out=[["ALGOBANI | PAPER TRADING PERFORMANCE"],["Period",from,to],["Currency","INR"],[],
+    ["OVERALL","Value","Coverage / definition"],["Opened (known)",k.trades+pending.length],["Closed",k.trades],["Unresolved",pending.length,"Excluded from realized P&L"],["Verified closed rows",closed.length,closed.length===k.trades?"Reconciled count":"Partial archive"],
+    ["Realized net P&L",r2(k.net)],["Wins",k.haveWL?k.wins:""],["Losses",k.haveWL?k.losses:""],["Win rate",k.winRate],["Gross winning P&L",k.haveWL?r2(k.gp):""],["Gross losing P&L",k.haveWL?-r2(k.gl):""],["Profit factor",pf],["Average win",k.haveWL&&k.wins?r2(k.gp/k.wins):""],["Average loss",k.haveWL&&k.losses?r2(-k.gl/k.losses):""],["Max drawdown (daily close)",-r2(k.maxDD)],["Trading days",k.tradingDays],["Win days",k.winDays],["Best day",k.best?r2(k.best.net_pnl):"",k.best?k.best.date:""],["Worst day",k.worst?r2(k.worst.net_pnl):"",k.worst?k.worst.date:""],[],
+    ["STRATEGY BREAKDOWN"],["Strategy","Closed","Unresolved","Wins","Losses","Win %","Net P&L","Avg win","Avg loss","Profit factor"]];
+  const groups=new Map();
+  for(const row of trades){const g=groups.get(row[3])||{c:0,u:0,w:0,l:0,p:0,gp:0,gl:0};if(row[10]==="RECOVERY_REQUIRED"){g.u++}else{g.c++;if(typeof row[11]==="number"){g.p+=row[11];if(row[11]>0){g.w++;g.gp+=row[11]}else if(row[11]<0){g.l++;g.gl-=row[11]}}}groups.set(row[3],g)}
+  for(const [name,g] of groups)out.push([name,g.c,g.u,g.w,g.l,g.c?Math.round(100*g.w/g.c)+"%":"—",r2(g.p),g.w?r2(g.gp/g.w):"",g.l?-r2(g.gl/g.l):"",g.gl?r2(g.gp/g.gl):g.gp?"Inf":"—"]);
+  out.push([],["DAILY BREAKDOWN"],["Date","Closed","Unresolved","Wins","Losses","Net P&L"]);
+  for(const d of days)out.push([d.date,d.trades,(d.unresolved_positions||[]).length,d.wins??"",d.losses??"",r2(d.net_pnl||0)]);
+  const overview=XLSX.utils.aoa_to_sheet(out);overview["!cols"]=[{wch:34},{wch:16},{wch:39},{wch:13},{wch:13},{wch:15},{wch:18},{wch:15},{wch:15},{wch:16}];overview["!merges"]=[{s:{r:0,c:0},e:{r:0,c:5}}];
+  XLSX.utils.book_append_sheet(wb,overview,"Overall Performance");
+  const detail=XLSX.utils.aoa_to_sheet([TRADE_COLUMNS,...trades]);detail["!cols"]=[{wch:13},{wch:13},{wch:13},{wch:30},{wch:35},{wch:14},{wch:14},{wch:9},{wch:9},{wch:24},{wch:23},{wch:17}];detail["!autofilter"]={ref:detail["!ref"]};
+  for(let i=2;i<=trades.length+1;i++)for(const c of ["F","G","L"]){const cell=detail[c+i];if(cell&&cell.t==="n")cell.z="#,##0.00;[Red](#,##0.00)";}
+  XLSX.utils.book_append_sheet(wb,detail,"Trade Details");
+  return {wb,filename:"Algobani_"+from+"_"+to+".xlsx",nTrades:closed.length};
 }
 function updateXlsBtn(){
   const b=document.getElementById("xlsBtn"); if(!b) return;
@@ -866,7 +835,7 @@ function renderCalGrid(){
       else style=`background:#1b2130`;
       pTxt=fmtShort(net);
     } else if(s){ pTxt="0"; }
-    let klass="cal-cell tap";
+    let klass=ds>todayIST()?"cal-cell":"cal-cell tap";
     if(_pendStart===ds) klass+=" ep";
     else if(_range!=="today" || _custom.from){ if(ds>=from && ds<=to) klass += (ds===from||ds===to)?" ep":" inrange"; }
     else if(ds===from) klass+=" ep";
@@ -880,6 +849,8 @@ function renderCalGrid(){
     : "Tap a day to start a range · tap a second day to set the end";
 }
 function onCalDay(ds){
+  document.getElementById("xlsStatus").textContent="";
+  if(ds>todayIST())return;
   if(_pendStart===null){
     _pendStart=ds; _custom={from:ds,to:ds}; setCustomActive(); renderPerf();
   } else {
@@ -941,6 +912,7 @@ function showSeg(s){
   document.querySelector("main").scrollTop=0;
 }
 function setRange(r){
+  document.getElementById("xlsStatus").textContent="";
   _range=r; _pendStart=null; _custom={from:null,to:null};
   document.querySelectorAll("#rchips .chip-btn").forEach(b=>b.classList.toggle("on",b.dataset.r===r));
   document.getElementById("chipCustom").style.display="none";
@@ -964,7 +936,7 @@ document.getElementById("stratCfg").innerHTML = configs.map(c=>{
   const on = LS.get(stratKey(c.name), c.on?"1":"0")==="1";
   return `<div class="cfg-card"><div class="cfg-header"><span class="cfg-name">${c.name}</span>
     <button class="tg ${on?'on':''}" data-name="${c.name}"></button></div>
-    ${c.rows.map(r=>`<div class="cfg-row"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join("")}</div>`;
+    ${c.rows.map(r=>`<div class="cfg-row"><span class="k">${r[0]==="SL / TP"?"Reference SL / TP":r[0]}</span><span class="v">${r[1]}</span></div>`).join("")}<div class="cfg-row"><span class="k">Execution settings</span><span class="v">Not synced · paper monitor</span></div></div>`;
 }).join("");
 document.querySelectorAll(".tg").forEach(t=>t.onclick=()=>{t.classList.toggle("on");
   LS.set(stratKey(t.dataset.name), t.classList.contains("on")?"1":"0");});
@@ -1025,6 +997,8 @@ async function fetchJson(urls){
       if(obj&&typeof obj==="object")return obj;
     }catch(e){}finally{clearTimeout(timeout);}
   }
+  const http=window.Capacitor?.Plugins?.CapacitorHttp;
+  if(http){for(const u of urls.filter(x=>x.startsWith("https://"))){try{const r=await http.get({url:u,connectTimeout:7000,readTimeout:7000});if(r.status>=200&&r.status<300){let obj=typeof r.data==="string"?JSON.parse(r.data):r.data;if(obj?.encoding==="base64"){const bytes=Uint8Array.from(atob(obj.content.replace(/\\s/g,"")),c=>c.charCodeAt(0));obj=JSON.parse(new TextDecoder().decode(bytes));}if(obj&&typeof obj==="object")return obj;}}catch(e){}}}
   return null;
 }
 function fetchFeed(name){
