@@ -1,5 +1,5 @@
 # Algobani First-Goal scorecard
-Generated: 2026-12-03T12:57:19  ·  Capital: ₹15000
+Generated: 2026-12-04T05:07:21  ·  Capital: ₹15000
 
 ```
 First Goal: 2/60 sessions (58 to go)
@@ -17,5 +17,5 @@ First Goal: 2/60 sessions (58 to go)
 ## Session log
 | Date | Verdict | Net P&L | Trades |
 |---|---|---:|---:|
-| 2026-12-02 | FLAT | ₹+0 | 0 |
 | 2026-12-03 | RED | ₹-581 | 2 |
+| 2026-12-04 | FLAT | ₹+0 | 0 |
