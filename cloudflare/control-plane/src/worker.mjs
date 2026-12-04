@@ -1,0 +1,74 @@
+// ALGOBANI staging: no broker access or actual paper execution.
+const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json","cache-control":"no-store","x-content-type-options":"nosniff"}});
+const idOk=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,96}$/.test(x);
+const secretOk=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{43,128}$/.test(x);
+const dateOk=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const finite=x=>typeof x==="number"&&Number.isFinite(x);
+async function equal(a,b){
+  if(!secretOk(a)||!secretOk(b))return false;
+  const e=new TextEncoder();
+  const [x,y]=await Promise.all([crypto.subtle.digest("SHA-256",e.encode(a)),crypto.subtle.digest("SHA-256",e.encode(b))]);
+  const aa=new Uint8Array(x),bb=new Uint8Array(y);let n=0;for(let i=0;i<aa.length;i++)n|=aa[i]^bb[i];return n===0;
+}
+async function role(req,env){
+  if(!secretOk(env.OWNER_TOKEN)||!secretOk(env.IMPORT_TOKEN)||await equal(env.OWNER_TOKEN,env.IMPORT_TOKEN))return null;
+  const t=(req.headers.get("authorization")||"").match(/^Bearer ([A-Za-z0-9_-]{43,128})$/)?.[1];
+  if(await equal(t,env.OWNER_TOKEN))return "owner";
+  if(await equal(t,env.IMPORT_TOKEN))return "import";
+  return null;
+}
+export function validateCommand(b){
+  if(!b||!idOk(b.id)||!b.payload||typeof b.payload!=="object"||Array.isArray(b.payload))return null;
+  const p=b.payload;
+  if(b.kind==="EXIT_POSITION"&&Object.keys(p).length===1&&idOk(p.position_id))return {id:b.id,kind:b.kind,payload:{position_id:p.position_id}};
+  if(b.kind==="UPDATE_STRATEGY_SETTINGS"&&Object.keys(p).length===4&&idOk(p.strategy)&&p.lots===1&&finite(p.sl_points)&&p.sl_points>0&&finite(p.tp_points)&&p.tp_points>0)return {id:b.id,kind:b.kind,payload:{strategy:p.strategy,lots:1,sl_points:p.sl_points,tp_points:p.tp_points}};
+  return null;
+}
+export function validateSnapshot(b){
+  if(!b||!dateOk(b.date)||typeof b.source_sha!=="string"||!/^[a-f0-9]{40}$/.test(b.source_sha)||!Number.isSafeInteger(b.trades)||b.trades<0||!finite(b.net_pnl)||!Array.isArray(b.trades_detail)||b.trades_detail.length!==b.trades)return null;
+  if(!b.trades_detail.every(r=>Array.isArray(r)&&r.length>=10&&r[9]==="CLOSED"&&finite(r[6])&&r.slice(0,10).every(x=>x===null||typeof x==="string"&&x.length<=160||finite(x))))return null;
+  const rows=b.trades_detail.map(r=>r.slice(0,10));
+  if(Math.abs(rows.reduce((n,r)=>n+r[6],0)-b.net_pnl)>.011)return null;
+  // Derive strategy totals from exact rows; do not accept arbitrary source fields.
+  const g=new Map();for(const r of rows){const a=g.get(r[1])||{name:r[1],trades:0,wins:0,losses:0,pnl:0};a.trades++;a.pnl+=r[6];if(r[6]>0)a.wins++;if(r[6]<0)a.losses++;g.set(r[1],a);}
+  const u=b.unresolved_positions??[];
+  if(!Array.isArray(u)||u.some(p=>!p||typeof p.strategy!=="string"||typeof p.symbol!=="string"||!finite(p.entry)||!Number.isSafeInteger(p.qty)||p.qty<=0))return null;
+  return {date:b.date,source_sha:b.source_sha,trades:b.trades,net_pnl:b.net_pnl,trades_detail:rows,strategies:[...g.values()].map(a=>({...a,pnl:Math.round(a.pnl*100)/100})),unresolved_positions:u.map(p=>({strategy:p.strategy,symbol:p.symbol,entry:p.entry,qty:p.qty,status:"RECOVERY_REQUIRED"})),opened_trades:b.trades+u.length};
+}
+async function body(req){
+  const raw=await req.text();if(raw.length>250000)throw Error("too large");return JSON.parse(raw);
+}
+export default {async fetch(req,env){
+  try{
+    const who=await role(req,env);if(!who)return reply({error:"unauthorized"},401);
+    const u=new URL(req.url),p=u.pathname;
+    if(p==="/health"&&req.method==="GET")return reply({mode:"PAPER_STAGING",execution_enabled:false,one_lot:true});
+    if(p==="/reports"&&req.method==="GET"&&who==="owner"){
+      const f=u.searchParams.get("from"),t=u.searchParams.get("to");
+      if(!dateOk(f)||!dateOk(t)||f>t||(Date.parse(t)-Date.parse(f))/86400000>366)return reply({error:"invalid range"},400);
+      const q=await env.DB.prepare("SELECT report FROM daily_snapshots WHERE id IN (SELECT MAX(id) FROM daily_snapshots WHERE session_date BETWEEN ? AND ? GROUP BY session_date) ORDER BY session_date").bind(f,t).all();
+      return reply({mode:"PAPER_STAGING",days:q.results.map(r=>JSON.parse(r.report))});
+    }
+    if(p==="/snapshots"&&req.method==="POST"&&who==="import"){
+      let v;try{v=validateSnapshot(await body(req));}catch{return reply({error:"invalid body"},400);}
+      if(!v)return reply({error:"invalid or unreconciled snapshot"},400);
+      const old=await env.DB.prepare("SELECT report FROM daily_snapshots WHERE session_date=? AND source_sha=?").bind(v.date,v.source_sha).first();
+      const payload=JSON.stringify(v);
+      if(old)return old.report===payload?reply({status:"ALREADY_STAGED"}):reply({error:"snapshot conflict"},409);
+      // Reject a newer incomplete report that would hide known closed trades.
+      const prior=await env.DB.prepare("SELECT report FROM daily_snapshots WHERE session_date=? ORDER BY id DESC LIMIT 1").bind(v.date).first();
+      if(prior&&JSON.parse(prior.report).trades>v.trades)return reply({error:"trade count regression"},409);
+      await env.DB.prepare("INSERT INTO daily_snapshots(session_date,source_sha,report) VALUES(?,?,?)").bind(v.date,v.source_sha,payload).run();
+      return reply({status:"STAGED"},201);
+    }
+    if(p==="/commands"&&req.method==="POST"&&who==="owner"){
+      let v;try{v=validateCommand(await body(req));}catch{return reply({error:"invalid body"},400);}
+      if(!v)return reply({error:"invalid command"},400);
+      const payload=JSON.stringify(v.payload),old=await env.DB.prepare("SELECT kind,payload FROM paper_commands WHERE id=?").bind(v.id).first();
+      if(old)return old.kind===v.kind&&old.payload===payload?reply({status:"ALREADY_STAGED",executed:false}):reply({error:"id conflict"},409);
+      await env.DB.prepare("INSERT INTO paper_commands(id,kind,payload) VALUES(?,?,?)").bind(v.id,v.kind,payload).run();
+      return reply({status:"STAGED_NOT_EXECUTED",executed:false},202);
+    }
+    return reply({error:"not found or not permitted"},404);
+  }catch{return reply({error:"service unavailable"},503);}
+}};
