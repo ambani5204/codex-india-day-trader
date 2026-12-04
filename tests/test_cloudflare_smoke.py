@@ -3,7 +3,7 @@ import importlib.util
 import io
 import pathlib
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, MagicMock
 from urllib.error import HTTPError, URLError
 p=pathlib.Path(__file__).resolve().parents[1]/"cloudflare/control-plane/smoke_staging.py"
 spec=importlib.util.spec_from_file_location("smoke_staging",p)
@@ -18,5 +18,5 @@ class CloudflareSmoke(unittest.TestCase):
         opener=Mock();opener.open.side_effect=URLError("test")
         self.assertFalse(m.check("https://example.test",opener)[0])
     def test_success_response_does_not_pass(self):
-        opener=Mock();opener.open.return_value.__enter__.return_value.status=200
+        opener=MagicMock();opener.open.return_value.__enter__.return_value.status=200
         self.assertFalse(m.check("https://example.test",opener)[0])
