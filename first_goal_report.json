@@ -1,23 +1,24 @@
 {
-  "generated_at": "2026-12-04T05:07:21",
+  "generated_at": "2026-12-04T09:53:18",
   "capital": 15000.0,
   "scorecard": {
     "sessions_counted": 2,
     "target_sessions": 60,
     "green": 0,
-    "flat": 1,
+    "flat": 0,
     "red": 1,
-    "stop_hit": 0,
+    "stop_hit": 1,
     "no_data": 0,
-    "net_pnl": -581.32,
-    "max_drawdown": 581.32,
-    "oos_vs_backtest_pct": -487.5,
+    "net_pnl": -23056.68,
+    "max_drawdown": 23056.68,
+    "oos_vs_backtest_pct": -15471.1,
     "bar_met": false,
     "bar_detail": [
       "sessions<60 (2/60)",
-      "net_pnl<0 (\u20b9-581)",
-      "green+flat<60.0% (50.0%)",
-      "OOS vs backtest beyond \u00b130.0% (-487.5%)"
+      "net_pnl<0 (\u20b9-23057)",
+      "green+flat<60.0% (0.0%)",
+      "drawdown>\u20b92000 (\u20b923057)",
+      "OOS vs backtest beyond \u00b130.0% (-15471.1%)"
     ]
   },
   "sessions": [
@@ -40,10 +41,10 @@
     {
       "date": "2026-12-04",
       "capital": 15000.0,
-      "net_pnl": 0,
-      "trades": 0,
-      "verdict": "FLAT",
-      "cadence": "NONE",
+      "net_pnl": -22475.36,
+      "trades": 6,
+      "verdict": "STOP_HIT",
+      "cadence": "ON_TARGET",
       "band": {
         "pessimistic": -300.0,
         "expected": 75.0,
@@ -54,5 +55,5 @@
       }
     }
   ],
-  "report": "First Goal: 2/60 sessions (58 to go)\n  mix: 0 GREEN \u00b7 1 FLAT \u00b7 1 RED \u00b7 0 STOP\n  net P&L: \u20b9-581  \u00b7  max drawdown: \u20b9581\n  GREEN+FLAT: 50.0% (need \u226560.0%)\n  OOS vs backtest: -487.5% (tolerance \u00b130.0%)\n  Status: \u23f3 IN PROGRESS\n    \u00b7 bar not met: sessions<60 (2/60)\n    \u00b7 bar not met: net_pnl<0 (\u20b9-581)\n    \u00b7 bar not met: green+flat<60.0% (50.0%)\n    \u00b7 bar not met: OOS vs backtest beyond \u00b130.0% (-487.5%)"
+  "report": "First Goal: 2/60 sessions (58 to go)\n  mix: 0 GREEN \u00b7 0 FLAT \u00b7 1 RED \u00b7 1 STOP\n  net P&L: \u20b9-23057  \u00b7  max drawdown: \u20b923057\n  GREEN+FLAT: 0.0% (need \u226560.0%)\n  OOS vs backtest: -15471.1% (tolerance \u00b130.0%)\n  Status: \u23f3 IN PROGRESS\n    \u00b7 bar not met: sessions<60 (2/60)\n    \u00b7 bar not met: net_pnl<0 (\u20b9-23057)\n    \u00b7 bar not met: green+flat<60.0% (0.0%)\n    \u00b7 bar not met: drawdown>\u20b92000 (\u20b923057)\n    \u00b7 bar not met: OOS vs backtest beyond \u00b130.0% (-15471.1%)"
 }
