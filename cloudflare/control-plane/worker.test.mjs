@@ -43,3 +43,13 @@ test("owner-only staged command status, replay and conflict never imply executio
  assert.equal((await app.fetch(request("/commands/x",env.IMPORT_TOKEN),env)).status,404);
  assert.equal((await app.fetch(request("/commands/missing",env.OWNER_TOKEN),env)).status,404);
 });
+
+test("report credential is independently read only and collision fails closed",async()=>{
+ const env={REPORT_TOKEN:"r".repeat(43),DB:{prepare(){return {bind(){return {async all(){return {results:[]};}};}};}}};
+ const req=(path,method="GET")=>new Request("https://example.test"+path,{method,headers:{authorization:"Bearer "+env.REPORT_TOKEN}});
+ assert.equal((await app.fetch(req("/health"),env)).status,200);
+ assert.equal((await app.fetch(req("/reports?from=2026-11-27&to=2026-12-04"),env)).status,200);
+ for(const path of ["/commands","/snapshots"])assert.equal((await app.fetch(req(path,"POST"),env)).status,404);
+ assert.equal((await app.fetch(req("/commands/test"),env)).status,404);
+ assert.equal((await app.fetch(req("/health"),{...env,OWNER_TOKEN:env.REPORT_TOKEN})).status,401);
+});

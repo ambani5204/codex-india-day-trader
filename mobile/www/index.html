@@ -230,6 +230,10 @@
     gap:3px;font-size:9.5px;font-weight:700;letter-spacing:.3px;cursor:pointer;padding:6px 0;border-radius:8px}
   .nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .nav-btn.on{color:var(--blue)}
+  .cloud-card{margin:0 14px 12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  .cloud-input{width:100%;margin:9px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt);font-size:12px}
+  .cloud-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .cloud-status{font-size:11px;color:var(--mut);margin-top:8px}
 </style>
 </head>
 <body>
@@ -340,6 +344,13 @@
 
     <!-- ===================== MORE (strategy toggles only) ===================== -->
     <section class="view" id="v-more">
+      <div class="sec">Cloudflare · Historical reports</div>
+      <div class="cloud-card">
+        <div class="cfg-header"><span class="cfg-name">D1 staging · Read only</span><span id="cloudState" class="feed-badge">NOT CONNECTED</span></div>
+        <input class="cloud-input" id="cloudToken" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Dedicated report token" aria-label="Cloudflare read-only report token">
+        <div class="cloud-actions"><button type="button" class="mini-download" id="cloudConnect">Connect</button><button type="button" class="mini-download" id="cloudDisconnect">Disconnect</button></div>
+        <div class="cloud-status" id="cloudStatus">GitHub feed active · Execution locked</div>
+      </div>
       <div class="sec">Strategies · On / Off</div>
       <div class="strat-cfg" id="stratCfg"></div>
       <button class="kill-btn" id="killBtn">GLOBAL KILL SWITCH</button>
@@ -370,6 +381,7 @@
 </div>
 
 <script src="vendor/xlsx.full.min.js"></script>
+<script src="cloudflare-report.js"></script>
 <script>
 // ---- strategy config (More) ----
 const configs = [
@@ -434,6 +446,7 @@ const API="https://api.github.com/repos/ambani5204/codex-india-day-trader/conten
 let _connected=false;
 let _data = null;      // today's data.json
 let _fg = null;        // first_goal_report.json
+let _cloudDays=[], _cloudToken=null, _cloudEpoch=0; // session-only; never cache authentication
 let _archive = null; // durable completed-day history, independent of current runner
 let _hist = null;      // daily_history.json (per-day performance archive)
 let _seg = "today";
@@ -588,7 +601,11 @@ function allDays(){
     if(known&&rows.length===d.trades){current.wins=rows.filter(r=>r[6]>0).length;current.losses=rows.filter(r=>r[6]<0).length;current.gross_profit=rows.reduce((n,r)=>n+Math.max(0,r[6]),0);current.gross_loss=rows.reduce((n,r)=>n+Math.max(0,-r[6]),0);}
     const prev=map.get(current.date);if(!prev||(current.trades>=prev.trades&&(complete(current)||!complete(prev))))map.set(current.date,current);
   }
-  return [...map.values()].filter(d=>typeof d.date==="string");
+  const base=[...map.values()].filter(d=>typeof d.date==="string");
+  if(!_cloudDays.length)return base;
+  const m=AlgobaniCloud.merge(base,_cloudDays);
+  document.getElementById("cloudStatus").textContent=m.accepted+" D1 dates · "+m.conflicts+" conflicts · Execution locked";
+  return m.days;
 }
 function earliestDay(){ const a=allDays(); return a.length ? a.map(d=>d.date).sort()[0] : todayIST(); }
 function rangeDates(){
@@ -950,6 +967,35 @@ function applyKill(live){
 if(LS.get(killKey,"0")==="1") applyKill(true);
 document.getElementById("killBtn").onclick=function(){const live=this.dataset.k!=="1";LS.set(killKey,live?"1":"0");applyKill(live);};
 document.getElementById("xlsBtn").onclick=exportExcel;
+function cloudLabel(label,status){
+  const b=document.getElementById("cloudState");b.textContent=label;b.classList.toggle("on",label==="CONNECTED");
+  document.getElementById("cloudStatus").textContent=status;
+}
+async function refreshCloud(){
+  if(!_cloudToken)return;
+  const epoch=++_cloudEpoch,token=_cloudToken;
+  cloudLabel("CONNECTING","Checking read-only D1 reports");
+  try{
+    const to=todayIST(), from=new Date(Date.parse(to+"T00:00:00Z")-366*86400000).toISOString().slice(0,10);
+    const days=await AlgobaniCloud.getReports(window.Capacitor?.Plugins?.CapacitorHttp,token,from,to);
+    if(epoch!==_cloudEpoch)return;
+    _cloudDays=days;cloudLabel("CONNECTED",days.length+" verified D1 dates · Execution locked");
+    showSegRefresh();
+  }catch(e){
+    if(epoch!==_cloudEpoch)return;
+    _cloudDays=[];_cloudToken=null;cloudLabel("FALLBACK","Cloudflare unavailable or unauthorized · GitHub feed active");
+    showSegRefresh();
+  }
+}
+document.getElementById("cloudConnect").onclick=()=>{
+  const field=document.getElementById("cloudToken"),value=field.value.trim();field.value="";
+  if(!AlgobaniCloud.tokenOk(value)){cloudLabel("NOT CONNECTED","Enter a dedicated read-only report token");return;}
+  _cloudToken=value;refreshCloud();
+};
+document.getElementById("cloudDisconnect").onclick=()=>{
+  _cloudEpoch++;_cloudToken=null;_cloudDays=[];document.getElementById("cloudToken").value="";
+  cloudLabel("NOT CONNECTED","GitHub feed active · Execution locked");showSegRefresh();
+};
 
 // ================= NAV =================
 document.querySelectorAll(".nav-btn").forEach(tb=>tb.onclick=()=>{
@@ -1039,6 +1085,7 @@ async function loadData(){
     if(hist&&Array.isArray(hist.days)){_hist=hist;storeCache("daily",hist);}
     if(fg&&Array.isArray(fg.sessions)){_fg=fg;storeCache("goal",fg);}
     if(_seg==="perf")renderPerf();
+    if(loadHistory&&_cloudToken)await refreshCloud();
   }finally{
     _loading=false;refresh.disabled=false;
     if(_timer)clearTimeout(_timer);

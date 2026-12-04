@@ -11,8 +11,9 @@ async function equal(a,b){
   const aa=new Uint8Array(x),bb=new Uint8Array(y);let n=0;for(let i=0;i<aa.length;i++)n|=aa[i]^bb[i];return n===0;
 }
 async function role(req,env){
-  if(!secretOk(env.OWNER_TOKEN)||!secretOk(env.IMPORT_TOKEN)||await equal(env.OWNER_TOKEN,env.IMPORT_TOKEN))return null;
   const t=(req.headers.get("authorization")||"").match(/^Bearer ([A-Za-z0-9_-]{43,128})$/)?.[1];
+  if(secretOk(env.REPORT_TOKEN)&&!await equal(env.REPORT_TOKEN,env.OWNER_TOKEN)&&!await equal(env.REPORT_TOKEN,env.IMPORT_TOKEN)&&await equal(t,env.REPORT_TOKEN))return "report";
+  if(!secretOk(env.OWNER_TOKEN)||!secretOk(env.IMPORT_TOKEN)||await equal(env.OWNER_TOKEN,env.IMPORT_TOKEN)||await equal(env.REPORT_TOKEN,env.OWNER_TOKEN)||await equal(env.REPORT_TOKEN,env.IMPORT_TOKEN))return null;
   if(await equal(t,env.OWNER_TOKEN))return "owner";
   if(await equal(t,env.IMPORT_TOKEN))return "import";
   return null;
@@ -49,7 +50,7 @@ export default {async fetch(req,env){
     const who=await role(req,env);if(!who)return reply({error:"unauthorized"},401);
     const u=new URL(req.url),p=u.pathname;
     if(p==="/health"&&req.method==="GET")return reply({mode:"PAPER_STAGING",execution_enabled:false,one_lot:true});
-    if(p==="/reports"&&req.method==="GET"&&who==="owner"){
+    if(p==="/reports"&&req.method==="GET"&&(who==="owner"||who==="report")){
       const f=u.searchParams.get("from"),t=u.searchParams.get("to");
       if(!dateOk(f)||!dateOk(t)||f>t||(Date.parse(t)-Date.parse(f))/86400000>366)return reply({error:"invalid range"},400);
       const q=await env.DB.prepare("SELECT report FROM daily_snapshots WHERE id IN (SELECT MAX(id) FROM daily_snapshots WHERE session_date BETWEEN ? AND ? GROUP BY session_date) ORDER BY session_date").bind(f,t).all();
