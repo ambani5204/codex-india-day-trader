@@ -1,16 +1,23 @@
 {
-  "generated_at": "2026-12-04T08:08:39",
+  "generated_at": "2026-12-04T08:13:41",
   "days": [
     {
       "date": "2026-12-04",
-      "net_pnl": -11623.17,
-      "trades": 3,
+      "net_pnl": -14113.41,
+      "trades": 4,
       "wins": 1,
-      "losses": 2,
-      "win_rate": "33%",
+      "losses": 3,
+      "win_rate": "25%",
       "gross_profit": 1221.25,
-      "gross_loss": 12844.42,
+      "gross_loss": 15334.66,
       "strategies": [
+        {
+          "name": "EMA_8_21_CROSS",
+          "trades": 1,
+          "wins": 0,
+          "pnl": -2490.24,
+          "win_rate": "0%"
+        },
         {
           "name": "OPENING_RANGE_BREAKOUT",
           "trades": 2,
@@ -61,6 +68,18 @@
           1221.25,
           "10:30",
           20,
+          "CLOSED"
+        ],
+        [
+          "13:41",
+          "EMA_8_21_CROSS",
+          "BFO:SENSEX_84000_2026-12-10_PE",
+          642.82,
+          583.11,
+          "STOP",
+          -2490.24,
+          "13:35",
+          40,
           "CLOSED"
         ]
       ]

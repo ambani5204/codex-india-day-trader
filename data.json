@@ -1,18 +1,24 @@
 {
-  "generated_at": "2026-12-04T08:08:39",
+  "generated_at": "2026-12-04T08:13:41",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -11623.17,
-    "gross_pnl": -11217.2,
-    "options_charges": 405.97,
-    "pnl_coverage": 3,
-    "trades": 3,
-    "win_rate": "33%",
+    "net_pnl": -14113.41,
+    "gross_pnl": -13605.6,
+    "options_charges": 507.81,
+    "pnl_coverage": 4,
+    "trades": 4,
+    "win_rate": "25%",
     "trades_zero_reason": null
   },
   "strategies": [
+    {
+      "name": "EMA_8_21_CROSS",
+      "pnl": -2490.24,
+      "trades": 1,
+      "win": "0%"
+    },
     {
       "name": "OPENING_RANGE_BREAKOUT",
       "pnl": -3545.2,
@@ -29,16 +35,16 @@
   "signals": [],
   "open_positions": [
     {
-      "strategy": "EMA_8_21_CROSS",
-      "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
-      "entry": 642.82,
-      "sl": 581.48,
-      "tp": 768.58,
-      "qty": 40,
-      "time": "13:35",
+      "strategy": "OPENING_RANGE_BREAKOUT",
+      "symbol": "NFO:NIFTY_25750_2026-12-08_CE",
+      "entry": 169.78,
+      "sl": 129.25,
+      "tp": 217.65,
+      "qty": 130,
+      "time": "13:40",
       "status": "OPEN",
-      "ltp": 646.45,
-      "unrealized_pnl": 145.2
+      "ltp": 177.75,
+      "unrealized_pnl": 1036.1
     }
   ],
   "history": [
@@ -77,6 +83,18 @@
       "10:30",
       20,
       "CLOSED"
+    ],
+    [
+      "13:41",
+      "EMA_8_21_CROSS",
+      "BFO:SENSEX_84000_2026-12-10_PE",
+      642.82,
+      583.11,
+      "STOP",
+      -2490.24,
+      "13:35",
+      40,
+      "CLOSED"
     ]
   ],
   "signals_by_strategy": [
@@ -90,7 +108,7 @@
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "count": 2,
+      "count": 3,
       "markets": [
         "NIFTY",
         "SENSEX"
@@ -110,12 +128,12 @@
     {
       "strategy": "EMA_8_21_CROSS",
       "opens": 1,
-      "closes": 0,
+      "closes": 1,
       "blocked": 0
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
-      "opens": 2,
+      "opens": 3,
       "closes": 2,
       "blocked": 0
     },
