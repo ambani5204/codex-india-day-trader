@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T05:07:21+00:00",
+  "generated_at": "2026-12-04T06:10:05+00:00",
   "days": [
     {
       "date": "2026-11-27",
@@ -11,7 +11,9 @@
       "gross_profit": 0.0,
       "gross_loss": 0.0,
       "strategies": [],
-      "trades_detail": []
+      "trades_detail": [],
+      "unresolved_positions": [],
+      "opened_trades": 0
     },
     {
       "date": "2026-11-30",
@@ -44,7 +46,9 @@
           65,
           "CLOSED"
         ]
-      ]
+      ],
+      "unresolved_positions": [],
+      "opened_trades": 1
     },
     {
       "date": "2026-12-01",
@@ -56,7 +60,9 @@
       "gross_profit": 0.0,
       "gross_loss": 0.0,
       "strategies": [],
-      "trades_detail": []
+      "trades_detail": [],
+      "unresolved_positions": [],
+      "opened_trades": 0
     },
     {
       "date": "2026-12-02",
@@ -68,7 +74,9 @@
       "gross_profit": 0.0,
       "gross_loss": 0.0,
       "strategies": [],
-      "trades_detail": []
+      "trades_detail": [],
+      "unresolved_positions": [],
+      "opened_trades": 0
     },
     {
       "date": "2026-12-03",
@@ -113,7 +121,19 @@
           20,
           "CLOSED"
         ]
-      ]
+      ],
+      "unresolved_positions": [
+        {
+          "strategy": "EMA_8_21_CROSS",
+          "symbol": "BFO:SENSEX_83600_2026-12-10_CE",
+          "entry": 815.41,
+          "time": "13:35",
+          "qty": 80,
+          "sl": 670.85,
+          "tp": 999.2
+        }
+      ],
+      "opened_trades": 3
     }
   ]
 }
