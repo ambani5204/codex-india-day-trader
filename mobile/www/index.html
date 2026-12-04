@@ -326,6 +326,7 @@
         <div class="sec">Trades · Range <span class="count-badge" id="rangeTradeCount">0</span></div>
         <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Date / Strategy</th><th>Symbol</th><th class="r">Entry</th><th class="r">Exit</th><th class="r">Net P&amp;L</th></tr></thead><tbody id="rangeTradesBody"></tbody></table></div>
         <div class="note" id="rangeTradesNote"></div>
+        <div class="note" id="rangeTradeExportStatus" aria-live="polite"></div>
 
         <!-- overall KPIs for selected range -->
         <div class="sec">Overall · <span id="kpiRangeTxt">—</span></div>
@@ -735,9 +736,9 @@ async function saveWorkbook(wb,filename){
   a.href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,"+b64;
   a.download=filename;document.body.appendChild(a);a.click();a.remove();
 }
-async function exportTradeRows(rows,filename){
+async function exportTradeRows(rows,filename,statusId="tradesNote"){
   if(!rows.length)return;
-  const st=document.getElementById("tradesNote");
+  const st=document.getElementById(statusId);
   if(typeof XLSX==="undefined"){st.textContent="Excel library not loaded.";return;}
   try{
     const wb=XLSX.utils.book_new();
@@ -761,11 +762,25 @@ function rangeTradeRows(){
   return rows;
 }
 function rangeCoverage(){const days=daysInRange();return {recorded:days.reduce((n,d)=>n+(d.trades||0),0),details:rangeTradeRows().length,days:days.length};}
+function exportRangeTrade(row,ordinal){
+  return exportTradeRows([row],"Algobani_Trade_"+row[0]+"_"+String(ordinal).padStart(3,"0")+".xlsx","rangeTradeExportStatus");
+}
 function renderRangeTrades(){
   const rows=rangeTradeRows(),c=rangeCoverage(),body=document.getElementById("rangeTradesBody");
   document.getElementById("rangeTradeCount").textContent=c.details+"/"+c.recorded;
   body.replaceChildren();
-  rows.forEach(r=>{const tr=document.createElement("tr");[r[0]+" "+r[3],r[4],r[5],r[6],r[11]===""?"—":money(r[11])].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v===""?"—":String(v);if(i>=2)td.className="r mono";tr.appendChild(td);});body.appendChild(tr);});
+  const perDate=new Map();
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+    const ordinal=(perDate.get(r[0])||0)+1; perDate.set(r[0],ordinal);
+    [r[0]+" "+r[3],r[4],r[5],r[6],r[11]===""?"—":money(r[11])].forEach((v,i)=>{
+      const td=document.createElement("td");td.textContent=v===""?"—":String(v);if(i>=2)td.className="r mono";
+      if(i===0){const btn=document.createElement("button");btn.type="button";btn.className="mini-download";
+        btn.textContent="↓ Excel";btn.setAttribute("aria-label","Download historical trade Excel");
+        btn.onclick=()=>exportRangeTrade(r,ordinal);td.appendChild(document.createElement("br"));td.appendChild(btn);}
+      tr.appendChild(td);
+    });body.appendChild(tr);
+  });
   document.getElementById("rangeTradesNote").textContent=c.recorded!==c.details?"Partial archive · "+c.details+" of "+c.recorded+" trade rows verified":(!c.days?"No verified sessions":(!c.details?"No closed trades":""));
 }
 function buildWorkbook(){
@@ -908,8 +923,9 @@ function updateSummary(){
   document.getElementById("sumCharges").textContent=charges===null?"—":prem(charges);
   const wr=parseInt(win); if(!isNaN(wr)){ wl.style.display="block"; wlf.style.width=wr+"%"; } else wl.style.display="none";
   lbl.textContent=label;
-  pnlEl.textContent=_seg==="today"&&!current?"—":money(net); pnlEl.className="val "+(_seg==="today"&&!current?"flat":cls(net));
-  trEl.textContent=_seg==="today"&&!current?"—":tr; winEl.textContent=_seg==="today"&&!current?"—":win;
+  const available=_seg==="today"?current:daysInRange().length>0;
+  pnlEl.textContent=available?money(net):"—"; pnlEl.className="val "+(available?cls(net):"flat");
+  trEl.textContent=available?tr:"—"; winEl.textContent=available?win:"—";
 }
 
 // ================= SEGMENT / RANGE / PERF =================
