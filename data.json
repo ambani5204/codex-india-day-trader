@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T08:03:37",
+  "generated_at": "2026-12-04T08:08:39",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
@@ -27,7 +27,20 @@
     }
   ],
   "signals": [],
-  "open_positions": [],
+  "open_positions": [
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+      "entry": 642.82,
+      "sl": 581.48,
+      "tp": 768.58,
+      "qty": 40,
+      "time": "13:35",
+      "status": "OPEN",
+      "ltp": 646.45,
+      "unrealized_pnl": 145.2
+    }
+  ],
   "history": [
     [
       "12:15",
@@ -68,6 +81,14 @@
   ],
   "signals_by_strategy": [
     {
+      "strategy": "EMA_8_21_CROSS",
+      "count": 1,
+      "markets": [
+        "SENSEX"
+      ],
+      "last_hhmm": "13:35"
+    },
+    {
       "strategy": "OPENING_RANGE_BREAKOUT",
       "count": 2,
       "markets": [
@@ -86,6 +107,12 @@
     }
   ],
   "orders_by_strategy": [
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "opens": 1,
+      "closes": 0,
+      "blocked": 0
+    },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
       "opens": 2,
