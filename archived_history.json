@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T09:54:42+00:00",
+  "generated_at": "2026-12-04T19:48:53+00:00",
   "days": [
     {
       "date": "2026-11-27",
@@ -134,6 +134,115 @@
         }
       ],
       "opened_trades": 3
+    },
+    {
+      "date": "2026-12-04",
+      "net_pnl": -22475.36,
+      "trades": 6,
+      "wins": 1,
+      "losses": 5,
+      "win_rate": "17%",
+      "gross_profit": 1221.25,
+      "gross_loss": 23696.61,
+      "strategies": [
+        {
+          "name": "EMA_8_21_CROSS",
+          "trades": 2,
+          "wins": 0,
+          "pnl": -5977.55,
+          "win_rate": "0%"
+        },
+        {
+          "name": "OPENING_RANGE_BREAKOUT",
+          "trades": 3,
+          "wins": 1,
+          "pnl": -8419.84,
+          "win_rate": "33%"
+        },
+        {
+          "name": "OPENING_RANGE_TRAP",
+          "trades": 1,
+          "wins": 0,
+          "pnl": -8077.97,
+          "win_rate": "0%"
+        }
+      ],
+      "trades_detail": [
+        [
+          "12:15",
+          "OPENING_RANGE_BREAKOUT",
+          "NFO:NIFTY_25700_2026-12-08_CE",
+          191.55,
+          177.46,
+          "MANDATORY_EOD_EXIT",
+          -4766.45,
+          "10:20",
+          325,
+          "CLOSED"
+        ],
+        [
+          "13:13",
+          "OPENING_RANGE_TRAP",
+          "NFO:NIFTY_25700_2026-12-08_PE",
+          137.37,
+          112.94,
+          "STOP",
+          -8077.97,
+          "12:31",
+          325,
+          "CLOSED"
+        ],
+        [
+          "14:29",
+          "OPENING_RANGE_BREAKOUT",
+          "NFO:NIFTY_25750_2026-12-08_CE",
+          169.78,
+          132.98,
+          "STOP",
+          -4874.64,
+          "13:40",
+          130,
+          "CLOSED"
+        ],
+        [
+          "12:15",
+          "OPENING_RANGE_BREAKOUT",
+          "BFO:SENSEX_83900_2026-12-10_CE",
+          678.49,
+          743.58,
+          "MANDATORY_EOD_EXIT",
+          1221.25,
+          "10:30",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:41",
+          "EMA_8_21_CROSS",
+          "BFO:SENSEX_84000_2026-12-10_PE",
+          642.82,
+          583.11,
+          "STOP",
+          -2490.24,
+          "13:35",
+          40,
+          "CLOSED"
+        ],
+        [
+          "15:08",
+          "EMA_8_21_CROSS",
+          "BFO:SENSEX_84000_2026-12-10_PE",
+          621.43,
+          565.42,
+          "STOP",
+          -3487.31,
+          "14:20",
+          60,
+          "CLOSED"
+        ]
+      ],
+      "unresolved_positions": [],
+      "opened_trades": 6
     }
   ]
 }
