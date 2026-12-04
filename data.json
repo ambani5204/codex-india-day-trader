@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T09:29:12",
+  "generated_at": "2026-12-04T09:34:14",
   "session_date": "2026-12-04",
   "status": "RUNNING",
   "source": "LIVE",
@@ -43,8 +43,8 @@
       "qty": 60,
       "time": "14:20",
       "status": "OPEN",
-      "ltp": 606.55,
-      "unrealized_pnl": -892.8
+      "ltp": 604.5,
+      "unrealized_pnl": -1015.8
     }
   ],
   "history": [
