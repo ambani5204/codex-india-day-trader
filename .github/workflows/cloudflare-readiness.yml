@@ -46,15 +46,19 @@ jobs:
               print("REPORT_CREDENTIAL_PRESENT",any(s.get("name")=="REPORT_TOKEN" for s in secrets))
           except urllib.error.HTTPError as e:
               print("CREDENTIAL_PRESENCE_UNKNOWN_HTTP",e.code)
-          deployed=int(datetime.datetime.fromisoformat("2026-12-07T05:46:20+00:00").timestamp()*1000)
+          print("REPORT_DATES",query("SELECT session_date,COUNT(*) AS snapshots FROM daily_snapshots GROUP BY session_date ORDER BY session_date"))
+          deployed=int(datetime.datetime.fromisoformat("2026-12-07T06:34:20+00:00").timestamp()*1000)
           valid=False
           for i in range(13):
               rows=query("SELECT market_date,status,workflow_status,feed_date,feed_age_seconds,scheduled_at FROM scheduler_observations ORDER BY scheduled_at DESC LIMIT 1")
               row=rows[0] if rows else {}
               valid=(row.get("scheduled_at",0)>deployed and row.get("market_date")=="2026-12-07" and row.get("feed_date")=="2026-12-07" and row.get("workflow_status")=="in_progress" and row.get("status")=="RUN_OBSERVED_FEED_FRESH")
+              canary=query("SELECT test_date,outcome,http_status FROM startup_canary_outcomes WHERE test_date='2026-12-07'")
+              accepted=any(c.get("outcome")=="CANARY_ACCEPTED" and c.get("http_status") in (200,204) for c in canary)
+              print("CANARY_OUTCOME",json.dumps(canary),"accepted",accepted)
               print("POST_FIX_RUNTIME",json.dumps(row),"verified",valid)
-              if valid: break
+              if valid and accepted: break
               if i<12: time.sleep(25)
-          if not valid: raise RuntimeError("Post-fix current-day fresh feed and active workflow not yet observed")
+          if not valid or not accepted: raise RuntimeError("Current-day observation or canary acceptance not yet verified")
           print("READINESS_READ_ONLY_COMPLETE")
           PY
