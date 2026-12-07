@@ -380,6 +380,15 @@ def _extended_metrics(closed_trades: List[dict], lot_size: int) -> dict:
     return base
 
 
+def causal_warmups(by_day):
+    history = []
+    result = {}
+    for day in sorted(by_day):
+        result[day] = tuple(history[-20:])
+        history.extend(b.close for b in sorted(by_day[day], key=lambda b: b.time))
+    return result
+
+
 # ── Main backtest runner ───────────────────────────────────────────────
 def run(market: str, days: int, iv: Optional[float] = None,
         strategies: Optional[List[str]] = None) -> dict:
@@ -402,8 +411,8 @@ def run(market: str, days: int, iv: Optional[float] = None,
         by_day.setdefault(b.time.date(), []).append(b)
     sessions = sorted(by_day.keys())
 
-    # Build running list of closes for regime-aware IV
-    all_closes = [b.close for b in sorted(bars, key=lambda b: b.time)]
+    # Causal history: each session receives only closes from strictly earlier dates.
+    warmups = causal_warmups(by_day)
 
     # Select detectors
     det_names = strategies or list(DETECTORS.keys())
@@ -430,7 +439,7 @@ def run(market: str, days: int, iv: Optional[float] = None,
                 continue
 
             # Set prior-day bars for S9
-            if name == "S9_three_candle_v2" and prev_day_bars:
+            if name == "S9_three_candle_v2":
                 from . import three_candle
                 three_candle.set_prior_bars(market, prev_day_bars)
 
@@ -444,8 +453,7 @@ def run(market: str, days: int, iv: Optional[float] = None,
                 continue
 
             # Build BSProvider with closes up to this session for IV regime
-            session_start_idx = max(0, len(all_closes) - len(sbars) * (d_idx + 1))
-            prov = BSProvider(market, iv_override=iv, all_closes=all_closes[:session_start_idx])
+            prov = BSProvider(market, iv_override=iv, all_closes=warmups[d])
 
             # Tag signals with strategy name
             evs = [SignalEvent(e.bar_time, e.action, e.side, e.price, e.reason, name) for e in evs]
@@ -473,6 +481,10 @@ def run(market: str, days: int, iv: Optional[float] = None,
 
     return {
         "market": market,
+        "research_class": "PROXY RESEARCH",
+        "qualified": False,
+        "deployment_eligible": False,
+        "qualification_reason": "Modelled option premiums, not historical tradable contract quotes",
         "lookback_days": days,
         "trading_sessions": len(sessions),
         "date_range": f"{sessions[0]} to {sessions[-1]}" if sessions else "N/A",
@@ -483,7 +495,8 @@ def run(market: str, days: int, iv: Optional[float] = None,
         "model_note": (
             "REAL Upstox 5-min index candles; MODELLED Black-Scholes option premiums "
             "with regime-aware IV (realized vol → India VIX proxy). P&L is an "
-            "approximate model estimate, sensitive to IV assumption, NOT broker-verified."
+            "approximate model estimate, sensitive to IV assumption, NOT broker-verified. "
+            "PROXY RESEARCH only; cannot qualify any strategy for deployment."
         ),
         "strategies": results,
     }
@@ -493,7 +506,7 @@ def run(market: str, days: int, iv: Optional[float] = None,
 def print_summary(result: dict):
     """Pretty-print the backtest results."""
     print(f"\n{'='*80}")
-    print(f"ALGOBANI 900-DAY OPTION BACKTEST — {result['market']}")
+    print(f"ALGOBANI PROXY RESEARCH — {result['market']}")
     print(f"{'='*80}")
     print(f"Period:  {result['date_range']}")
     print(f"Sessions: {result['trading_sessions']}")

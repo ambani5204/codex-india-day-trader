@@ -13,6 +13,19 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
 class Wiring(unittest.TestCase):
+    def test_warmup_uses_only_strictly_earlier_sessions(self):
+        from india_trader.strategies.options_backtest import causal_warmups
+        first=dt.date(2026,11,30)
+        second=first+dt.timedelta(days=1)
+        third=second+dt.timedelta(days=1)
+        a=self._session(n=25,base=100)
+        b=self._session(n=30,base=200)
+        c=self._session(n=75,base=99999)
+        warm=causal_warmups({third:c,first:a,second:b})
+        self.assertEqual(warm[first],())
+        self.assertEqual(warm[second],tuple(x.close for x in a[-20:]))
+        self.assertEqual(warm[third],tuple(x.close for x in b[-20:]))
+
     def _session(self, n=75, base=25600):
         return [Bar(dt.datetime(2026, 11, 30, 9, 15, tzinfo=IST) + dt.timedelta(minutes=5 * i),
                     base + i, base + i + 5, base + i - 5, base + i + 2) for i in range(n)]

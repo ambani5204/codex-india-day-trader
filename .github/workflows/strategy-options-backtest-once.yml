@@ -1,4 +1,4 @@
-name: "Algobani: 900-day option backtest (all 9 strategies)"
+name: "Algobani: 900-day PROXY RESEARCH (all 9 strategies)"
 # Runs ALL 9 strategies with Black-Scholes modelled option premiums
 # using REAL Upstox 5-min index candles. Regime-aware IV, continuous
 # theta decay, realistic slippage + fees. PAPER/RESEARCH ONLY.
@@ -54,7 +54,7 @@ jobs:
 
       - name: Offline unit tests
         run: |
-          python -m pytest tests/test_options_pricing.py tests/test_backtest_harness.py tests/test_paper_exec.py -v --tb=short || true
+          python -m pytest tests/test_options_pricing.py tests/test_backtest_harness.py tests/test_paper_exec.py -v --tb=short
 
       - name: Run ${{ matrix.market }} backtest (all 9 strategies)
         run: |
