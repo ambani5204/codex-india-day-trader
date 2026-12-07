@@ -15,7 +15,7 @@ def observe(events,strategy,kind,local):
     summary=events[-1].get("event")=="SESSION_SUMMARY"
     relevant=[e for e in events if kind!="suite" or e.get("strategy")==strategy]
     count_signals=kind!="suite" or start.get("signal_observation_version")==1
-    signals=0;closed=0;blocked=0;net=0.;bad=False;opened={}
+    signals=0;closed=0;blocked=0;net=0.;bad=False;opened={};entry_count=0
     for e in relevant:
         ev=e.get("event");a=e.get("action")
         if kind=="ema9fib" and e.get("track")=="INTRADAY":
@@ -27,6 +27,7 @@ def observe(events,strategy,kind,local):
         if ev=="OPTION_PAPER_OPEN" or ev=="SUITE_AUDIT" and a=="OPEN":
             if key in opened or not all(key):bad=True
             opened[key]=e
+            entry_count+=1
         if ev in ("OPTION_PAPER_CLOSED","PAPER_TRADE_CLOSED") or ev=="SUITE_AUDIT" and a=="CLOSE":
             if kind=="ema9fib" and e.get("track")!="OPTION_BUY":continue
             closed+=1;prior=opened.pop(key,None)
@@ -43,7 +44,7 @@ def observe(events,strategy,kind,local):
     elif not evidence:status="AWAITING_DATA"
     elif summary:status="COMPLETE"
     else:status="RUNNING"
-    return {"status":status,"signals":signals if evidence and count_signals else None,"closed":closed if evidence else None,"blocked":blocked if evidence else None,"net_pnl":round(net,2) if evidence and not bad else None}
+    return {"status":status,"opened":entry_count if evidence else None,"signals":signals if evidence and count_signals else None,"closed":closed if evidence else None,"blocked":blocked if evidence else None,"net_pnl":round(net,2) if evidence and not bad else None}
 def coverage(day,main_feed=None,include_local=True,root=Path("trader"),archive=ROOT):
     source={}
     for ph in PHASES:
@@ -70,8 +71,8 @@ def coverage(day,main_feed=None,include_local=True,root=Path("trader"),archive=R
             status=next((s for s in ("RECOVERY_REQUIRED","DATA_ERROR","AWAITING_DATA","RUNNING") if s in states),"COMPLETE")
             if kind=="suite" and "full" not in {ph for ph,k in source if k==kind} and len(parts)<2 and status=="COMPLETE":status="PARTIAL"
             row={"status":status}
-            for field in ("signals","closed","blocked","net_pnl"):
-                vals=[p[field] for p in parts];row[field]=round(sum(vals),2) if all(number(v) for v in vals) else None
+            for field in ("opened","signals","closed","blocked","net_pnl"):
+                vals=[p.get(field) for p in parts];row[field]=round(sum(vals),2) if all(number(v) for v in vals) else None
         rows.append({"strategy":strat,"scope":"SEPARATE_PAPER_BOOK",**row})
     if main_feed:
         signals={r["strategy"]:r["count"] for r in main_feed.get("signals_by_strategy",[])}
