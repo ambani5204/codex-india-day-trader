@@ -29,3 +29,6 @@ Generate distinct random URL-safe tokens with at least 32 bytes entropy; store s
 
 ## Rollback
 Before merge/deployment: leave isolated branch/PR inactive. After merge register exact single-parent SHA in ops/rollback_manifest.json and use python scripts/rollback --to CHG-20261204-1450 after rehearsing. Source rollback is not cloud/database rollback. Before future production changes export D1 and verify restore; roll Worker back to last verified deployment and do not delete data. No resources provisioned by this change.
+
+## Guarded startup recovery (December 8 pilot)
+Production gate PR #149 is merged. Install ONLY a dedicated fine-grained GitHub token scoped to this repository, Actions: Read and write, short expiry, in Worker secret GITHUB_STARTUP_TOKEN. Do not paste it into chat, app, repo or logs. No token means no dispatch. The pilot checks the reviewed main SHA, both workflow inventories, prior terminal flat feed and one durable D1 claim. Ambiguous outcome is never retried automatically. This is a Cloudflare-initiated GitHub recovery, not a migrated Python engine. After Dec 8, automatic recovery stops until a reviewed calendar extension; ordinary watchdog continues. Remove the secret to disable.

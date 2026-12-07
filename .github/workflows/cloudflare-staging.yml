@@ -26,7 +26,7 @@ jobs:
           node-version: "22"
       - name: Offline API and schema checks
         run: |
-          node --test worker.test.mjs watchdog.test.mjs
+          node --test worker.test.mjs watchdog.test.mjs startup.test.mjs
           cd ../..
           python -m unittest discover -s tests -p 'test_cloudflare_*.py'
       - name: Install Wrangler without deployment credentials

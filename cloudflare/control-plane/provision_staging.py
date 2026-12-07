@@ -47,7 +47,7 @@ if not isinstance(db_id, str) or not re.fullmatch(r"[0-9a-fA-F-]{36}", db_id):
     raise SystemExit("Invalid D1 database identifier")
 result = api("POST", "/d1/database/" + db_id + "/query", {"sql": "SELECT name FROM sqlite_master WHERE type='table'"})
 tables = {r["name"] for q in result for r in q.get("results", [])}
-allowed = {"daily_snapshots", "paper_commands", "scheduler_observations", "d1_migrations", "sqlite_sequence", "_cf_KV", "_cf_METADATA"}
+allowed = {"daily_snapshots", "paper_commands", "scheduler_observations", "startup_claims", "startup_outcomes", "d1_migrations", "sqlite_sequence", "_cf_KV", "_cf_METADATA"}
 if tables - allowed:
     raise SystemExit("Unexpected existing staging tables; no migration applied")
 if bool(tables & {"daily_snapshots","paper_commands"}) and not {"daily_snapshots","paper_commands"} <= tables:
