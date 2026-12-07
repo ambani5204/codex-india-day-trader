@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-07T07:02:57+00:00",
+  "generated_at": "2026-12-07T07:07:59+00:00",
   "days": [
     {
       "date": "2026-12-07",
-      "net_pnl": 286.2,
-      "trades": 1,
-      "wins": 1,
+      "net_pnl": 1332.48,
+      "trades": 2,
+      "wins": 2,
       "losses": 0,
       "win_rate": "100%",
-      "gross_profit": 286.2,
+      "gross_profit": 1332.48,
       "gross_loss": 0.0,
       "strategies": [
         {
@@ -16,6 +16,13 @@
           "trades": 1,
           "wins": 1,
           "pnl": 286.2,
+          "win_rate": "100%"
+        },
+        {
+          "name": "MEAN_REVERSION",
+          "trades": 1,
+          "wins": 1,
+          "pnl": 1046.28,
           "win_rate": "100%"
         }
       ],
@@ -31,19 +38,21 @@
           "11:55",
           65,
           "CLOSED"
+        ],
+        [
+          "12:33",
+          "MEAN_REVERSION",
+          "BFO:SENSEX_83900_2026-12-10_CE",
+          543.52,
+          599.55,
+          "TARGET",
+          1046.28,
+          "12:25",
+          20,
+          "CLOSED"
         ]
       ],
-      "unresolved_positions": [
-        {
-          "strategy": "MEAN_REVERSION",
-          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
-          "entry": 543.52,
-          "time": "12:25",
-          "qty": 20,
-          "sl": 470.05,
-          "tp": 588.52
-        }
-      ],
+      "unresolved_positions": [],
       "opened_trades": 2
     }
   ]

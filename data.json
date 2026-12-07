@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-07T07:02:57+00:00",
+  "generated_at": "2026-12-07T07:07:59+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": 286.2,
-    "gross_pnl": 347.75,
-    "options_charges": 61.55,
-    "pnl_coverage": 1,
-    "trades": 1,
+    "net_pnl": 1332.48,
+    "gross_pnl": 1468.35,
+    "options_charges": 135.87,
+    "pnl_coverage": 2,
+    "trades": 2,
     "win_rate": "100%",
     "trades_zero_reason": null
   },
@@ -18,23 +18,16 @@
       "pnl": 286.2,
       "trades": 1,
       "win": "100%"
+    },
+    {
+      "name": "MEAN_REVERSION",
+      "pnl": 1046.28,
+      "trades": 1,
+      "win": "100%"
     }
   ],
   "signals": [],
-  "open_positions": [
-    {
-      "strategy": "MEAN_REVERSION",
-      "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
-      "entry": 543.52,
-      "sl": 470.05,
-      "tp": 588.52,
-      "qty": 20,
-      "time": "12:25",
-      "status": "OPEN",
-      "ltp": 590.25,
-      "unrealized_pnl": 934.6
-    }
-  ],
+  "open_positions": [],
   "history": [
     [
       "12:15",
@@ -46,6 +39,18 @@
       286.2,
       "11:55",
       65,
+      "CLOSED"
+    ],
+    [
+      "12:33",
+      "MEAN_REVERSION",
+      "BFO:SENSEX_83900_2026-12-10_CE",
+      543.52,
+      599.55,
+      "TARGET",
+      1046.28,
+      "12:25",
+      20,
       "CLOSED"
     ]
   ],
@@ -78,7 +83,7 @@
     {
       "strategy": "MEAN_REVERSION",
       "opens": 1,
-      "closes": 0,
+      "closes": 1,
       "blocked": 0
     }
   ],
