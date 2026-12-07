@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-07T17:36:06",
+  "generated_at": "2026-12-07T23:51:26",
   "week_ending": "2026-12-04",
   "capital": 15000.0,
   "week": {
     "capital": 15000.0,
-    "sessions": 1,
-    "net_pnl": -22475.36,
-    "verdict": "STOP_HIT",
+    "sessions": 0,
+    "net_pnl": 0,
+    "verdict": "NO_DATA",
     "band": {
       "pessimistic": -500.0,
       "expected": 375.0,
@@ -45,13 +45,11 @@
     },
     {
       "date": "2026-12-04",
-      "sessions_found": true,
-      "net_pnl": -22475.36,
-      "trades": 6,
-      "verdict": "STOP_HIT"
+      "sessions_found": false,
+      "net_pnl": 0.0,
+      "trades": 0,
+      "verdict": "NO_DATA"
     }
   ],
-  "per_strategy": {
-    "legacy": -22475.36
-  }
+  "per_strategy": {}
 }
