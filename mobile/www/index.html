@@ -299,6 +299,8 @@
           </tr></thead><tbody id="tradesBody"></tbody></table>
         </div>
         <div id="tradesNote" class="note"></div>
+        <div class="sec">Strategy coverage · separate paper books</div>
+        <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Strategy</th><th>Status</th><th class="r">Signals</th><th class="r">Closed</th><th class="r">Net P&amp;L</th></tr></thead><tbody id="coverageBody"></tbody></table></div>
       </div>
 
       <!-- PERFORMANCE -->
@@ -445,8 +447,24 @@ let _pendStart = null; // pending range start while picking on the calendar
 let _calMonth = null;  // {y,m} shown in the calendar
 
 // ================= RENDER: TODAY =================
+function renderCoverage(d){
+  const body=document.getElementById("coverageBody");if(!body)return;
+  const rows=d.session_date===todayIST()&&Array.isArray(d.strategy_coverage)?d.strategy_coverage:[];
+  const labels={S1_orb:"ORB",S2_supertrend_sma:"ST+SMA",S3_utbot_macd:"UT+MACD",S4_buffer_breakout:"BUFFER",S5_sma_rsi:"SMA+RSI",S6_equity_rsima_scanner:"RSI-MA",S7_reversal_v1:"REVERSAL",S8_ema9_ema15_v2:"EMA9/15",S9_three_candle_v2:"3-CANDLE",EMA9_FIB_V2:"EMA9 FIB",EMA_8_21_CROSS:"EMA8/21",MEAN_REVERSION:"MEAN-REV",OPENING_RANGE_BREAKOUT:"ORB · main",OPENING_RANGE_FAKEOUT:"ORB FAKEOUT",OPENING_RANGE_TRAP:"ORB TRAP"};
+  const statuses={RUNNING:"Running",COMPLETE:"Complete",NOT_SCHEDULED:"Not scheduled",NOT_OBSERVED:"No evidence",AWAITING_DATA:"Awaiting data",RECOVERY_REQUIRED:"Recovery",DATA_ERROR:"Data error",PARTIAL:"Partial",REPORTED:"Reported"};
+  body.replaceChildren();
+  if(!rows.length){const tr=body.insertRow();const td=tr.insertCell();td.colSpan=5;td.textContent="Strategy evidence unavailable";return;}
+  for(const r of rows){
+    if(!Object.prototype.hasOwnProperty.call(labels,r.strategy))continue;
+    const tr=body.insertRow();
+    const number=v=>Number.isFinite(v)?String(v):"—";
+    const values=[labels[r.strategy],statuses[r.status]||"Unknown",number(r.signals),number(r.closed),Number.isFinite(r.net_pnl)?money(r.net_pnl):"—"];
+    values.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i>=2)td.className="r mono";if(i===4&&Number.isFinite(r.net_pnl))td.classList.add(cls(r.net_pnl));});
+  }
+}
 function renderToday(){
   const d = _data || {};
+  renderCoverage(d);
   // open positions
   const list = document.getElementById("openPosList");
   const cnt  = document.getElementById("openPosCount");

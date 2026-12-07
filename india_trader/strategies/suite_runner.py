@@ -15,7 +15,7 @@ from typing import Dict, List, Sequence
 from india_trader.strategies import (buffer_breakout, ema9_ema15, orb, reversal_v1,
                                       rsima_scanner, sma_rsi, supertrend_sma,
                                       three_candle, utbot_macd)
-from india_trader.strategies.common import CLOSE
+from india_trader.strategies.common import CLOSE, OPEN
 from india_trader.strategies.paper_exec import PaperExecutionEngine, RiskParams
 
 # All seven spec strategies now have detectors. Maps strategy key -> signal fn.
@@ -58,6 +58,9 @@ class SuiteRunner:
             key = f"{strat}|{market}"
             start = self._seen.get(key, 0)
             for ev in events[start:]:
+                if ev.action == OPEN:
+                    self.engine._record(ts=now.isoformat(), strategy=strat, underlying=market,
+                                        action="SIGNAL_OBSERVED", signal_time=ev.bar_time)
                 self.engine.on_signal(ev, market, self.risk_by_strategy[strat], now)
             self._seen[key] = len(events)
             risk_tick[f"{strat}|{market}"] = self.risk_by_strategy[strat]

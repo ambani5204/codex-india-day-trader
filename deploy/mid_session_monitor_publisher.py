@@ -54,6 +54,8 @@ def publish_once(session_date: str, token: str, repo: str):
         return
 
     data = build(journal_dir, session_date, public=True)
+    from deploy.strategy_coverage import coverage
+    data["strategy_coverage"] = coverage(session_date, main_feed=data)
     if data["status"] == "NO_SESSION":
         return
 

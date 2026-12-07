@@ -328,8 +328,12 @@ def main():
     ap.add_argument("--out", default="trader/monitor_data.json")
     ap.add_argument("--date", default=None)
     ap.add_argument("--public", action="store_true", help="aggregate only (no per-trade rows)")
+    ap.add_argument("--strategy-report", action="store_true")
     a = ap.parse_args()
     data = build(a.journal_dir, a.date, public=a.public)
+    if a.strategy_report:
+        from deploy.strategy_coverage import coverage
+        data["strategy_coverage"] = coverage(data["session_date"], main_feed=data, include_local=False)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(data, indent=2))
     print(f"wrote {a.out}: status={data['status']} trades={data['day']['trades']} "
