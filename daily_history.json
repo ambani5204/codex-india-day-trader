@@ -1,4 +1,29 @@
 {
-  "generated_at": "2026-12-07T06:21:39+00:00",
-  "days": []
+  "generated_at": "2026-12-07T06:26:42+00:00",
+  "days": [
+    {
+      "date": "2026-12-07",
+      "net_pnl": 0,
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": "\u2014",
+      "gross_profit": 0.0,
+      "gross_loss": 0.0,
+      "strategies": [],
+      "trades_detail": [],
+      "unresolved_positions": [
+        {
+          "strategy": "EMA_8_21_CROSS",
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "entry": 90.75,
+          "time": "11:55",
+          "qty": 65,
+          "sl": 72.59,
+          "tp": 127.96
+        }
+      ],
+      "opened_trades": 1
+    }
+  ]
 }
