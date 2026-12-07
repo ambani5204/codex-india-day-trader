@@ -1,0 +1,51 @@
+name: Audit December 7 strategy evidence (READ ONLY)
+on:
+  push:
+    branches: [audit/strategy-evidence-20261207]
+    paths:
+      - '.github/workflows/audit-strategy-evidence-20261207.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Read allowlisted Firestore strategy summary fields
+        env:
+          FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET }}
+        run: |
+          python -m pip -q install google-auth requests
+          python - <<'PY'
+          import json,os,math
+          from google.oauth2.service_account import Credentials
+          from google.auth.transport.requests import AuthorizedSession
+          creds=Credentials.from_service_account_info(json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET"]),scopes=["https://www.googleapis.com/auth/datastore"])
+          client=AuthorizedSession(creds)
+          day="2026-12-07"
+          base="https://firestore.googleapis.com/v1/projects/stock-market-c5016/databases/(default)/documents/"
+          failed=False
+          for coll in ("ema9_ema15_paper","three_candle_paper","ema9_v2_paper"):
+              for market in ("NIFTY","SENSEX"):
+                  name=day+"_"+market+("_OPTION_BUY" if coll=="ema9_v2_paper" else "")
+                  resp=client.get(base+coll+"/"+name,timeout=25,allow_redirects=False)
+                  if resp.status_code==404:
+                      print("EVIDENCE",json.dumps({"collection":coll,"market":market,"status":"MISSING"}),flush=True);continue
+                  if resp.status_code!=200:
+                      print("EVIDENCE",json.dumps({"collection":coll,"market":market,"http":resp.status_code}),flush=True);failed=True;continue
+                  d=resp.json();fields=d.get("fields",{})
+                  if fields.get("date_ist",{}).get("stringValue")!=day or fields.get("market",{}).get("stringValue")!=market or not str(fields.get("mode",{}).get("stringValue","")).startswith("PAPER_ONLY_"):
+                      print("EVIDENCE",json.dumps({"collection":coll,"market":market,"status":"IDENTITY_MISMATCH"}),flush=True);failed=True;continue
+                  row={"collection":coll,"market":market,"status":fields.get("status",{}).get("stringValue"),"updated":d.get("updateTime")}
+                  for k in ("signals","opened","closed_trades","verified_pnl_trades","blocked_entries","open_positions","unresolved","data_errors","net_pnl_inr"):
+                      v=fields.get(k,{})
+                      try:
+                          n=float(v.get("doubleValue",v.get("integerValue","nan")))
+                          row[k]=n if math.isfinite(n) else None
+                      except (TypeError,ValueError):row[k]=None
+                  print("EVIDENCE",json.dumps(row),flush=True)
+          if failed:raise SystemExit("One or more reads could not be verified")
+          PY
