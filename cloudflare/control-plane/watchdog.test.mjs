@@ -13,8 +13,14 @@ test("missing, unknown, stale, active not proof of execution",()=>{
 test("tick idempotency and read-only network calls",async()=>{
  const rows=new Map(),calls=[];
  const db={prepare(sql){assert.match(sql,/ON CONFLICT\(scheduled_at\) DO NOTHING/);return {bind(...a){return {async run(){if(!rows.has(a[0]))rows.set(a[0],a);}};}};}};
- const fetcher=async(url,opt)=>{calls.push(url);assert.equal(opt.method,undefined);return {ok:true,json:async()=>url.includes("api.github.com")?{workflow_runs:[run]}:fresh};};
+ const fetcher=async(url,opt)=>{calls.push(url);assert.equal(opt.method,undefined);assert.equal(opt.redirect,"manual");return {ok:true,json:async()=>url.includes("api.github.com")?{workflow_runs:[run]}:fresh};};
  await observeMarket(now,db,fetcher,now);await observeMarket(now,db,fetcher,now);
  assert.equal(rows.size,1);assert.equal(calls.length,4);
  await observeMarket(now-3600000,db,fetcher,now);assert.equal(calls.length,4);
+});
+
+test("redirect responses remain unknown, never followed",async()=>{
+ const rows=[];const db={prepare(){return {bind(...a){return {async run(){rows.push(a);}};}};}};
+ const fetcher=async(url,opt)=>{assert.equal(opt.redirect,"manual");return {status:302,ok:false,json:async()=>{throw Error("must not read redirect");}};};
+ await observeMarket(now,db,fetcher,now);assert.equal(rows[0][3],"WORKFLOW_UNKNOWN");assert.equal(rows[0][5],null);
 });

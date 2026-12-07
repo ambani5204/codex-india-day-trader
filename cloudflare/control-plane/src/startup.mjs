@@ -6,7 +6,7 @@ const GUARD="bc009fbb245427b4f56c3b6d2b82bcaeeab9fb9c";
 const PILOT_DATE="2026-12-08";
 const headers=token=>({"User-Agent":"Algobani-Startup/1.0","Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"});
 async function read(fetcher,url,h){
- const r=await fetcher(url,{headers:h,redirect:"error",signal:AbortSignal.timeout(10000)});
+ const r=await fetcher(url,{headers:h,redirect:"manual",signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error("READ_FAILED");
  return r.json();
 }
@@ -38,7 +38,7 @@ export async function recoverMissedStart(scheduled,env,fetcher=fetch,now=Date.no
  if(claim?.meta?.changes!==1)return "ALREADY_CLAIMED";
  let outcome="DISPATCH_UNCERTAIN",status=null;
  try{
-  const r=await fetcher(API+"/actions/workflows/"+SPLIT+"/dispatches",{method:"POST",headers:{...headers(token),"Content-Type":"application/json"},body:JSON.stringify({ref:"main"}),redirect:"error",signal:AbortSignal.timeout(10000)});
+  const r=await fetcher(API+"/actions/workflows/"+SPLIT+"/dispatches",{method:"POST",headers:{...headers(token),"Content-Type":"application/json"},body:JSON.stringify({ref:"main"}),redirect:"manual",signal:AbortSignal.timeout(10000)});
   status=r.status;
   outcome=status===204||status===200?"DISPATCH_ACCEPTED_NOT_EXECUTION": "DISPATCH_REJECTED_OR_UNCERTAIN";
  }catch{}

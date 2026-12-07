@@ -6,7 +6,7 @@ function fixture({previous=feed,runs=[],guard="bc009fbb245427b4f56c3b6d2b82bcaee
  const claims=new Set(),outcomes=[],calls=[];
  const DB={prepare(sql){return {bind(...a){return {first:async()=>claims.has(a[0])?{market_date:a[0]}:null,run:async()=>{if(sql.includes("INSERT INTO startup_claims")){if(claims.has(a[0]))return {meta:{changes:0}};claims.add(a[0]);return {meta:{changes:1}};}outcomes.push(a);return {meta:{changes:1}};}};}};}};
  const fetcher=async(url,opt)=>{
-  calls.push({url,method:opt.method??"GET"});
+  calls.push({url,method:opt.method??"GET"});assert.equal(opt.redirect,"manual");
   if(url.includes("raw.githubusercontent.com")){assert.equal(opt.headers.Authorization,undefined);return {ok:true,json:async()=>previous};}
   if(opt.method==="POST"){assert.equal(JSON.parse(opt.body).ref,"main");if(failPost)throw Error("timeout");return {status:204};}
   return {ok:true,json:async()=>url.includes("/git/ref/")?{object:{sha:guard}}:{total_count:runs.length,workflow_runs:runs}};

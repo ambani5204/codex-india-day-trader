@@ -25,10 +25,10 @@ export function classify(now,runs,feed){
 }
 async function getJson(fetcher,url){
  try{
-  const r=await fetcher(url,{headers:{"User-Agent":"Algobani-Cloudflare-Watchdog/1.0","Accept":"application/json","Cache-Control":"no-cache"},redirect:"error",signal:AbortSignal.timeout(10000)});
-  if(!r.ok)return null;
+  const r=await fetcher(url,{headers:{"User-Agent":"Algobani-Cloudflare-Watchdog/1.0","Accept":"application/json","Cache-Control":"no-cache"},redirect:"manual",signal:AbortSignal.timeout(10000)});
+  if(!r.ok){console.log("WATCHDOG_UPSTREAM_HTTP",url.startsWith(API)?"WORKFLOW":"FEED",r.status);return null;}
   return await r.json();
- }catch{return null;}
+ }catch(e){console.log("WATCHDOG_UPSTREAM_ERROR",url.startsWith(API)?"WORKFLOW":"FEED",e?.name??"Error");return null;}
 }
 export async function observeMarket(scheduled,db,fetcher=fetch,now=Date.now()){
  const t=marketTime(now),tick=marketTime(scheduled);
