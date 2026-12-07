@@ -1,0 +1,60 @@
+name: Observed option journal calibration (RESEARCH ONLY)
+on:
+  push:
+    branches: [fix/executed-strategies-training-20261207]
+    paths:
+      - 'deploy/journal_calibration.py'
+      - '.github/workflows/journal-calibration.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '15 17 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: observed-journal-calibration
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Offline research safety tests
+        run: python -m unittest discover -s tests -p 'test_journal_calibration.py' -v
+      - name: Read private journal snapshot without publishing raw data
+        env:
+          JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$JOURNAL_REPO_TOKEN"
+          export GIT_TERMINAL_PROMPT=0
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$JOURNAL_REPO_TOKEN" | base64 -w0)"
+          echo "::add-mask::${GIT_CONFIG_VALUE_0}"
+          git init -q "$RUNNER_TEMP/journal-source"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            SOURCE=7a809a6d47de4c69a7476f1687baa2dc4a78099d
+          else
+            SOURCE=main
+          fi
+          git -C "$RUNNER_TEMP/journal-source" fetch --depth=1 https://github.com/ambani5204/codex-trading-journals.git "$SOURCE"
+          git -C "$RUNNER_TEMP/journal-source" checkout -q --detach FETCH_HEAD
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 JOURNAL_REPO_TOKEN
+          SHA=$(git -C "$RUNNER_TEMP/journal-source" rev-parse HEAD)
+          if [ "$GITHUB_EVENT_NAME" = push ]; then test "$SHA" = "$SOURCE"; fi
+          python -m deploy.journal_calibration --archive "$RUNNER_TEMP/journal-source" --source "$SHA" --out "$RUNNER_TEMP/calibration.json"
+          echo "Pinned journal source: $SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Observational calibration only; no strategy promotion." >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve aggregate research evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-calibration-aggregate
+          path: ${{ runner.temp }}/calibration.json
+          if-no-files-found: error
+          retention-days: 30
