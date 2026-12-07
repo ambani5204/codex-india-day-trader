@@ -74,6 +74,10 @@
     "CHG-20261207-1106": {
       "kind": "git-only",
       "commit": "5107df9d6a4a48ea0cdd1ea2524c80add0a5239a"
+    },
+    "CHG-20261207-1205": {
+      "kind": "git-only",
+      "commit": "6c82b446393ccc02242854ca94846b992f1c4125"
     }
   }
 }
