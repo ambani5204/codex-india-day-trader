@@ -1,28 +1,39 @@
 {
-  "generated_at": "2026-12-07T06:41:50+00:00",
+  "generated_at": "2026-12-07T06:46:53+00:00",
   "days": [
     {
       "date": "2026-12-07",
-      "net_pnl": 0,
-      "trades": 0,
-      "wins": 0,
+      "net_pnl": 286.2,
+      "trades": 1,
+      "wins": 1,
       "losses": 0,
-      "win_rate": "\u2014",
-      "gross_profit": 0.0,
+      "win_rate": "100%",
+      "gross_profit": 286.2,
       "gross_loss": 0.0,
-      "strategies": [],
-      "trades_detail": [],
-      "unresolved_positions": [
+      "strategies": [
         {
-          "strategy": "EMA_8_21_CROSS",
-          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
-          "entry": 90.75,
-          "time": "11:55",
-          "qty": 65,
-          "sl": 72.59,
-          "tp": 127.96
+          "name": "EMA_8_21_CROSS",
+          "trades": 1,
+          "wins": 1,
+          "pnl": 286.2,
+          "win_rate": "100%"
         }
       ],
+      "trades_detail": [
+        [
+          "12:15",
+          "EMA_8_21_CROSS",
+          "NFO:NIFTY_25750_2026-12-08_PE",
+          90.75,
+          96.1,
+          "MANDATORY_EOD_EXIT",
+          286.2,
+          "11:55",
+          65,
+          "CLOSED"
+        ]
+      ],
+      "unresolved_positions": [],
       "opened_trades": 1
     }
   ]

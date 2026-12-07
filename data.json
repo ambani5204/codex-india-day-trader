@@ -1,34 +1,41 @@
 {
-  "generated_at": "2026-12-07T06:41:50+00:00",
+  "generated_at": "2026-12-07T06:46:53+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": 0,
-    "gross_pnl": null,
-    "options_charges": null,
-    "pnl_coverage": 0,
-    "trades": 0,
-    "win_rate": "\u2014",
+    "net_pnl": 286.2,
+    "gross_pnl": 347.75,
+    "options_charges": 61.55,
+    "pnl_coverage": 1,
+    "trades": 1,
+    "win_rate": "100%",
     "trades_zero_reason": null
   },
-  "strategies": [],
-  "signals": [],
-  "open_positions": [
+  "strategies": [
     {
-      "strategy": "EMA_8_21_CROSS",
-      "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
-      "entry": 90.75,
-      "sl": 72.59,
-      "tp": 127.96,
-      "qty": 65,
-      "time": "11:55",
-      "status": "OPEN",
-      "ltp": 91.45,
-      "unrealized_pnl": 45.5
+      "name": "EMA_8_21_CROSS",
+      "pnl": 286.2,
+      "trades": 1,
+      "win": "100%"
     }
   ],
-  "history": [],
+  "signals": [],
+  "open_positions": [],
+  "history": [
+    [
+      "12:15",
+      "EMA_8_21_CROSS",
+      "NFO:NIFTY_25750_2026-12-08_PE",
+      90.75,
+      96.1,
+      "MANDATORY_EOD_EXIT",
+      286.2,
+      "11:55",
+      65,
+      "CLOSED"
+    ]
+  ],
   "signals_by_strategy": [
     {
       "strategy": "EMA_8_21_CROSS",
@@ -44,7 +51,7 @@
     {
       "strategy": "EMA_8_21_CROSS",
       "opens": 1,
-      "closes": 0,
+      "closes": 1,
       "blocked": 1
     }
   ],
