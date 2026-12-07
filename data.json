@@ -1,23 +1,23 @@
 {
-  "generated_at": "2026-12-07T09:18:55+00:00",
+  "generated_at": "2026-12-07T09:23:57+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": 1332.48,
-    "gross_pnl": 1468.35,
-    "options_charges": 135.87,
-    "pnl_coverage": 2,
-    "trades": 2,
-    "win_rate": "100%",
+    "net_pnl": -1196.68,
+    "gross_pnl": -935.6,
+    "options_charges": 261.08,
+    "pnl_coverage": 4,
+    "trades": 4,
+    "win_rate": "50%",
     "trades_zero_reason": null
   },
   "strategies": [
     {
       "name": "EMA_8_21_CROSS",
-      "pnl": 286.2,
-      "trades": 1,
-      "win": "100%"
+      "pnl": -2242.96,
+      "trades": 3,
+      "win": "33%"
     },
     {
       "name": "MEAN_REVERSION",
@@ -27,32 +27,7 @@
     }
   ],
   "signals": [],
-  "open_positions": [
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
-      "entry": 82.24,
-      "sl": 70.5,
-      "tp": 104.7,
-      "qty": 65,
-      "time": "13:50",
-      "status": "OPEN",
-      "ltp": 61.75,
-      "unrealized_pnl": -1331.85
-    },
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
-      "entry": 503.9,
-      "sl": 444.41,
-      "tp": 614.02,
-      "qty": 20,
-      "time": "14:25",
-      "status": "OPEN",
-      "ltp": 466.6,
-      "unrealized_pnl": -746.0
-    }
-  ],
+  "open_positions": [],
   "history": [
     [
       "12:15",
@@ -67,6 +42,18 @@
       "CLOSED"
     ],
     [
+      "14:49",
+      "EMA_8_21_CROSS",
+      "NFO:NIFTY_25750_2026-12-08_PE",
+      82.24,
+      65.97,
+      "STOP",
+      -1115.02,
+      "13:50",
+      65,
+      "CLOSED"
+    ],
+    [
       "12:33",
       "MEAN_REVERSION",
       "BFO:SENSEX_83900_2026-12-10_CE",
@@ -75,6 +62,18 @@
       "TARGET",
       1046.28,
       "12:25",
+      20,
+      "CLOSED"
+    ],
+    [
+      "14:49",
+      "EMA_8_21_CROSS",
+      "BFO:SENSEX_84000_2026-12-10_PE",
+      503.9,
+      436.58,
+      "STOP",
+      -1414.14,
+      "14:25",
       20,
       "CLOSED"
     ]
@@ -102,7 +101,7 @@
     {
       "strategy": "EMA_8_21_CROSS",
       "opens": 3,
-      "closes": 1,
+      "closes": 3,
       "blocked": 3
     },
     {

@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-12-07T09:18:55+00:00",
+  "generated_at": "2026-12-07T09:23:57+00:00",
   "days": [
     {
       "date": "2026-12-07",
-      "net_pnl": 1332.48,
-      "trades": 2,
+      "net_pnl": -1196.68,
+      "trades": 4,
       "wins": 2,
-      "losses": 0,
-      "win_rate": "100%",
+      "losses": 2,
+      "win_rate": "50%",
       "gross_profit": 1332.48,
-      "gross_loss": 0.0,
+      "gross_loss": 2529.16,
       "strategies": [
         {
           "name": "EMA_8_21_CROSS",
-          "trades": 1,
+          "trades": 3,
           "wins": 1,
-          "pnl": 286.2,
-          "win_rate": "100%"
+          "pnl": -2242.96,
+          "win_rate": "33%"
         },
         {
           "name": "MEAN_REVERSION",
@@ -40,6 +40,18 @@
           "CLOSED"
         ],
         [
+          "14:49",
+          "EMA_8_21_CROSS",
+          "NFO:NIFTY_25750_2026-12-08_PE",
+          82.24,
+          65.97,
+          "STOP",
+          -1115.02,
+          "13:50",
+          65,
+          "CLOSED"
+        ],
+        [
           "12:33",
           "MEAN_REVERSION",
           "BFO:SENSEX_83900_2026-12-10_CE",
@@ -50,28 +62,21 @@
           "12:25",
           20,
           "CLOSED"
+        ],
+        [
+          "14:49",
+          "EMA_8_21_CROSS",
+          "BFO:SENSEX_84000_2026-12-10_PE",
+          503.9,
+          436.58,
+          "STOP",
+          -1414.14,
+          "14:25",
+          20,
+          "CLOSED"
         ]
       ],
-      "unresolved_positions": [
-        {
-          "strategy": "EMA_8_21_CROSS",
-          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
-          "entry": 82.24,
-          "time": "13:50",
-          "qty": 65,
-          "sl": 70.5,
-          "tp": 104.7
-        },
-        {
-          "strategy": "EMA_8_21_CROSS",
-          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
-          "entry": 503.9,
-          "time": "14:25",
-          "qty": 20,
-          "sl": 444.41,
-          "tp": 614.02
-        }
-      ],
+      "unresolved_positions": [],
       "opened_trades": 4
     }
   ]
