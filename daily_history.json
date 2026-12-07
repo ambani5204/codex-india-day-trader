@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T08:18:32+00:00",
+  "generated_at": "2026-12-07T08:23:34+00:00",
   "days": [
     {
       "date": "2026-12-07",
@@ -52,8 +52,18 @@
           "CLOSED"
         ]
       ],
-      "unresolved_positions": [],
-      "opened_trades": 2
+      "unresolved_positions": [
+        {
+          "strategy": "EMA_8_21_CROSS",
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "entry": 82.24,
+          "time": "13:50",
+          "qty": 65,
+          "sl": 70.5,
+          "tp": 104.7
+        }
+      ],
+      "opened_trades": 3
     }
   ]
 }

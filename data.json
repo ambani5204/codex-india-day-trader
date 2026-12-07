@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T08:18:32+00:00",
+  "generated_at": "2026-12-07T08:23:34+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
@@ -27,7 +27,20 @@
     }
   ],
   "signals": [],
-  "open_positions": [],
+  "open_positions": [
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+      "entry": 82.24,
+      "sl": 70.5,
+      "tp": 104.7,
+      "qty": 65,
+      "time": "13:50",
+      "status": "OPEN",
+      "ltp": 76.75,
+      "unrealized_pnl": -356.85
+    }
+  ],
   "history": [
     [
       "12:15",
@@ -57,7 +70,7 @@
   "signals_by_strategy": [
     {
       "strategy": "EMA_8_21_CROSS",
-      "count": 3,
+      "count": 4,
       "markets": [
         "NIFTY",
         "SENSEX"
@@ -76,7 +89,7 @@
   "orders_by_strategy": [
     {
       "strategy": "EMA_8_21_CROSS",
-      "opens": 1,
+      "opens": 2,
       "closes": 1,
       "blocked": 3
     },
