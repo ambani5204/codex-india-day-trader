@@ -1,0 +1,13 @@
+name: Cloudflare startup credential canary (NO TRADING)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canary:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm authenticated dispatch without trading
+        run: echo "ALGOBANI_CLOUDFLARE_CANARY_OK_NO_TRADING"
