@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T06:16:37+00:00",
+  "generated_at": "2026-12-07T06:21:39+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
@@ -16,7 +16,23 @@
   "signals": [],
   "open_positions": [],
   "history": [],
-  "signals_by_strategy": [],
-  "orders_by_strategy": [],
+  "signals_by_strategy": [
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "count": 1,
+      "markets": [
+        "SENSEX"
+      ],
+      "last_hhmm": "11:50"
+    }
+  ],
+  "orders_by_strategy": [
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "opens": 0,
+      "closes": 0,
+      "blocked": 1
+    }
+  ],
   "detail_private": false
 }
