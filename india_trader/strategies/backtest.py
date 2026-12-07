@@ -61,7 +61,7 @@ def run_session(detector_signals: List[SignalEvent], bars: Sequence, provider,
     """Replay one session: feed signals at their bars, tick the engine each bar."""
     eng = PaperExecutionEngine(provider, square_off_ist)
     key = f"{detector_signals[0].strategy}|{underlying}" if detector_signals else None
-    if risk.day_max_loss is not None or risk.day_max_profit is not None:
+    if detector_signals and (risk.day_max_loss is not None or risk.day_max_profit is not None):
         eng.set_day_caps(detector_signals[0].strategy, underlying,
                          risk.day_max_loss, risk.day_max_profit)
     sig_by_time: Dict[str, List[SignalEvent]] = {}
@@ -70,17 +70,13 @@ def run_session(detector_signals: List[SignalEvent], bars: Sequence, provider,
     risk_by = {f"{s.strategy}|{underlying}": risk for s in detector_signals}
     for b in sorted(bars, key=lambda x: x.time):
         now = b.time
+        if now.time() > eng.square_off:
+            break
         if hasattr(provider, "set"):
             provider.set(b.close, now)
         for s in sig_by_time.get(b.time.isoformat(), []):
             eng.on_signal(s, underlying, risk, now)
         eng.on_tick(now, risk_by)
-    # force EOD close at the last bar's session end
-    if bars:
-        last = sorted(bars, key=lambda x: x.time)[-1].time
-        eod = last.replace(hour=int(square_off_ist[:2]), minute=int(square_off_ist[2:]),
-                           second=0, microsecond=0)
-        if hasattr(provider, "set"):
-            provider.set(sorted(bars, key=lambda x: x.time)[-1].close, eod)
-        eng.on_tick(eod, risk_by)
+    # No invented EOD quote: a missing cutoff bar cannot be replaced by a later price.
+    # Open positions on an incomplete replay are not counted as closed trades.
     return [a for a in eng.audit if a["action"] == "CLOSE"]
