@@ -1,0 +1,40 @@
+name: Extend verified Cloudflare staging history
+on:
+  push:
+    branches: [fix/cloudflare-free-control-plane]
+    paths:
+      - '.github/workflows/cloudflare-history-extend.yml'
+      - 'deploy/cloudflare_history_extend.py'
+      - 'tests/test_cloudflare_history_extend.py'
+permissions:
+  contents: read
+concurrency:
+  group: algobani-cloudflare-staging
+  cancel-in-progress: false
+jobs:
+  extend:
+    if: github.ref == 'refs/heads/fix/cloudflare-free-control-plane'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test append-only import
+        run: python -m unittest discover -s tests -p test_cloudflare_history_extend.py -v
+      - name: Reconcile pinned six-date archive
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/monitor-data
+          blob=$(git rev-parse FETCH_HEAD:archived_history.json)
+          test "$blob" = f1c8ddf7055929fbed9b281b16326e92f08986ec
+          git show FETCH_HEAD:archived_history.json > "$RUNNER_TEMP/archived_history.json"
+          node deploy/cloudflare_history_projection.mjs "$RUNNER_TEMP/archived_history.json" "$blob" "$RUNNER_TEMP/extended_history.json"
+      - name: Append missing records and verify readback
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python deploy/cloudflare_history_extend.py "$RUNNER_TEMP/extended_history.json"
