@@ -26,7 +26,7 @@ class Archive(unittest.TestCase):
 const assert=require('node:assert/strict');
 const old={date:'2026-12-03',trades:2,net_pnl:-581.32,strategies:[{trades:2}],trades_detail:[[1],[2]]};
 let _fg={sessions:[{date:old.date,trades:2,net_pnl:-581.32},{date:'2026-12-02',trades:1,net_pnl:20}]};
-let _archive={days:[old]},_data=null;
+let _archive={days:[old]},_data=null,_cloudDays=[];
 function histDays(){return [];} function todayIST(){return '2026-12-04';}
 assert.equal(allDays().length,2);
 assert.equal(allDays().find(x=>x.date===old.date).trades_detail.length,2);

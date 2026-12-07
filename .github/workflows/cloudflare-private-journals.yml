@@ -1,0 +1,32 @@
+name: Mirror private paper journals to Cloudflare
+on:
+  push:
+    branches: [fix/cloudflare-free-control-plane]
+    paths:
+      - 'deploy/cloudflare_private_journal_mirror.py'
+      - 'tests/test_cloudflare_private_journal_mirror.py'
+      - '.github/workflows/cloudflare-private-journals.yml'
+permissions:
+  contents: read
+concurrency:
+  group: algobani-private-journal-mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/fix/cloudflare-free-control-plane'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline archive and monitor regression
+        run: |
+          python -m unittest discover -s tests -p 'test_cloudflare_private_journal_mirror.py'
+          python -m unittest discover -s tests -p 'test_monitor_range_archive.py'
+      - name: Mirror pinned private journals and verify exact bytes
+        env:
+          JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python deploy/cloudflare_private_journal_mirror.py

@@ -1,0 +1,60 @@
+name: Build isolated Cloudflare preview APK
+on:
+  push:
+    branches: [fix/cloudflare-free-control-plane]
+    paths:
+      - 'mobile/www/**'
+      - 'tests/test_cloudflare_mobile.cjs'
+      - '.github/workflows/build-cloudflare-preview.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate read-only connector and app JavaScript
+        run: |
+          node --test tests/test_cloudflare_mobile.cjs
+          python - <<'PY'
+          import re,pathlib
+          html=pathlib.Path("mobile/www/index.html").read_text()
+          blocks=re.findall(r"<script>(.*?)</script>",html,re.S)
+          assert len(blocks)==1
+          pathlib.Path("/tmp/algobani-preview.js").write_text(blocks[0])
+          assert 'btn.disabled=true' in html
+          PY
+          node --check /tmp/algobani-preview.js
+      - name: Assemble separate staging APK
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
+          npx --yes cap init "Algobani Cloudflare Preview" com.algobani.monitor.staging --web-dir www
+          npx --yes cap add android
+          dest=android/app/src/main/java/com/algobani/monitor/staging
+          mkdir -p "$dest"
+          for f in android-template/*.java; do sed 's/package com.algobani.monitor;/package com.algobani.monitor.staging;/' "$f" > "$dest/$(basename "$f")"; done
+          cd android
+          ./gradlew --no-daemon assembleDebug
+      - name: Copy APK and record hash
+        run: |
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk algobani-cloudflare-preview.apk
+          sha256sum algobani-cloudflare-preview.apk > algobani-cloudflare-preview.sha256
+          cat algobani-cloudflare-preview.sha256 >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: algobani-cloudflare-preview
+          path: |
+            algobani-cloudflare-preview.apk
+            algobani-cloudflare-preview.sha256
+          if-no-files-found: error

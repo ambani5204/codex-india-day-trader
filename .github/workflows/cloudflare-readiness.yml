@@ -1,0 +1,64 @@
+name: Verify Cloudflare operational readiness
+on:
+  push:
+    branches: [fix/cloudflare-free-control-plane]
+    paths:
+      - '.github/workflows/cloudflare-readiness.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Read Cloudflare scheduler and storage evidence without mutation
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error,urllib.parse,time,datetime
+          acc=os.environ["CLOUDFLARE_ACCOUNT_ID"]; token=os.environ["CLOUDFLARE_API_TOKEN"]
+          base=f"https://api.cloudflare.com/client/v4/accounts/{acc}"
+          def call(path,body=None):
+              req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","User-Agent":"AlgobaniReadiness/1.0"},data=None if body is None else json.dumps(body).encode())
+              with urllib.request.urlopen(req,timeout=20) as r: doc=json.load(r)
+              if not doc.get("success"): raise RuntimeError("Cloudflare read failed")
+              return doc["result"]
+          dbs=call("/d1/database?per_page=100")
+          if isinstance(dbs,dict): dbs=dbs.get("databases",[])
+          match=[d for d in dbs if d.get("name")=="algobani-paper-staging"]
+          if len(match)!=1: raise RuntimeError("Expected staging database uniquely")
+          uid=match[0]["uuid"]
+          def query(sql):
+              assert sql.startswith("SELECT ")
+              rows=call("/d1/database/"+uid+"/query",{"sql":sql})
+              if len(rows)!=1 or not rows[0].get("success"): raise RuntimeError("Read-only query failed")
+              return rows[0]["results"]
+          schema=query("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
+          print("DATABASE_TABLES",json.dumps(schema))
+          obs=query("SELECT market_date,status,workflow_status,feed_date,feed_age_seconds,scheduled_at FROM scheduler_observations ORDER BY scheduled_at DESC LIMIT 5")
+          print("SCHEDULER_OBSERVATIONS",json.dumps(obs))
+          print("STARTUP_CLAIM_COUNT",query("SELECT COUNT(*) AS count FROM startup_claims"))
+          try:
+              secrets=call("/workers/scripts/algobani-paper-staging/secrets")
+              print("STARTUP_CREDENTIAL_PRESENT",any(s.get("name")=="GITHUB_STARTUP_TOKEN" for s in secrets))
+              print("REPORT_CREDENTIAL_PRESENT",any(s.get("name")=="REPORT_TOKEN" for s in secrets))
+          except urllib.error.HTTPError as e:
+              print("CREDENTIAL_PRESENCE_UNKNOWN_HTTP",e.code)
+          print("REPORT_DATES",query("SELECT session_date,COUNT(*) AS snapshots FROM daily_snapshots GROUP BY session_date ORDER BY session_date"))
+          deployed=int(datetime.datetime.fromisoformat("2026-12-07T06:34:20+00:00").timestamp()*1000)
+          valid=False
+          for i in range(13):
+              rows=query("SELECT market_date,status,workflow_status,feed_date,feed_age_seconds,scheduled_at FROM scheduler_observations ORDER BY scheduled_at DESC LIMIT 1")
+              row=rows[0] if rows else {}
+              valid=(row.get("scheduled_at",0)>deployed and row.get("market_date")=="2026-12-07" and row.get("feed_date")=="2026-12-07" and row.get("workflow_status")=="in_progress" and row.get("status")=="RUN_OBSERVED_FEED_FRESH")
+              canary=query("SELECT test_date,outcome,http_status FROM startup_canary_outcomes WHERE test_date='2026-12-07'")
+              accepted=any(c.get("outcome")=="CANARY_ACCEPTED" and c.get("http_status") in (200,204) for c in canary)
+              print("CANARY_OUTCOME",json.dumps(canary),"accepted",accepted)
+              print("POST_FIX_RUNTIME",json.dumps(row),"verified",valid)
+              if valid and accepted: break
+              if i<12: time.sleep(25)
+          if not valid or not accepted: raise RuntimeError("Current-day observation or canary acceptance not yet verified")
+          print("READINESS_READ_ONLY_COMPLETE")
+          PY
