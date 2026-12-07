@@ -80,7 +80,7 @@ fi
 SUITE_STATUS=0
 SUITE_PID=""
 if [ "${RUN_STRATEGY_SUITE:-0}" = "1" ]; then
-  python -m india_trader.strategies.suite_live_sidecar &
+  ALGOBANI_EXCLUDE_DEDICATED=1 python -m india_trader.strategies.suite_live_sidecar &
   SUITE_PID=$!
 fi
 

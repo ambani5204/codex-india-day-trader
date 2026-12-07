@@ -47,11 +47,13 @@ def run():
                         if not past:raise UpstoxError("No previous session")
                         d=max(b.time.date() for b in past)
                         previous[market]=[b for b in past if b.time.date()==d]
+                    event(journal,event="STRATEGY_SCAN",market=market,time=now.isoformat())
                     if market not in done and market not in positions:
                         status,signal,stages=test_day(bars,previous[market],market,now.date(),2.,live_prefix=True)
                         if status=="OPEN_SIGNAL":
                             signal_time=dt.datetime.fromisoformat(signal["entry_time"])
                             if 0<=(now-signal_time).total_seconds()<=90:
+                                event(journal,event="INDEX_SIGNAL",market=market,time=now.isoformat())
                                 direction="BUY" if signal["side"]==1 else "SELL"
                                 contract=select_atm(records,market,direction,bars[-1].close,now.date())
                                 q=api.full_quote(contract["instrument_key"])

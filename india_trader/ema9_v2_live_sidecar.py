@@ -32,6 +32,7 @@ def run_market(market, api, records, now, positions, finished, events, prior_cac
     last_day=prev[-1].time.date()
     prior=[b for b in prev if b.time.date()==last_day]
     if not prior:return
+    events.append({"event":"STRATEGY_SCAN","market":market,"time":now.isoformat()})
     signal=signals(bars,prior,rr=3.0)
     if signal and market not in finished and not any(k[0]==market for k in positions):
         s=signal[0]
@@ -52,7 +53,7 @@ def run_market(market, api, records, now, positions, finished, events, prior_cac
                         "entry":q.ask,"direction":direction,"time":now.isoformat()}
                     events.append({"event":"OPTION_PAPER_OPEN","market":market,"time":now.isoformat(),
                                    "track":"OPTION_BUY","strategy":"EMA9_FIB_V2",
-                                   "symbol":contract["symbol"],"premium":q.ask})
+                                   "symbol":contract["symbol"],"premium":q.ask,"quantity":contract["lot_size"]})
             except (UpstoxError,ValueError,KeyError) as exc:
                 events.append({"event":"OPTION_ENTRY_BLOCKED","market":market,
                                "time":now.isoformat(),"reason":type(exc).__name__})

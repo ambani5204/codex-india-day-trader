@@ -29,6 +29,11 @@ jobs:
         env:
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
         run: python -m deploy.private_journal_restore --and-previous || echo "no journals to restore"
+      - name: Restore private strategy journals for reporting only
+        continue-on-error: true
+        env:
+          JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+        run: python -m deploy.strategy_journal_archive --restore --and-previous
       - name: Build public aggregate data.json + goal_check + weekly_report
         run: |
           set -e
@@ -43,7 +48,7 @@ jobs:
           else
             DATE_ARG=""
           fi
-          python -m deploy.monitor_feed --journal-dir "$DIR" --public $DATE_ARG --out data.json
+          python -m deploy.monitor_feed --journal-dir "$DIR" --public --strategy-report $DATE_ARG --out data.json
           python -m deploy.daily_history --journal-dir "$DIR" --out daily_history.json
           python -m deploy.daily_goal_check --journal-dir "$DIR" $DATE_ARG --out goal_check.json
           python -m deploy.weekly_report --journal-dir "$DIR" --out weekly_report.json

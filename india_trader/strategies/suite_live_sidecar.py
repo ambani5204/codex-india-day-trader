@@ -104,6 +104,8 @@ def run():
     api = UpstoxReader()
     records = load_today_master("trader/upstox_instruments.json", now.date())
     enabled = resolve_enabled(os.environ.get("ALGOBANI_ENABLE_STRATEGIES", "ALL"))
+    if os.environ.get("ALGOBANI_EXCLUDE_DEDICATED") == "1":
+        enabled = [s for s in enabled if s not in ("S8_ema9_ema15_v2", "S9_three_candle_v2")]
     # Capital gate: OFF by default for paper research — owner's rule, so no
     # strategy is ever blocked from firing its signal during the 60-session
     # proof window (CHG-20261201-1200). Opt in for real-money runs by setting
@@ -133,7 +135,7 @@ def run():
                             "market": "BOTH",
                             "capital": capital if capital > 0 else "UNCAPPED_PAPER_RESEARCH",
                             "mode": "PAPER_ONLY_NO_ORDERS",
-                            "enabled": enabled, "timestamp": now.isoformat()}) + "\n")
+                            "enabled": enabled, "signal_observation_version": 1, "timestamp": now.isoformat()}) + "\n")
         f.flush()
         while dt.datetime.now(IST).time() < end:
             now = dt.datetime.now(IST)
@@ -141,12 +143,14 @@ def run():
                 try:
                     raw = api.candles(INDICES[market])
                 except UpstoxError:
+                    f.write(json.dumps({"event":"DATA_ERROR","market":market,"timestamp":now.isoformat()})+"\n"); f.flush()
                     continue
                 bars = sorted((b for b in raw if b.time.date() == now.date()
                                and b.time + dt.timedelta(minutes=5) <= now), key=lambda b: b.time)
                 if len(bars) < 21 or last.get(market) == bars[-1].time:
                     continue
                 last[market] = bars[-1].time
+                f.write(json.dumps({"event":"STRATEGY_SCAN","market":market,"timestamp":now.isoformat()})+"\n"); f.flush()
                 suite.step(market, bars, now)
             if now.time() >= flat:
                 suite.close_all(now)

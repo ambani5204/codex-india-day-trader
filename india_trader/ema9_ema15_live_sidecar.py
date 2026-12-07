@@ -42,6 +42,7 @@ def run():
                     # Evaluate signals on completed bars; use only the next forming bar OPEN for entry.
                     if last_processed.get(market)==latest.time:continue
                     last_processed[market]=latest.time
+                    emit(f,event="STRATEGY_SCAN",market=market,time=now.isoformat())
                     if market in positions:
                         pos=positions[market]
                         event,state=advance(pos["index"],latest)

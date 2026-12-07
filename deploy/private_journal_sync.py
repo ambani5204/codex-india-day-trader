@@ -91,6 +91,8 @@ def main():
         call("/repos/" + DEST + "/contents/" + encoded, token, "PUT", payload)
         saved += 1
     print("Uploaded", saved, "journal file(s) to verified private repository")
+    from deploy.strategy_journal_archive import sync_sidecars
+    sync_sidecars(today, token, call, DEST)
 
 
 if __name__ == "__main__":
