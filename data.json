@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T07:58:24+00:00",
+  "generated_at": "2026-12-07T08:03:26+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
@@ -78,7 +78,7 @@
       "strategy": "EMA_8_21_CROSS",
       "opens": 1,
       "closes": 1,
-      "blocked": 2
+      "blocked": 3
     },
     {
       "strategy": "MEAN_REVERSION",
