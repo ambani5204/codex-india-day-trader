@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Read Cloudflare scheduler and storage evidence without mutation
         env:
@@ -17,7 +17,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           python - <<'PY'
-          import os,json,urllib.request,urllib.error,urllib.parse
+          import os,json,urllib.request,urllib.error,urllib.parse,time,datetime
           acc=os.environ["CLOUDFLARE_ACCOUNT_ID"]; token=os.environ["CLOUDFLARE_API_TOKEN"]
           base=f"https://api.cloudflare.com/client/v4/accounts/{acc}"
           def call(path,body=None):
@@ -46,5 +46,15 @@ jobs:
               print("REPORT_CREDENTIAL_PRESENT",any(s.get("name")=="REPORT_TOKEN" for s in secrets))
           except urllib.error.HTTPError as e:
               print("CREDENTIAL_PRESENCE_UNKNOWN_HTTP",e.code)
+          deployed=int(datetime.datetime.fromisoformat("2026-12-07T05:46:20+00:00").timestamp()*1000)
+          valid=False
+          for i in range(13):
+              rows=query("SELECT market_date,status,workflow_status,feed_date,feed_age_seconds,scheduled_at FROM scheduler_observations ORDER BY scheduled_at DESC LIMIT 1")
+              row=rows[0] if rows else {}
+              valid=(row.get("scheduled_at",0)>deployed and row.get("market_date")=="2026-12-07" and row.get("feed_date")=="2026-12-07" and row.get("workflow_status")=="in_progress" and row.get("status")=="RUN_OBSERVED_FEED_FRESH")
+              print("POST_FIX_RUNTIME",json.dumps(row),"verified",valid)
+              if valid: break
+              if i<12: time.sleep(25)
+          if not valid: raise RuntimeError("Post-fix current-day fresh feed and active workflow not yet observed")
           print("READINESS_READ_ONLY_COMPLETE")
           PY
