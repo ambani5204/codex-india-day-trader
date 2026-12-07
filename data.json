@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T06:52:53+00:00",
+  "generated_at": "2026-12-07T06:57:55+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
@@ -21,7 +21,20 @@
     }
   ],
   "signals": [],
-  "open_positions": [],
+  "open_positions": [
+    {
+      "strategy": "MEAN_REVERSION",
+      "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+      "entry": 543.52,
+      "sl": 470.05,
+      "tp": 588.52,
+      "qty": 20,
+      "time": "12:25",
+      "status": "OPEN",
+      "ltp": 548.65,
+      "unrealized_pnl": 102.6
+    }
+  ],
   "history": [
     [
       "12:15",
@@ -45,6 +58,14 @@
         "SENSEX"
       ],
       "last_hhmm": "11:50"
+    },
+    {
+      "strategy": "MEAN_REVERSION",
+      "count": 1,
+      "markets": [
+        "SENSEX"
+      ],
+      "last_hhmm": "12:25"
     }
   ],
   "orders_by_strategy": [
@@ -53,6 +74,12 @@
       "opens": 1,
       "closes": 1,
       "blocked": 1
+    },
+    {
+      "strategy": "MEAN_REVERSION",
+      "opens": 1,
+      "closes": 0,
+      "blocked": 0
     }
   ],
   "detail_private": false
