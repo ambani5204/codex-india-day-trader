@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T08:53:45+00:00",
+  "generated_at": "2026-12-07T08:58:48+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
@@ -37,8 +37,20 @@
       "qty": 65,
       "time": "13:50",
       "status": "OPEN",
-      "ltp": 84.45,
-      "unrealized_pnl": 143.65
+      "ltp": 82.55,
+      "unrealized_pnl": 20.15
+    },
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+      "entry": 503.9,
+      "sl": 444.41,
+      "tp": 614.02,
+      "qty": 20,
+      "time": "14:25",
+      "status": "OPEN",
+      "ltp": 498.6,
+      "unrealized_pnl": -106.0
     }
   ],
   "history": [
@@ -70,12 +82,12 @@
   "signals_by_strategy": [
     {
       "strategy": "EMA_8_21_CROSS",
-      "count": 4,
+      "count": 5,
       "markets": [
         "NIFTY",
         "SENSEX"
       ],
-      "last_hhmm": "11:50"
+      "last_hhmm": "14:25"
     },
     {
       "strategy": "MEAN_REVERSION",
@@ -89,7 +101,7 @@
   "orders_by_strategy": [
     {
       "strategy": "EMA_8_21_CROSS",
-      "opens": 2,
+      "opens": 3,
       "closes": 1,
       "blocked": 3
     },
