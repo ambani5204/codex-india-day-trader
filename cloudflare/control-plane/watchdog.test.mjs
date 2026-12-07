@@ -24,3 +24,10 @@ test("redirect responses remain unknown, never followed",async()=>{
  const fetcher=async(url,opt)=>{assert.equal(opt.redirect,"manual");return {status:302,ok:false,json:async()=>{throw Error("must not read redirect");}};};
  await observeMarket(now,db,fetcher,now);assert.equal(rows[0][3],"WORKFLOW_UNKNOWN");assert.equal(rows[0][5],null);
 });
+
+test("startup credential only sent to fixed GitHub workflow API",async()=>{
+ const token="x".repeat(40),calls=[];
+ const db={prepare(){return {bind(){return {run:async()=>{}};}};}};
+ const fetcher=async(url,opt)=>{calls.push(url);assert.equal(opt.redirect,"manual");assert.equal(opt.headers.Authorization,url.startsWith("https://api.github.com/")?"Bearer "+token:undefined);return {ok:true,json:async()=>url.includes("api.github.com")?{workflow_runs:[run]}:fresh};};
+ await observeMarket(now,db,fetcher,now,token);assert.equal(calls.length,2);
+});

@@ -47,7 +47,7 @@ export function validateSnapshot(b){
 async function body(req){
   const raw=await req.text();if(raw.length>250000)throw Error("too large");return JSON.parse(raw);
 }
-export default {async scheduled(event,env){await observeMarket(event.scheduledTime,env.DB);await recoverMissedStart(event.scheduledTime,env);},async fetch(req,env){
+export default {async scheduled(event,env){await observeMarket(event.scheduledTime,env.DB,fetch,Date.now(),env.GITHUB_STARTUP_TOKEN);await recoverMissedStart(event.scheduledTime,env);},async fetch(req,env){
   try{
     const who=await role(req,env);if(!who)return reply({error:"unauthorized"},401);
     const u=new URL(req.url),p=u.pathname;

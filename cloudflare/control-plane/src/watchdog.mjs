@@ -23,17 +23,17 @@ export function classify(now,runs,feed){
  const workflow_status=active?.status??last?.status??null;
  return {status,workflow_status,feed_date:feedDate,feed_age_seconds:age};
 }
-async function getJson(fetcher,url){
+async function getJson(fetcher,url,token){
  try{
-  const r=await fetcher(url,{headers:{"User-Agent":"Algobani-Cloudflare-Watchdog/1.0","Accept":"application/json","Cache-Control":"no-cache"},redirect:"manual",signal:AbortSignal.timeout(10000)});
+  const r=await fetcher(url,{headers:{"User-Agent":"Algobani-Cloudflare-Watchdog/1.0","Accept":"application/json","Cache-Control":"no-cache",...(url.startsWith(API+"?")&&typeof token==="string"&&token.length>=30?{"Authorization":"Bearer "+token}:{})},redirect:"manual",signal:AbortSignal.timeout(10000)});
   if(!r.ok){console.log("WATCHDOG_UPSTREAM_HTTP",url.startsWith(API)?"WORKFLOW":"FEED",r.status);return null;}
   return await r.json();
  }catch(e){console.log("WATCHDOG_UPSTREAM_ERROR",url.startsWith(API)?"WORKFLOW":"FEED",e?.name??"Error");return null;}
 }
-export async function observeMarket(scheduled,db,fetcher=fetch,now=Date.now()){
+export async function observeMarket(scheduled,db,fetcher=fetch,now=Date.now(),token){
  const t=marketTime(now),tick=marketTime(scheduled);
  if(!t.active||!tick.active||tick.day!==t.day||Math.abs(now-scheduled)>900000)return;
- const [runs,feed]=await Promise.all([getJson(fetcher,API+"?per_page=10&created="+t.day),getJson(fetcher,FEED+"?tick="+Math.floor(scheduled/300000))]);
+ const [runs,feed]=await Promise.all([getJson(fetcher,API+"?per_page=10&created="+t.day,token),getJson(fetcher,FEED+"?tick="+Math.floor(scheduled/300000))]);
  const v=classify(now,runs?.workflow_runs??null,feed);
  await db.prepare("INSERT INTO scheduler_observations(scheduled_at,observed_at,market_date,status,workflow_status,feed_date,feed_age_seconds) VALUES(?,?,?,?,?,?,?) ON CONFLICT(scheduled_at) DO NOTHING").bind(scheduled,now,t.day,v.status,v.workflow_status,v.feed_date,v.feed_age_seconds).run();
  console.log("ALGOBANI_WATCHDOG",t.day,v.status);
