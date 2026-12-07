@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:08:51+00:00",
+  "generated_at": "2026-12-07T09:13:53+00:00",
   "session_date": "2026-12-07",
   "status": "RUNNING",
   "source": "LIVE",
@@ -37,8 +37,8 @@
       "qty": 65,
       "time": "13:50",
       "status": "OPEN",
-      "ltp": 81.75,
-      "unrealized_pnl": -31.85
+      "ltp": 80.25,
+      "unrealized_pnl": -129.35
     },
     {
       "strategy": "EMA_8_21_CROSS",
@@ -49,8 +49,8 @@
       "qty": 20,
       "time": "14:25",
       "status": "OPEN",
-      "ltp": 494.95,
-      "unrealized_pnl": -179.0
+      "ltp": 494.75,
+      "unrealized_pnl": -183.0
     }
   ],
   "history": [
