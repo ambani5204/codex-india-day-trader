@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-07T09:49:08+00:00",
+  "generated_at": "2026-12-07T09:53:29+00:00",
   "session_date": "2026-12-07",
-  "status": "RUNNING",
+  "status": "COMPLETE",
   "source": "LIVE",
   "day": {
     "net_pnl": -1196.68,
@@ -111,5 +111,142 @@
       "blocked": 0
     }
   ],
-  "detail_private": false
+  "detail_private": false,
+  "strategy_coverage": [
+    {
+      "strategy": "S1_orb",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "S2_supertrend_sma",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "S3_utbot_macd",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "S4_buffer_breakout",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "S5_sma_rsi",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "S6_equity_rsima_scanner",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_SCHEDULED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "S7_reversal_v1",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "S8_ema9_ema15_v2",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "S9_three_candle_v2",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "EMA9_FIB_V2",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "NOT_OBSERVED",
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
+    },
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "scope": "MAIN_PAPER_BOOK",
+      "status": "REPORTED",
+      "signals": 5,
+      "closed": 3,
+      "blocked": 3,
+      "net_pnl": -2242.96
+    },
+    {
+      "strategy": "MEAN_REVERSION",
+      "scope": "MAIN_PAPER_BOOK",
+      "status": "REPORTED",
+      "signals": 1,
+      "closed": 1,
+      "blocked": 0,
+      "net_pnl": 1046.28
+    },
+    {
+      "strategy": "OPENING_RANGE_BREAKOUT",
+      "scope": "MAIN_PAPER_BOOK",
+      "status": "REPORTED",
+      "signals": 0,
+      "closed": 0,
+      "blocked": 0,
+      "net_pnl": 0
+    },
+    {
+      "strategy": "OPENING_RANGE_FAKEOUT",
+      "scope": "MAIN_PAPER_BOOK",
+      "status": "REPORTED",
+      "signals": 0,
+      "closed": 0,
+      "blocked": 0,
+      "net_pnl": 0
+    },
+    {
+      "strategy": "OPENING_RANGE_TRAP",
+      "scope": "MAIN_PAPER_BOOK",
+      "status": "REPORTED",
+      "signals": 0,
+      "closed": 0,
+      "blocked": 0,
+      "net_pnl": 0
+    }
+  ]
 }
