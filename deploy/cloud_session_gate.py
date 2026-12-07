@@ -1,94 +1,77 @@
-"""Fail-closed cloud session deduplication for retry cron triggers.
-
-GitHub schedule events can be delayed or dropped. Multiple cron opportunities
-improve chances, but only the earliest market-hours run may proceed.
-"""
+"""Fail-closed startup gate shared by both paper-only GitHub workflows."""
 from __future__ import annotations
 import datetime as dt
 import json
 import os
 import urllib.request
+import urllib.parse
 from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
+WORKFLOWS = {
+    "Cloud CE-PE live paper trading (NO REAL ORDERS)": "cloud-ce-pe-paper.yml",
+    "Cloud CE-PE paper split morning afternoon (NO REAL ORDERS)": "cloud-ce-pe-paper-split.yml",
+}
+SESSION_STEPS = ("Run live option-quote CE/PE paper session", "Run morning paper session", "Run afternoon paper session")
 
+def get_json(url,token):
+    req=urllib.request.Request(url,headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","User-Agent":"Cloud-Paper-Session-Dedup"})
+    with urllib.request.urlopen(req,timeout=20) as response:
+        return json.loads(response.read())
 
 def completed_run_executed_session(repo: str, run_id: int, token: str) -> bool:
-    """A green gate-only workflow must never reserve the whole market day."""
-    url = f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/jobs?per_page=100"
-    req = urllib.request.Request(url, headers={
-        "Authorization": "Bearer " + token,
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "Cloud-Paper-Session-Dedup",
-    })
-    with urllib.request.urlopen(req, timeout=20) as response:
-        jobs = json.loads(response.read()).get("jobs", [])
-    for job in jobs:
-        for step in job.get("steps", []):
-            if step.get("name", "").startswith("Run live option-quote CE/PE paper session"):
-                return step.get("conclusion") in ("success", "failure", "cancelled")
-    return False
-
+    data=get_json(f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/jobs?per_page=100",token)
+    jobs=data.get("jobs")
+    if not isinstance(jobs,list) or not jobs or data.get("total_count",len(jobs))>len(jobs):
+        return True
+    steps=[s for j in jobs for s in j.get("steps",[]) if s.get("name","").startswith(SESSION_STEPS)]
+    # Only explicit skipped steps establish non-execution. Missing/unknown lineage blocks.
+    return not steps or any(s.get("conclusion")!="skipped" for s in steps)
 
 def prior_run_blocks_new_session(run: dict, repo: str, token: str) -> bool:
-    """No retry after a real worker attempt until durable resume is verified.
-
-    Earlier attempts that never ran the market-session step may be retried.
-    A failed/cancelled market worker can have durable private paper fills; a
-    green GitHub workflow is likewise not evidence of terminal reconciliation.
-    """
     if run.get("status") != "completed":
         return True
-    return completed_run_executed_session(repo, int(run["id"]), token)
+    return completed_run_executed_session(repo,int(run["id"]),token)
 
+def competing_runs(runs, repo, token, run_id, now):
+    result=[]
+    for run in runs:
+        if run.get("name") not in WORKFLOWS or int(run["id"])==run_id:
+            continue
+        created=dt.datetime.fromisoformat(run["created_at"].replace("Z","+00:00")).astimezone(IST)
+        if run.get("status")=="completed":
+            if created.date()==now.date() and prior_run_blocks_new_session(run,repo,token):
+                result.append(run["id"])
+        # Higher-ID queued contenders cannot have executed; avoid circular waits.
+        elif run.get("status")=="in_progress" or int(run["id"])<run_id:
+            result.append(run["id"])
+    return result
 
 def main():
-    repo = os.environ["GITHUB_REPOSITORY"]
-    run_id = int(os.environ["GITHUB_RUN_ID"])
-    token = os.environ["GITHUB_TOKEN"]
-    now = dt.datetime.now(IST)
-    market_window = now.weekday() < 5 and dt.time(8, 45) <= now.time() < dt.time(15, 25)
-    if not market_window:
-        output = os.environ.get("GITHUB_OUTPUT")
-        if output:
-            with open(output, "a", encoding="utf-8") as handle:
-                handle.write("should_run=false\n")
-        print(f"Skipping outside all-strategy startup window (08:45–15:25 IST): {now.isoformat()}")
-        return
-    url = f"https://api.github.com/repos/{repo}/actions/runs?per_page=100"
-    req = urllib.request.Request(url, headers={
-        "Authorization": "Bearer " + token,
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "Cloud-Paper-Session-Dedup",
-    })
-    with urllib.request.urlopen(req, timeout=20) as response:
-        runs = json.loads(response.read()).get("workflow_runs", [])
-    competing = []
-    for run in runs:
-        # Dedup against runs of THIS workflow only (works for both the single-job
-        # and the morning/afternoon split, whatever each is named).
-        this_workflow = os.environ.get("GITHUB_WORKFLOW", "Cloud CE-PE live paper trading (NO REAL ORDERS)")
-        if run.get("name") != this_workflow:
-            continue
-        if int(run["id"]) == run_id:
-            continue
-        created = dt.datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")).astimezone(IST)
-        if created.date() != now.date() or not dt.time(8, 45) <= created.time() < dt.time(15, 25):
-            continue
-        # Pre-market launches must also block later retry launches.
-        # An attempted session may have persisted fills even when GitHub reports
-        # failure/cancellation; do NOT retry until durable recovery is proven.
-        if int(run["id"]) >= run_id:
-            continue
-        if prior_run_blocks_new_session(run, repo, token):
-            competing.append(run["id"])
-    should_run = not competing
-    output = os.environ.get("GITHUB_OUTPUT")
-    if output:
-        with open(output, "a", encoding="utf-8") as handle:
-            handle.write(f"should_run={'true' if should_run else 'false'}\n")
-    print("Paper session allowed" if should_run else "Skipping duplicate market-day run")
+    repo=os.environ["GITHUB_REPOSITORY"]
+    run_id=int(os.environ["GITHUB_RUN_ID"])
+    token=os.environ["GITHUB_TOKEN"]
+    now=dt.datetime.now(IST)
+    this_workflow=os.environ.get("GITHUB_WORKFLOW","")
+    cutoff=dt.time(12,5) if this_workflow=="Cloud CE-PE paper split morning afternoon (NO REAL ORDERS)" else dt.time(15, 25)
+    def finish(value,message):
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as h:h.write(f"should_run={'true' if value else 'false'}\n")
+        print(message)
+    if os.environ.get("GITHUB_REF")!="refs/heads/main" or this_workflow not in WORKFLOWS:
+        return finish(False,"Skipping non-production paper workflow ref")
+    if now.weekday()>=5 or not dt.time(8,45)<=now.time()<cutoff:
+        return finish(False,"Skipping outside paper startup window")
+    start=(now-dt.timedelta(days=1)).date().isoformat()
+    runs=[]
+    for workflow in WORKFLOWS.values():
+        q=urllib.parse.urlencode({"per_page":100,"created":">="+start})
+        data=get_json(f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?{q}",token)
+        rows=data.get("workflow_runs")
+        if not isinstance(rows,list) or data.get("total_count",len(rows))>len(rows):
+            raise RuntimeError("Incomplete workflow inventory; refusing startup")
+        runs.extend(rows)
+    blocked=competing_runs(runs,repo,token,run_id,now)
+    return finish(not blocked,"Paper session allowed" if not blocked else "Skipping competing paper session")
 
-
-if __name__ == "__main__":
-    main()
+if __name__=="__main__":main()

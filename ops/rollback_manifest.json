@@ -70,6 +70,10 @@
       "kind": "git-only",
       "commit": "06e59b9c7a8dd250aaf44523b192bdc8dfd65606",
       "desc": "One-lot paper entries, two-sheet performance, unresolved rows and connectivity (#145)"
+    },
+    "CHG-20261207-1106": {
+      "kind": "git-only",
+      "commit": "5107df9d6a4a48ea0cdd1ea2524c80add0a5239a"
     }
   }
 }

@@ -13,7 +13,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: cloud-ce-pe-paper-session
+  group: algobani-paper-market-session
   cancel-in-progress: false
 
 jobs:
