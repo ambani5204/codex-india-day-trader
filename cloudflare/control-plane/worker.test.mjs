@@ -53,3 +53,11 @@ test("report credential is independently read only and collision fails closed",a
  assert.equal((await app.fetch(req("/commands/test"),env)).status,404);
  assert.equal((await app.fetch(req("/health"),{...env,OWNER_TOKEN:env.REPORT_TOKEN})).status,401);
 });
+
+test("scheduler endpoint requires owner/report role and cannot execute",async()=>{
+ const env={REPORT_TOKEN:"r".repeat(43),DB:{prepare(){return {async first(){return {status:"NO_WORKFLOW_OBSERVED"};}};}}};
+ const url="https://example.test/scheduler/status";
+ assert.equal((await app.fetch(new Request(url),env)).status,401);
+ const r=await app.fetch(new Request(url,{headers:{authorization:"Bearer "+env.REPORT_TOKEN}}),env);
+ assert.equal(r.status,200);const body=await r.json();assert.equal(body.execution_enabled,false);assert.equal(body.observation.status,"NO_WORKFLOW_OBSERVED");
+});

@@ -1,4 +1,5 @@
 // ALGOBANI staging: no broker access or actual paper execution.
+import {observeMarket} from './watchdog.mjs';
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json","cache-control":"no-store","x-content-type-options":"nosniff"}});
 const idOk=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,96}$/.test(x);
 const secretOk=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{43,128}$/.test(x);
@@ -45,11 +46,15 @@ export function validateSnapshot(b){
 async function body(req){
   const raw=await req.text();if(raw.length>250000)throw Error("too large");return JSON.parse(raw);
 }
-export default {async fetch(req,env){
+export default {async scheduled(event,env){await observeMarket(event.scheduledTime,env.DB);},async fetch(req,env){
   try{
     const who=await role(req,env);if(!who)return reply({error:"unauthorized"},401);
     const u=new URL(req.url),p=u.pathname;
     if(p==="/health"&&req.method==="GET")return reply({mode:"PAPER_STAGING",execution_enabled:false,one_lot:true});
+    if(p==="/scheduler/status"&&req.method==="GET"&&(who==="owner"||who==="report")){
+      const observation=await env.DB.prepare("SELECT scheduled_at,observed_at,market_date,status,workflow_status,feed_date,feed_age_seconds FROM scheduler_observations ORDER BY scheduled_at DESC LIMIT 1").first();
+      return reply({mode:"PAPER_STAGING",execution_enabled:false,observation:observation??null});
+    }
     if(p==="/reports"&&req.method==="GET"&&(who==="owner"||who==="report")){
       const f=u.searchParams.get("from"),t=u.searchParams.get("to");
       if(!dateOk(f)||!dateOk(t)||f>t||(Date.parse(t)-Date.parse(f))/86400000>366)return reply({error:"invalid range"},400);

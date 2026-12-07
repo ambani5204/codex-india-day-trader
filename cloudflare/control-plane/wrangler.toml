@@ -8,3 +8,6 @@ binding = "DB"
 database_name = "algobani-paper-staging"
 database_id = "REPLACE_WITH_STAGING_D1_ID"
 migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/5 3-10 * * 1-5"]
