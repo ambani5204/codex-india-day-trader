@@ -306,17 +306,17 @@ def _extended_metrics(closed_trades: List[dict], lot_size: int) -> dict:
         return base
 
     nets = [t["net_pnl"] for t in closed_trades]
-    wins_rs = [n * lot_size for n in nets if n > 0]
-    losses_rs = [n * lot_size for n in nets if n < 0]
-    total_pnl_rs = sum(n * lot_size for n in nets)
-    total_fees_rs = sum(t.get("fees", 0) * lot_size for t in closed_trades)
+    wins_rs = [n for n in nets if n > 0]
+    losses_rs = [n for n in nets if n < 0]
+    total_pnl_rs = sum(nets)
+    total_fees_rs = sum(t.get("fees", 0) for t in closed_trades)
 
     # Capital invested per trade = entry premium * lot_size
     capital_per_trade = []
     for t in closed_trades:
         entry_prem = t.get("entry_premium", 0)
         if entry_prem > 0:
-            capital_per_trade.append(entry_prem * lot_size)
+            capital_per_trade.append(entry_prem * t["qty"])
 
     avg_capital = sum(capital_per_trade) / len(capital_per_trade) if capital_per_trade else 1.0
 
@@ -327,8 +327,8 @@ def _extended_metrics(closed_trades: List[dict], lot_size: int) -> dict:
     # Daily returns for Sharpe/Sortino
     daily_pnl: Dict[str, float] = {}
     for t in closed_trades:
-        day_key = str(t.get("close_time", t.get("open_time", "")))[:10]
-        daily_pnl[day_key] = daily_pnl.get(day_key, 0) + t["net_pnl"] * lot_size
+        day_key = str(t.get("ts", t.get("close_time", t.get("open_time", ""))))[:10]
+        daily_pnl[day_key] = daily_pnl.get(day_key, 0) + t["net_pnl"]
 
     daily_returns = list(daily_pnl.values())
     n_days = len(daily_returns)
@@ -352,7 +352,7 @@ def _extended_metrics(closed_trades: List[dict], lot_size: int) -> dict:
     peak = 0.0
     max_dd_rs = 0.0
     for n in nets:
-        equity += n * lot_size
+        equity += n
         peak = max(peak, equity)
         max_dd_rs = max(max_dd_rs, peak - equity)
 
@@ -373,11 +373,20 @@ def _extended_metrics(closed_trades: List[dict], lot_size: int) -> dict:
         "max_loss_rs": round(min(losses_rs), 2) if losses_rs else None,
         "expectancy_per_trade_rs": round(total_pnl_rs / len(closed_trades), 2),
         "total_fees_rs": round(total_fees_rs, 2),
-        "lot_size_used": lot_size,
+        "last_session_lot_size": lot_size,
         "avg_capital_per_trade_rs": round(avg_capital, 2),
         "trading_days": n_days,
     })
     return base
+
+
+def causal_warmups(by_day):
+    history = []
+    result = {}
+    for day in sorted(by_day):
+        result[day] = tuple(history[-20:])
+        history.extend(b.close for b in sorted(by_day[day], key=lambda b: b.time))
+    return result
 
 
 # ── Main backtest runner ───────────────────────────────────────────────
@@ -402,8 +411,10 @@ def run(market: str, days: int, iv: Optional[float] = None,
         by_day.setdefault(b.time.date(), []).append(b)
     sessions = sorted(by_day.keys())
 
-    # Build running list of closes for regime-aware IV
-    all_closes = [b.close for b in sorted(bars, key=lambda b: b.time)]
+    if not sessions:
+        raise RuntimeError("No historical index sessions; research unavailable")
+    # Causal history: each session receives only closes from strictly earlier dates.
+    warmups = causal_warmups(by_day)
 
     # Select detectors
     det_names = strategies or list(DETECTORS.keys())
@@ -430,22 +441,20 @@ def run(market: str, days: int, iv: Optional[float] = None,
                 continue
 
             # Set prior-day bars for S9
-            if name == "S9_three_candle_v2" and prev_day_bars:
+            if name == "S9_three_candle_v2":
                 from . import three_candle
                 three_candle.set_prior_bars(market, prev_day_bars)
 
             try:
                 evs = detect(sbars, market)
             except Exception as e:
-                prev_day_bars = sbars
-                continue
+                raise RuntimeError(f"Detector failed: {name} {market} {d}") from e
             if not evs:
                 prev_day_bars = sbars
                 continue
 
             # Build BSProvider with closes up to this session for IV regime
-            session_start_idx = max(0, len(all_closes) - len(sbars) * (d_idx + 1))
-            prov = BSProvider(market, iv_override=iv, all_closes=all_closes[:session_start_idx])
+            prov = BSProvider(market, iv_override=iv, all_closes=warmups[d])
 
             # Tag signals with strategy name
             evs = [SignalEvent(e.bar_time, e.action, e.side, e.price, e.reason, name) for e in evs]
@@ -473,6 +482,10 @@ def run(market: str, days: int, iv: Optional[float] = None,
 
     return {
         "market": market,
+        "research_class": "PROXY RESEARCH",
+        "qualified": False,
+        "deployment_eligible": False,
+        "qualification_reason": "Modelled option premiums, not historical tradable contract quotes",
         "lookback_days": days,
         "trading_sessions": len(sessions),
         "date_range": f"{sessions[0]} to {sessions[-1]}" if sessions else "N/A",
@@ -483,7 +496,8 @@ def run(market: str, days: int, iv: Optional[float] = None,
         "model_note": (
             "REAL Upstox 5-min index candles; MODELLED Black-Scholes option premiums "
             "with regime-aware IV (realized vol → India VIX proxy). P&L is an "
-            "approximate model estimate, sensitive to IV assumption, NOT broker-verified."
+            "approximate model estimate, sensitive to IV assumption, NOT broker-verified. "
+            "PROXY RESEARCH only; cannot qualify any strategy for deployment."
         ),
         "strategies": results,
     }
@@ -493,7 +507,7 @@ def run(market: str, days: int, iv: Optional[float] = None,
 def print_summary(result: dict):
     """Pretty-print the backtest results."""
     print(f"\n{'='*80}")
-    print(f"ALGOBANI 900-DAY OPTION BACKTEST — {result['market']}")
+    print(f"ALGOBANI PROXY RESEARCH — {result['market']}")
     print(f"{'='*80}")
     print(f"Period:  {result['date_range']}")
     print(f"Sessions: {result['trading_sessions']}")

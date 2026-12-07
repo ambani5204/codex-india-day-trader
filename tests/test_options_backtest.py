@@ -13,6 +13,32 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 
 class Wiring(unittest.TestCase):
+    def test_extended_metrics_do_not_multiply_rupees_again(self):
+        from india_trader.strategies.options_backtest import _extended_metrics
+        a={"net_pnl":100,"gross_pnl":120,"fees":20,"entry_premium":10,
+           "exit_premium":12,"qty":60,"ts":"2026-11-30T10:00:00+05:30"}
+        b={"net_pnl":-50,"gross_pnl":-40,"fees":10,"entry_premium":20,
+           "exit_premium":18,"qty":20,"ts":"2026-12-01T10:00:00+05:30"}
+        r=_extended_metrics([a,b],65)
+        self.assertEqual(r["total_pnl_rs"],50)
+        self.assertEqual(r["total_fees_rs"],30)
+        self.assertEqual(r["max_drawdown_rs"],50)
+        self.assertEqual(r["avg_capital_per_trade_rs"],500)
+        self.assertEqual(r["trading_days"],2)
+
+    def test_warmup_uses_only_strictly_earlier_sessions(self):
+        from india_trader.strategies.options_backtest import causal_warmups
+        first=dt.date(2026,11,30)
+        second=first+dt.timedelta(days=1)
+        third=second+dt.timedelta(days=1)
+        a=self._session(n=25,base=100)
+        b=self._session(n=30,base=200)
+        c=self._session(n=75,base=99999)
+        warm=causal_warmups({third:c,first:a,second:b})
+        self.assertEqual(warm[first],())
+        self.assertEqual(warm[second],tuple(x.close for x in a[-20:]))
+        self.assertEqual(warm[third],tuple(x.close for x in b[-20:]))
+
     def _session(self, n=75, base=25600):
         return [Bar(dt.datetime(2026, 11, 30, 9, 15, tzinfo=IST) + dt.timedelta(minutes=5 * i),
                     base + i, base + i + 5, base + i - 5, base + i + 2) for i in range(n)]
