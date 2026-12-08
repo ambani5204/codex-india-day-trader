@@ -1,18 +1,25 @@
 {
-  "generated_at": "2026-12-08T04:55:34+00:00",
+  "generated_at": "2026-12-08T05:00:36+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": 0,
-    "gross_pnl": null,
-    "options_charges": null,
-    "pnl_coverage": 0,
-    "trades": 0,
-    "win_rate": "\u2014",
+    "net_pnl": 4001.62,
+    "gross_pnl": 4080.6,
+    "options_charges": 78.98,
+    "pnl_coverage": 1,
+    "trades": 1,
+    "win_rate": "100%",
     "trades_zero_reason": null
   },
-  "strategies": [],
+  "strategies": [
+    {
+      "name": "OPENING_RANGE_BREAKOUT",
+      "pnl": 4001.62,
+      "trades": 1,
+      "win": "100%"
+    }
+  ],
   "signals": [],
   "open_positions": [
     {
@@ -24,23 +31,24 @@
       "qty": 65,
       "time": "10:21",
       "status": "OPEN",
-      "ltp": 233.0,
-      "unrealized_pnl": 1683.5
-    },
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "symbol": "BFO:SENSEX_84800_2026-12-10_CE",
-      "entry": 513.26,
-      "sl": 397.6,
-      "tp": 719.99,
-      "qty": 20,
-      "time": "10:15",
-      "status": "OPEN",
-      "ltp": 658.1,
-      "unrealized_pnl": 2896.8
+      "ltp": 240.1,
+      "unrealized_pnl": 2145.0
     }
   ],
-  "history": [],
+  "history": [
+    [
+      "10:27",
+      "OPENING_RANGE_BREAKOUT",
+      "BFO:SENSEX_84800_2026-12-10_CE",
+      513.26,
+      717.29,
+      "TARGET",
+      4001.62,
+      "10:15",
+      20,
+      "CLOSED"
+    ]
+  ],
   "signals_by_strategy": [
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
@@ -56,7 +64,7 @@
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
       "opens": 2,
-      "closes": 0,
+      "closes": 1,
       "blocked": 0
     }
   ],
@@ -183,9 +191,9 @@
       "scope": "MAIN_PAPER_BOOK",
       "status": "REPORTED",
       "signals": 2,
-      "closed": 0,
+      "closed": 1,
       "blocked": 0,
-      "net_pnl": 0
+      "net_pnl": 4001.62
     },
     {
       "strategy": "OPENING_RANGE_FAKEOUT",
