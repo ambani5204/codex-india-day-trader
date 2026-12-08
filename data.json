@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T09:34:17+00:00",
+  "generated_at": "2026-12-08T09:39:19+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -101,9 +101,9 @@
       "status": "RUNNING",
       "opened": 4,
       "signals": 4,
-      "closed": 3,
+      "closed": 4,
       "blocked": 0,
-      "net_pnl": -2294.34
+      "net_pnl": -5242.97
     },
     {
       "strategy": "S2_supertrend_sma",
@@ -121,9 +121,9 @@
       "status": "RUNNING",
       "opened": 2,
       "signals": 2,
-      "closed": 1,
+      "closed": 2,
       "blocked": 0,
-      "net_pnl": -1086.46
+      "net_pnl": 396.8
     },
     {
       "strategy": "S4_buffer_breakout",
@@ -131,9 +131,9 @@
       "status": "RUNNING",
       "opened": 6,
       "signals": 14,
-      "closed": 5,
+      "closed": 6,
       "blocked": 1,
-      "net_pnl": -1130.8
+      "net_pnl": -3939.36
     },
     {
       "strategy": "S5_sma_rsi",
@@ -141,9 +141,9 @@
       "status": "RUNNING",
       "opened": 6,
       "signals": 22,
-      "closed": 5,
+      "closed": 6,
       "blocked": 4,
-      "net_pnl": -3750.3
+      "net_pnl": -6456.9
     },
     {
       "strategy": "S6_equity_rsima_scanner",
@@ -160,9 +160,9 @@
       "status": "RUNNING",
       "opened": 4,
       "signals": 4,
-      "closed": 3,
+      "closed": 4,
       "blocked": 0,
-      "net_pnl": -884.99
+      "net_pnl": 282.89
     },
     {
       "strategy": "S8_ema9_ema15_v2",
