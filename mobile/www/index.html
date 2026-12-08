@@ -1044,7 +1044,7 @@ async function loadData(){
   if(_loading)return;_loading=true;_n++;
   const refresh=document.getElementById("refreshFeed");refresh.disabled=true;
   try{
-    const loadHistory=(_n===1 || _n%5===0 || !_archive);
+    const loadHistory=(_n===1 || _n%5===0 || !_archive || !Array.isArray(_archive.days) || _archive.days.length===0);
     const history=loadHistory?Promise.all([fetchFeed("archived_history.json"),fetchFeed("daily_history.json"),fetchFeed("first_goal_report.json")]):Promise.resolve([]);
     const d=await fetchFeed("data.json");
     const badge=document.getElementById("srcBadge"), pill=document.getElementById("statusPill"), label=document.getElementById("statusTxt");
@@ -1061,7 +1061,8 @@ async function loadData(){
       }
     }
     showSegRefresh();
-    const [archive,hist,fg]=await history;
+    const histResult=await history;
+    const [archive,hist,fg]=Array.isArray(histResult)&&histResult.length===3?histResult:[null,null,null];
     if(archive&&Array.isArray(archive.days)){_archive=archive;storeCache("archive",archive);}
     if(hist&&Array.isArray(hist.days)){_hist=hist;storeCache("daily",hist);}
     if(fg&&Array.isArray(fg.sessions)){_fg=fg;storeCache("goal",fg);}
