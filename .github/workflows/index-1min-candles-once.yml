@@ -21,6 +21,18 @@ jobs:
         run: |
           test -n "$UPSTOX_ACCESS_TOKEN"
           python -m tools.fetch_index_1min_once --from 2026-11-20 --to 2026-12-08 --markets NIFTY,SENSEX --out trader/backtests/index_1min.json
+      - name: Emit compact NIFTY candles to log (public index prices only)
+        run: |
+          python - <<'EOF'
+          import json, gzip, base64
+          d = json.load(open('trader/backtests/index_1min.json'))
+          rows = '\n'.join(f"{b['t'][:16]},{b['o']},{b['h']},{b['l']},{b['c']}" for b in d['markets']['NIFTY'])
+          blob = base64.b64encode(gzip.compress(rows.encode())).decode()
+          print('CANDLES_BEGIN')
+          for i in range(0, len(blob), 3000):
+              print('CANDLES ' + blob[i:i+3000])
+          print('CANDLES_END')
+          EOF
       - uses: actions/upload-artifact@v4
         with:
           name: index-1min-candles
