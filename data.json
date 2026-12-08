@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T06:36:14+00:00",
+  "generated_at": "2026-12-08T06:41:15+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -31,8 +31,8 @@
       "qty": 65,
       "time": "10:21",
       "status": "OPEN",
-      "ltp": 221.2,
-      "unrealized_pnl": 916.5
+      "ltp": 211.65,
+      "unrealized_pnl": 295.75
     }
   ],
   "history": [
@@ -51,6 +51,14 @@
   ],
   "signals_by_strategy": [
     {
+      "strategy": "EMA_8_21_CROSS",
+      "count": 1,
+      "markets": [
+        "SENSEX"
+      ],
+      "last_hhmm": "12:10"
+    },
+    {
       "strategy": "OPENING_RANGE_BREAKOUT",
       "count": 2,
       "markets": [
@@ -61,6 +69,12 @@
     }
   ],
   "orders_by_strategy": [
+    {
+      "strategy": "EMA_8_21_CROSS",
+      "opens": 0,
+      "closes": 0,
+      "blocked": 1
+    },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
       "opens": 2,
@@ -104,20 +118,20 @@
       "strategy": "S4_buffer_breakout",
       "scope": "SEPARATE_PAPER_BOOK",
       "status": "RUNNING",
-      "opened": 3,
-      "signals": 5,
+      "opened": 4,
+      "signals": 7,
       "closed": 3,
-      "blocked": 0,
+      "blocked": 1,
       "net_pnl": 163.82
     },
     {
       "strategy": "S5_sma_rsi",
       "scope": "SEPARATE_PAPER_BOOK",
       "status": "RUNNING",
-      "opened": 2,
-      "signals": 2,
+      "opened": 3,
+      "signals": 4,
       "closed": 2,
-      "blocked": 0,
+      "blocked": 1,
       "net_pnl": -1374.39
     },
     {
@@ -172,9 +186,9 @@
       "strategy": "EMA_8_21_CROSS",
       "scope": "MAIN_PAPER_BOOK",
       "status": "REPORTED",
-      "signals": 0,
+      "signals": 1,
       "closed": 0,
-      "blocked": 0,
+      "blocked": 1,
       "net_pnl": 0
     },
     {
