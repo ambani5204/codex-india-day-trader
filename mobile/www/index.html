@@ -428,6 +428,9 @@ function compactSym(s){
 }
 
 // ---- feed URLs ----
+// Cloudflare Worker serves feeds from KV (primary, fastest)
+const CF="https://algobani-monitor-api.ambani5204.workers.dev/feed/";
+// GitHub fallbacks
 const RAW="https://raw.githubusercontent.com/ambani5204/codex-india-day-trader/monitor-data/";
 const REL="https://github.com/ambani5204/codex-india-day-trader/releases/download/monitor-data/";
 const API="https://api.github.com/repos/ambani5204/codex-india-day-trader/contents/";
@@ -1026,7 +1029,7 @@ async function fetchJson(urls){
   return null;
 }
 function fetchFeed(name){
-  return fetchJson([RAW+name+"?v="+Math.floor(Date.now()/60000),API+name+"?ref=monitor-data",REL+name,name]);
+  return fetchJson([CF+name,RAW+name+"?v="+Math.floor(Date.now()/60000),API+name+"?ref=monitor-data",REL+name,name]);
 }
 function loadCache(key){try{return JSON.parse(LS.get("algobani.feed."+key,"null"));}catch(e){return null;}}
 function storeCache(key,value){if(value)LS.set("algobani.feed."+key,JSON.stringify(value));}

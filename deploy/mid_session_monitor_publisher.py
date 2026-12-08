@@ -26,6 +26,35 @@ from india_trader.core import IST
 STOP = False
 INTERVAL = 300  # 5 minutes
 
+CF_KV_NAMESPACE = "8fa3d9bebdaa4d83b05ed53f6862d2be"
+
+
+def _push_to_cloudflare_kv(feed_dir: Path):
+    """Best-effort push of feed files to Cloudflare KV."""
+    cf_token = os.environ.get("CLOUDFLARE_API_TOKEN")
+    cf_account = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+    if not cf_token or not cf_account:
+        return  # Cloudflare not configured — skip silently
+    import urllib.request
+    import urllib.error
+    for f in feed_dir.iterdir():
+        if not f.is_file():
+            continue
+        try:
+            url = (f"https://api.cloudflare.com/client/v4/accounts/{cf_account}"
+                   f"/storage/kv/namespaces/{CF_KV_NAMESPACE}/values/{f.name}")
+            req = urllib.request.Request(
+                url, data=f.read_bytes(), method="PUT",
+                headers={
+                    "Authorization": f"Bearer {cf_token}",
+                    "Content-Type": "application/octet-stream",
+                },
+            )
+            urllib.request.urlopen(req, timeout=10)
+        except Exception as exc:
+            print(f"[mid-session-publisher] CF KV put {f.name} failed: {exc}",
+                  flush=True)
+
 
 def request_stop(*_args):
     global STOP
@@ -134,6 +163,9 @@ def publish_once(session_date: str, token: str, repo: str):
         print(f"[mid-session-publisher] Pushed data.json at {ts} IST — "
               f"trades={data['day']['trades']} status={data['status']}",
               flush=True)
+
+    # Push to Cloudflare KV (best-effort, non-blocking)
+    _push_to_cloudflare_kv(feed_dir)
 
     # Cleanup
     import shutil

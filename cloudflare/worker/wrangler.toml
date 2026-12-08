@@ -1,0 +1,14 @@
+name = "algobani-monitor-api"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+# KV namespace for storing monitor feed data (data.json, goal_check.json, etc.)
+[[kv_namespaces]]
+binding = "MONITOR_DATA"
+id = "8fa3d9bebdaa4d83b05ed53f6862d2be"
+
+[vars]
+ENVIRONMENT = "production"
+
+# Custom domain — set after first deploy
+# route = { pattern = "api.algobani.com/*", zone_name = "algobani.com" }

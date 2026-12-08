@@ -1,0 +1,24 @@
+name: Deploy Cloudflare Monitor API Worker
+
+# Deploys the algobani-monitor-api worker to Cloudflare.
+# This worker serves monitor feed data from KV storage.
+# PAPER ONLY — serves aggregate paper-trading data, never real orders.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/worker/**"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: cloudflare/worker
