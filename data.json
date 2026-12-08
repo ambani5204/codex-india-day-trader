@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T07:58:43+00:00",
+  "generated_at": "2026-12-08T08:03:45+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -139,8 +139,8 @@
       "strategy": "S5_sma_rsi",
       "scope": "SEPARATE_PAPER_BOOK",
       "status": "RUNNING",
-      "opened": 5,
-      "signals": 16,
+      "opened": 6,
+      "signals": 17,
       "closed": 4,
       "blocked": 3,
       "net_pnl": -2712.68
