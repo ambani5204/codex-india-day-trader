@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T07:53:41+00:00",
+  "generated_at": "2026-12-08T07:58:43+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -119,8 +119,8 @@
       "strategy": "S3_utbot_macd",
       "scope": "SEPARATE_PAPER_BOOK",
       "status": "RUNNING",
-      "opened": 1,
-      "signals": 1,
+      "opened": 2,
+      "signals": 2,
       "closed": 1,
       "blocked": 0,
       "net_pnl": -1086.46
@@ -140,9 +140,9 @@
       "scope": "SEPARATE_PAPER_BOOK",
       "status": "RUNNING",
       "opened": 5,
-      "signals": 15,
+      "signals": 16,
       "closed": 4,
-      "blocked": 2,
+      "blocked": 3,
       "net_pnl": -2712.68
     },
     {
