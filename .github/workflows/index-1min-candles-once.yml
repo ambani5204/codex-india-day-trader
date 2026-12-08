@@ -1,0 +1,29 @@
+name: One-time read-only NIFTY/SENSEX 1-minute candle fetch (research)
+on:
+  push:
+    paths:
+      - .github/workflows/index-1min-candles-once.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch 1-minute index candles (read-only, no orders)
+        run: |
+          test -n "$UPSTOX_ACCESS_TOKEN"
+          python -m tools.fetch_index_1min_once --from 2026-11-20 --to 2026-12-08 --markets NIFTY,SENSEX --out trader/backtests/index_1min.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: index-1min-candles
+          path: trader/backtests/index_1min.json
+          if-no-files-found: error
+          retention-days: 14
