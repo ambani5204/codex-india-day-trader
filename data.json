@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T04:50:32+00:00",
+  "generated_at": "2026-12-08T04:55:34+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -17,6 +17,18 @@
   "open_positions": [
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
+      "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+      "entry": 207.1,
+      "sl": 174.77,
+      "tp": 300.89,
+      "qty": 65,
+      "time": "10:21",
+      "status": "OPEN",
+      "ltp": 233.0,
+      "unrealized_pnl": 1683.5
+    },
+    {
+      "strategy": "OPENING_RANGE_BREAKOUT",
       "symbol": "BFO:SENSEX_84800_2026-12-10_CE",
       "entry": 513.26,
       "sl": 397.6,
@@ -24,8 +36,8 @@
       "qty": 20,
       "time": "10:15",
       "status": "OPEN",
-      "ltp": 554.0,
-      "unrealized_pnl": 814.8
+      "ltp": 658.1,
+      "unrealized_pnl": 2896.8
     }
   ],
   "history": [],
