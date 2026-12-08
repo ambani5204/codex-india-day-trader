@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T06:26:10+00:00",
+  "generated_at": "2026-12-08T06:31:12+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -31,8 +31,8 @@
       "qty": 65,
       "time": "10:21",
       "status": "OPEN",
-      "ltp": 235.5,
-      "unrealized_pnl": 1846.0
+      "ltp": 229.0,
+      "unrealized_pnl": 1423.5
     }
   ],
   "history": [
@@ -104,8 +104,8 @@
       "strategy": "S4_buffer_breakout",
       "scope": "SEPARATE_PAPER_BOOK",
       "status": "RUNNING",
-      "opened": 2,
-      "signals": 3,
+      "opened": 3,
+      "signals": 5,
       "closed": 1,
       "blocked": 0,
       "net_pnl": 1175.37
