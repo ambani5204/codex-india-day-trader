@@ -1,41 +1,24 @@
 {
-  "generated_at": "2026-12-08T15:56:39",
+  "generated_at": "2026-12-08T21:57:39",
   "capital": 15000.0,
   "scorecard": {
-    "sessions_counted": 2,
+    "sessions_counted": 1,
     "target_sessions": 60,
     "green": 1,
     "flat": 0,
     "red": 0,
-    "stop_hit": 1,
+    "stop_hit": 0,
     "no_data": 0,
-    "net_pnl": 1935.37,
-    "max_drawdown": 1196.68,
-    "oos_vs_backtest_pct": 1190.2,
+    "net_pnl": 3132.05,
+    "max_drawdown": 0.0,
+    "oos_vs_backtest_pct": 4076.1,
     "bar_met": false,
     "bar_detail": [
-      "sessions<60 (2/60)",
-      "green+flat<60.0% (50.0%)",
-      "OOS vs backtest beyond \u00b130.0% (+1190.2%)"
+      "sessions<60 (1/60)",
+      "OOS vs backtest beyond \u00b130.0% (+4076.1%)"
     ]
   },
   "sessions": [
-    {
-      "date": "2026-12-07",
-      "capital": 15000.0,
-      "net_pnl": -1196.68,
-      "trades": 4,
-      "verdict": "STOP_HIT",
-      "cadence": "ON_TARGET",
-      "band": {
-        "pessimistic": -300.0,
-        "expected": 75.0,
-        "optimistic": 450.0,
-        "hard_stop": -600.0,
-        "min_trades": 4,
-        "max_trades": 7
-      }
-    },
     {
       "date": "2026-12-08",
       "capital": 15000.0,
@@ -53,5 +36,5 @@
       }
     }
   ],
-  "report": "First Goal: 2/60 sessions (58 to go)\n  mix: 1 GREEN \u00b7 0 FLAT \u00b7 0 RED \u00b7 1 STOP\n  net P&L: \u20b9+1935  \u00b7  max drawdown: \u20b91197\n  GREEN+FLAT: 50.0% (need \u226560.0%)\n  OOS vs backtest: +1190.2% (tolerance \u00b130.0%)\n  Status: \u23f3 IN PROGRESS\n    \u00b7 bar not met: sessions<60 (2/60)\n    \u00b7 bar not met: green+flat<60.0% (50.0%)\n    \u00b7 bar not met: OOS vs backtest beyond \u00b130.0% (+1190.2%)"
+  "report": "First Goal: 1/60 sessions (59 to go)\n  mix: 1 GREEN \u00b7 0 FLAT \u00b7 0 RED \u00b7 0 STOP\n  net P&L: \u20b9+3132  \u00b7  max drawdown: \u20b90\n  GREEN+FLAT: 100.0% (need \u226560.0%)\n  OOS vs backtest: +4076.1% (tolerance \u00b130.0%)\n  Status: \u23f3 IN PROGRESS\n    \u00b7 bar not met: sessions<60 (1/60)\n    \u00b7 bar not met: OOS vs backtest beyond \u00b130.0% (+4076.1%)"
 }
