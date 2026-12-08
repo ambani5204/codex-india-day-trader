@@ -1,25 +1,37 @@
 {
-  "generated_at": "2026-12-08T06:41:15+00:00",
+  "generated_at": "2026-12-08T06:46:18+00:00",
   "days": [
     {
       "date": "2026-12-08",
-      "net_pnl": 4001.62,
-      "trades": 1,
-      "wins": 1,
+      "net_pnl": 4479.65,
+      "trades": 2,
+      "wins": 2,
       "losses": 0,
       "win_rate": "100%",
-      "gross_profit": 4001.62,
+      "gross_profit": 4479.65,
       "gross_loss": 0.0,
       "strategies": [
         {
           "name": "OPENING_RANGE_BREAKOUT",
-          "trades": 1,
-          "wins": 1,
-          "pnl": 4001.62,
+          "trades": 2,
+          "wins": 2,
+          "pnl": 4479.65,
           "win_rate": "100%"
         }
       ],
       "trades_detail": [
+        [
+          "12:15",
+          "OPENING_RANGE_BREAKOUT",
+          "NFO:NIFTY_26100_2026-12-15_CE",
+          207.1,
+          215.69,
+          "MANDATORY_EOD_EXIT",
+          478.03,
+          "10:21",
+          65,
+          "CLOSED"
+        ],
         [
           "10:27",
           "OPENING_RANGE_BREAKOUT",
@@ -33,17 +45,7 @@
           "CLOSED"
         ]
       ],
-      "unresolved_positions": [
-        {
-          "strategy": "OPENING_RANGE_BREAKOUT",
-          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
-          "entry": 207.1,
-          "time": "10:21",
-          "qty": 65,
-          "sl": 174.77,
-          "tp": 300.89
-        }
-      ],
+      "unresolved_positions": [],
       "opened_trades": 2
     }
   ]
