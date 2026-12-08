@@ -109,8 +109,11 @@ jobs:
           CF_AUTH_TOKEN: ${{ secrets.CLOUDFLARE_MONITOR_AUTH_TOKEN }}
         run: |
           set -e
+          # Fetch archived_history.json from monitor-data branch (built by archive workflow)
+          curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/monitor-data/archived_history.json" -o archived_history.json \
+            && echo "✓ fetched archived_history.json" || echo "⚠ archived_history.json not available"
           # Push each feed file to KV via the Cloudflare API directly
-          for f in data.json daily_history.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md; do
+          for f in data.json daily_history.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md archived_history.json; do
             if [ -f "$f" ]; then
               echo "Uploading $f to Cloudflare KV..."
               curl -sf -X PUT \
