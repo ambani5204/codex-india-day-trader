@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-08T06:35:05",
+  "generated_at": "2026-12-08T09:53:23",
   "session_date": "2026-12-08",
-  "session_status": "RUNNING",
+  "session_status": "COMPLETE",
   "capital": 15000.0,
-  "net_pnl": 4001.62,
-  "trades": 1,
+  "net_pnl": 3132.05,
+  "trades": 3,
   "verdict": "GREEN",
   "cadence": "UNDER",
   "band": {
