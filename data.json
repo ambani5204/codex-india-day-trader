@@ -1,122 +1,30 @@
 {
-  "generated_at": "2026-12-08T00:04:41+00:00",
-  "session_date": "2026-12-07",
-  "status": "COMPLETE",
+  "generated_at": "2026-12-08T03:45:06+00:00",
+  "session_date": "2026-12-08",
+  "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -1196.68,
-    "gross_pnl": -935.6,
-    "options_charges": 261.08,
-    "pnl_coverage": 4,
-    "trades": 4,
-    "win_rate": "50%",
+    "net_pnl": 0,
+    "gross_pnl": null,
+    "options_charges": null,
+    "pnl_coverage": 0,
+    "trades": 0,
+    "win_rate": "\u2014",
     "trades_zero_reason": null
   },
-  "strategies": [
-    {
-      "name": "EMA_8_21_CROSS",
-      "pnl": -2242.96,
-      "trades": 3,
-      "win": "33%"
-    },
-    {
-      "name": "MEAN_REVERSION",
-      "pnl": 1046.28,
-      "trades": 1,
-      "win": "100%"
-    }
-  ],
+  "strategies": [],
   "signals": [],
   "open_positions": [],
-  "history": [
-    [
-      "12:15",
-      "EMA_8_21_CROSS",
-      "NFO:NIFTY_25750_2026-12-08_PE",
-      90.75,
-      96.1,
-      "MANDATORY_EOD_EXIT",
-      286.2,
-      "11:55",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:49",
-      "EMA_8_21_CROSS",
-      "NFO:NIFTY_25750_2026-12-08_PE",
-      82.24,
-      65.97,
-      "STOP",
-      -1115.02,
-      "13:50",
-      65,
-      "CLOSED"
-    ],
-    [
-      "12:33",
-      "MEAN_REVERSION",
-      "BFO:SENSEX_83900_2026-12-10_CE",
-      543.52,
-      599.55,
-      "TARGET",
-      1046.28,
-      "12:25",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:49",
-      "EMA_8_21_CROSS",
-      "BFO:SENSEX_84000_2026-12-10_PE",
-      503.9,
-      436.58,
-      "STOP",
-      -1414.14,
-      "14:25",
-      20,
-      "CLOSED"
-    ]
-  ],
-  "signals_by_strategy": [
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "count": 5,
-      "markets": [
-        "NIFTY",
-        "SENSEX"
-      ],
-      "last_hhmm": "14:25"
-    },
-    {
-      "strategy": "MEAN_REVERSION",
-      "count": 1,
-      "markets": [
-        "SENSEX"
-      ],
-      "last_hhmm": "12:25"
-    }
-  ],
-  "orders_by_strategy": [
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "opens": 3,
-      "closes": 3,
-      "blocked": 3
-    },
-    {
-      "strategy": "MEAN_REVERSION",
-      "opens": 1,
-      "closes": 1,
-      "blocked": 0
-    }
-  ],
+  "history": [],
+  "signals_by_strategy": [],
+  "orders_by_strategy": [],
   "detail_private": false,
   "strategy_coverage": [
     {
       "strategy": "S1_orb",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
+      "status": "AWAITING_DATA",
+      "opened": null,
       "signals": null,
       "closed": null,
       "blocked": null,
@@ -125,7 +33,8 @@
     {
       "strategy": "S2_supertrend_sma",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
+      "status": "AWAITING_DATA",
+      "opened": null,
       "signals": null,
       "closed": null,
       "blocked": null,
@@ -134,7 +43,8 @@
     {
       "strategy": "S3_utbot_macd",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
+      "status": "AWAITING_DATA",
+      "opened": null,
       "signals": null,
       "closed": null,
       "blocked": null,
@@ -143,7 +53,8 @@
     {
       "strategy": "S4_buffer_breakout",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
+      "status": "AWAITING_DATA",
+      "opened": null,
       "signals": null,
       "closed": null,
       "blocked": null,
@@ -152,7 +63,8 @@
     {
       "strategy": "S5_sma_rsi",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
+      "status": "AWAITING_DATA",
+      "opened": null,
       "signals": null,
       "closed": null,
       "blocked": null,
@@ -170,7 +82,8 @@
     {
       "strategy": "S7_reversal_v1",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
+      "status": "AWAITING_DATA",
+      "opened": null,
       "signals": null,
       "closed": null,
       "blocked": null,
@@ -179,7 +92,8 @@
     {
       "strategy": "S8_ema9_ema15_v2",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
+      "status": "AWAITING_DATA",
+      "opened": null,
       "signals": null,
       "closed": null,
       "blocked": null,
@@ -188,7 +102,8 @@
     {
       "strategy": "S9_three_candle_v2",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
+      "status": "AWAITING_DATA",
+      "opened": null,
       "signals": null,
       "closed": null,
       "blocked": null,
@@ -207,19 +122,19 @@
       "strategy": "EMA_8_21_CROSS",
       "scope": "MAIN_PAPER_BOOK",
       "status": "REPORTED",
-      "signals": 5,
-      "closed": 3,
-      "blocked": 3,
-      "net_pnl": -2242.96
+      "signals": 0,
+      "closed": 0,
+      "blocked": 0,
+      "net_pnl": 0
     },
     {
       "strategy": "MEAN_REVERSION",
       "scope": "MAIN_PAPER_BOOK",
       "status": "REPORTED",
-      "signals": 1,
-      "closed": 1,
+      "signals": 0,
+      "closed": 0,
       "blocked": 0,
-      "net_pnl": 1046.28
+      "net_pnl": 0
     },
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
