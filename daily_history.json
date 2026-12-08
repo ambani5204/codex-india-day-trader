@@ -1,4 +1,29 @@
 {
-  "generated_at": "2026-12-08T04:45:30+00:00",
-  "days": []
+  "generated_at": "2026-12-08T04:50:32+00:00",
+  "days": [
+    {
+      "date": "2026-12-08",
+      "net_pnl": 0,
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": "\u2014",
+      "gross_profit": 0.0,
+      "gross_loss": 0.0,
+      "strategies": [],
+      "trades_detail": [],
+      "unresolved_positions": [
+        {
+          "strategy": "OPENING_RANGE_BREAKOUT",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_CE",
+          "entry": 513.26,
+          "time": "10:15",
+          "qty": 20,
+          "sl": 397.6,
+          "tp": 719.99
+        }
+      ],
+      "opened_trades": 1
+    }
+  ]
 }
