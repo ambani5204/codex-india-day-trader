@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T05:55:58+00:00",
+  "generated_at": "2026-12-08T06:01:00+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -31,8 +31,8 @@
       "qty": 65,
       "time": "10:21",
       "status": "OPEN",
-      "ltp": 255.45,
-      "unrealized_pnl": 3142.75
+      "ltp": 260.05,
+      "unrealized_pnl": 3441.75
     }
   ],
   "history": [
@@ -106,9 +106,9 @@
       "status": "RUNNING",
       "opened": 2,
       "signals": 3,
-      "closed": 0,
+      "closed": 1,
       "blocked": 0,
-      "net_pnl": 0.0
+      "net_pnl": 1175.37
     },
     {
       "strategy": "S5_sma_rsi",
@@ -135,9 +135,9 @@
       "status": "RUNNING",
       "opened": 2,
       "signals": 2,
-      "closed": 0,
+      "closed": 1,
       "blocked": 0,
-      "net_pnl": 0.0
+      "net_pnl": -730.25
     },
     {
       "strategy": "S8_ema9_ema15_v2",
