@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T07:43:38+00:00",
+  "generated_at": "2026-12-08T07:48:39+00:00",
   "days": [
     {
       "date": "2026-12-08",
@@ -45,8 +45,18 @@
           "CLOSED"
         ]
       ],
-      "unresolved_positions": [],
-      "opened_trades": 2
+      "unresolved_positions": [
+        {
+          "strategy": "OPENING_RANGE_BREAKOUT",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry": 222.91,
+          "time": "13:15",
+          "qty": 65,
+          "sl": 194.22,
+          "tp": 298.54
+        }
+      ],
+      "opened_trades": 3
     }
   ]
 }
