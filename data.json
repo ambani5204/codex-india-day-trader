@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T03:45:06+00:00",
+  "generated_at": "2026-12-08T03:50:08+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -102,12 +102,12 @@
     {
       "strategy": "S9_three_candle_v2",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "AWAITING_DATA",
-      "opened": null,
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
+      "status": "RUNNING",
+      "opened": 0,
+      "signals": 0,
+      "closed": 0,
+      "blocked": 0,
+      "net_pnl": 0.0
     },
     {
       "strategy": "EMA9_FIB_V2",
