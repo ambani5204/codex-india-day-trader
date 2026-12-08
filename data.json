@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T08:59:04+00:00",
+  "generated_at": "2026-12-08T09:04:06+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -141,9 +141,9 @@
       "status": "RUNNING",
       "opened": 6,
       "signals": 20,
-      "closed": 4,
+      "closed": 5,
       "blocked": 3,
-      "net_pnl": -2712.68
+      "net_pnl": -3750.3
     },
     {
       "strategy": "S6_equity_rsima_scanner",
