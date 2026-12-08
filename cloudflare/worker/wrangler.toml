@@ -1,6 +1,7 @@
 name = "algobani-monitor-api"
 main = "src/index.js"
 compatibility_date = "2024-09-23"
+account_id = "db56da96ef02ad9ad82c5922d98cee50"
 
 # KV namespace for storing monitor feed data (data.json, goal_check.json, etc.)
 [[kv_namespaces]]
