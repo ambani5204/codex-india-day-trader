@@ -1,40 +1,27 @@
 {
-  "generated_at": "2026-12-08T07:48:39+00:00",
+  "generated_at": "2026-12-08T07:53:41+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": 4479.65,
-    "gross_pnl": 4638.95,
-    "options_charges": 159.3,
-    "pnl_coverage": 2,
-    "trades": 2,
-    "win_rate": "100%",
+    "net_pnl": 3132.05,
+    "gross_pnl": 3370.8,
+    "options_charges": 238.75,
+    "pnl_coverage": 3,
+    "trades": 3,
+    "win_rate": "67%",
     "trades_zero_reason": null
   },
   "strategies": [
     {
       "name": "OPENING_RANGE_BREAKOUT",
-      "pnl": 4479.65,
-      "trades": 2,
-      "win": "100%"
+      "pnl": 3132.05,
+      "trades": 3,
+      "win": "67%"
     }
   ],
   "signals": [],
-  "open_positions": [
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
-      "entry": 222.91,
-      "sl": 194.22,
-      "tp": 298.54,
-      "qty": 65,
-      "time": "13:15",
-      "status": "OPEN",
-      "ltp": 214.6,
-      "unrealized_pnl": -540.15
-    }
-  ],
+  "open_positions": [],
   "history": [
     [
       "12:15",
@@ -45,6 +32,18 @@
       "MANDATORY_EOD_EXIT",
       478.03,
       "10:21",
+      65,
+      "CLOSED"
+    ],
+    [
+      "13:20",
+      "OPENING_RANGE_BREAKOUT",
+      "NFO:NIFTY_26100_2026-12-15_CE",
+      222.91,
+      203.4,
+      "INDEX_STOP",
+      -1347.6,
+      "13:15",
       65,
       "CLOSED"
     ],
@@ -90,7 +89,7 @@
     {
       "strategy": "OPENING_RANGE_BREAKOUT",
       "opens": 3,
-      "closes": 2,
+      "closes": 3,
       "blocked": 0
     }
   ],
@@ -141,7 +140,7 @@
       "scope": "SEPARATE_PAPER_BOOK",
       "status": "RUNNING",
       "opened": 5,
-      "signals": 14,
+      "signals": 15,
       "closed": 4,
       "blocked": 2,
       "net_pnl": -2712.68
@@ -217,9 +216,9 @@
       "scope": "MAIN_PAPER_BOOK",
       "status": "REPORTED",
       "signals": 3,
-      "closed": 2,
+      "closed": 3,
       "blocked": 0,
-      "net_pnl": 4479.65
+      "net_pnl": 3132.05
     },
     {
       "strategy": "OPENING_RANGE_FAKEOUT",
