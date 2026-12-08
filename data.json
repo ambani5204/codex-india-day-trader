@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T06:53:20+00:00",
+  "generated_at": "2026-12-08T06:58:22+00:00",
   "session_date": "2026-12-08",
   "status": "RUNNING",
   "source": "LIVE",
@@ -128,7 +128,7 @@
       "scope": "SEPARATE_PAPER_BOOK",
       "status": "RUNNING",
       "opened": 5,
-      "signals": 9,
+      "signals": 10,
       "closed": 3,
       "blocked": 1,
       "net_pnl": -1970.71
