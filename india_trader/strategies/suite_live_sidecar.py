@@ -38,6 +38,7 @@ RISK = {
     "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO"),
     "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO"),
     "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO"),  # max 1-2 setups/day
+    "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO"),  # 1-min scalper; tighter SL
 }
 
 # Dhansetu 1-Dec-2026 lesson: 5 of 6 real trades were whipsaw losers.
@@ -55,6 +56,7 @@ LOSS_RULES = {
     "S7_reversal_v1":          {"max_consec": 3, "cooldown_bars": 2},
     "S8_ema9_ema15_v2":        {"max_consec": 3, "cooldown_bars": 2},
     "S9_three_candle_v2":      {"max_consec": 2, "cooldown_bars": 3},  # rare setup; strict cap
+    "S10_st1_approx":          {"max_consec": 3, "cooldown_bars": 8},  # 1-min bars; built-in cooldown
 }
 
 

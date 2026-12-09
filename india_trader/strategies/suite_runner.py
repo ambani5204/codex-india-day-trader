@@ -6,15 +6,15 @@ on its own (strategy, market) book. The core `step()` loop is pure and fully
 testable with a fake quote provider; the live Upstox adapter is a thin wrapper
 built separately (suite_live_sidecar). PAPER ONLY — never places real orders.
 
-All 9 detectors (S1–S9) are implemented and wired.
+All 10 detectors (S1–S10) are implemented and wired.
 """
 from __future__ import annotations
 
 from typing import Dict, List, Sequence
 
 from india_trader.strategies import (buffer_breakout, ema9_ema15, orb, reversal_v1,
-                                      rsima_scanner, sma_rsi, supertrend_sma,
-                                      three_candle, utbot_macd)
+                                      rsima_scanner, sma_rsi, st1_approx,
+                                      supertrend_sma, three_candle, utbot_macd)
 from india_trader.strategies.common import CLOSE, OPEN
 from india_trader.strategies.paper_exec import PaperExecutionEngine, RiskParams
 
@@ -29,10 +29,13 @@ DETECTORS = {
     reversal_v1.NAME: reversal_v1.signals,      # S7
     ema9_ema15.NAME: ema9_ema15.signals,        # S8
     three_candle.NAME: three_candle.signals,    # S9
+    st1_approx.NAME: st1_approx.signals,        # S10
 }
 AVAILABLE = tuple(DETECTORS)
-NO_DETECTOR_YET = ()  # all S1-S9 implemented
-# S6 is a daily positional scanner; the intraday suite enables S1-S5 + S7 by default.
+NO_DETECTOR_YET = ()  # all S1-S10 implemented
+# S6 is a daily positional scanner; S10 uses 1-min bars (separate feed).
+# The intraday suite enables S1-S5,S7-S9 on 5-min bars; S10 runs on its own
+# 1-min feed but is included in the INTRADAY set for routing purposes.
 INTRADAY = tuple(n for n in DETECTORS if n != rsima_scanner.NAME)
 
 

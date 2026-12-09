@@ -214,6 +214,32 @@
           "max_trades": 3
         }
       }
+    },
+    "S10_st1_approx": {
+      "enabled": true,
+      "underlyings": [
+        "NIFTY"
+      ],
+      "timeframe_minutes": 1,
+      "fast_ema": 9,
+      "slow_ema": 21,
+      "breakout_bars": 10,
+      "impulse_pts": 20.0,
+      "impulse_bars": 3,
+      "cooldown_bars": 8,
+      "use_twap": true,
+      "max_trades": 6,
+      "window1_start": "0925",
+      "window1_end": "1130",
+      "window2_start": "1355",
+      "window2_end": "1500",
+      "risk": {
+        "NIFTY": {
+          "sl": 25,
+          "tp": 50,
+          "max_trades": 6
+        }
+      }
     }
   }
 }
