@@ -102,14 +102,30 @@ def day_record(journal_dir: str, date: str) -> dict:
     }
 
 
-def build_history(journal_dir: str) -> dict:
-    """Full per-day archive across every date present in journal_dir."""
-    days = []
+def build_history(journal_dir: str, existing_path: str | Path | None = None) -> dict:
+    """Append-only per-day archive. Loads existing history first, then merges
+    new days from journals. Old days are NEVER dropped — only updated if
+    journals for that date still exist (fresher data wins)."""
+    # 1. Load existing history
+    existing_days: dict[str, dict] = {}  # date → record
+    if existing_path:
+        ep = Path(existing_path)
+        if ep.exists():
+            try:
+                old = json.loads(ep.read_text())
+                for d in old.get("days", []):
+                    existing_days[d["date"]] = d
+            except (json.JSONDecodeError, KeyError):
+                pass
+
+    # 2. Build fresh records from whatever journals are present now
     for date in _dates_in(journal_dir):
         rec = day_record(journal_dir, date)
-        # Keep days that actually had a session (trades or a recorded net).
         if rec["trades"] or rec["net_pnl"] or rec["unresolved_positions"]:
-            days.append(rec)
+            existing_days[date] = rec  # update/add
+
+    # 3. Merge: all days sorted by date, old ones preserved
+    days = [existing_days[d] for d in sorted(existing_days)]
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "days": days,
@@ -122,7 +138,8 @@ def main():
     ap.add_argument("--journal-dir", nargs="+", default=["trader/paper_upstox"])
     ap.add_argument("--out", default="daily_history.json")
     a = ap.parse_args()
-    data = build_history(a.journal_dir)
+    # Pass existing file so old days are preserved (append-only)
+    data = build_history(a.journal_dir, existing_path=a.out)
     Path(a.out).write_text(json.dumps(data, indent=2))
     print(f"wrote {a.out}: {len(data['days'])} day(s)")
 

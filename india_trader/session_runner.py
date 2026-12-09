@@ -236,6 +236,10 @@ class SessionRunner:
 
         # Wire journal to engine for real-time event streaming
         self.engine._live_journal = self._journal_file
+        # Append-only trade ledger — one file per day, never overwritten
+        LEDGER_DIR = Path("trader/trade_ledger")
+        LEDGER_DIR.mkdir(parents=True, exist_ok=True)
+        self.engine.set_ledger(LEDGER_DIR / f"{date_str}.jsonl")
         self._write_journal({
             "event": "SESSION_START",
             "session": "strategy_suite",

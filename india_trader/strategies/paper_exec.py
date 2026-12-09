@@ -14,7 +14,10 @@ read-only provider. Fees use india_trader.paper_sim.option_fees (round-trip).
 from __future__ import annotations
 
 import datetime as dt
+import json as _json
+import uuid
 from dataclasses import dataclass, field, asdict
+from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
 from ..paper_sim import option_fees
@@ -63,6 +66,7 @@ class Position:
     tp: float             # premium target level
     high_watermark: float
     trail_armed: bool = False
+    trade_id: str = ""    # unique ID linking OPEN → SL updates → CLOSE
 
 
 @dataclass
@@ -95,12 +99,32 @@ class PaperExecutionEngine:
         self.audit: List[dict] = []
         self.global_kill = False
         self._live_journal = None  # set by sidecar for real-time event streaming
+        self._ledger_path: Optional[Path] = None  # append-only trade ledger
         self.capital_inr = float(capital_inr)
         self._committed_inr = 0.0   # sum of entry_premium * qty across all open positions
         # Per-(strategy|underlying) rules beyond RiskParams (which is per-signal).
         # Set via set_rules(); defaults mean the rule is OFF, preserving existing
         # behaviour for tests that don't opt in.
         self._rules: Dict[str, dict] = {}
+
+    def set_ledger(self, path: str | Path):
+        """Set path for the append-only trade ledger (JSONL).
+
+        Every OPEN, SL_UPDATE (trailing stop changes), and CLOSE event is written
+        here with a trade_id that links related rows. The ledger never overwrites —
+        it only appends — so historical data is never lost."""
+        self._ledger_path = Path(path)
+        self._ledger_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def _write_ledger(self, row: dict):
+        """Append one row to the trade ledger. Best-effort, never crashes."""
+        if self._ledger_path is None:
+            return
+        try:
+            with open(self._ledger_path, "a") as f:
+                f.write(_json.dumps(row, default=str) + "\n")
+        except (OSError, ValueError):
+            pass
 
     def set_rules(self, strategy: str, underlying: str,
                   max_consecutive_losses: Optional[int] = None,
@@ -197,8 +221,9 @@ class PaperExecutionEngine:
         else:
             sl_lvl = entry - risk.sl_points
             tp_lvl = entry + risk.tp_points
+        trade_id = uuid.uuid4().hex[:12]
         pos = Position(event.strategy, underlying, event.side, q.symbol, q.exchange, entry,
-                       qty, now.isoformat(), sl_lvl, tp_lvl, entry)
+                       qty, now.isoformat(), sl_lvl, tp_lvl, entry, trade_id=trade_id)
         b.position = pos
         b.trades_today += 1
         self._committed_inr += trade_cost
@@ -208,7 +233,17 @@ class PaperExecutionEngine:
                      sl=pos.sl, tp=pos.tp,
                      capital_committed_inr=round(trade_cost, 2),
                      capital_total_committed_inr=round(self._committed_inr, 2),
-                     signal_time=event.bar_time, signal_price=event.price)
+                     signal_time=event.bar_time, signal_price=event.price,
+                     trade_id=trade_id)
+        # Write to append-only trade ledger
+        self._write_ledger({
+            "type": "OPEN", "trade_id": trade_id,
+            "ts": now.isoformat(), "strategy": event.strategy,
+            "underlying": underlying, "side": event.side,
+            "symbol": q.symbol, "exchange": q.exchange,
+            "buy_price": entry, "qty": qty,
+            "sl": round(pos.sl, 2), "tp": round(pos.tp, 2),
+        })
 
     def on_tick(self, now: dt.datetime, risk_by: Dict[str, RiskParams]):
         """Check SL/TP/trail/EOD for every open position. risk_by[key]=RiskParams."""
@@ -235,7 +270,21 @@ class PaperExecutionEngine:
                 if not pos.trail_armed and prem - pos.entry >= risk.trail_start:
                     pos.trail_armed = True
                 if pos.trail_armed:
-                    pos.sl = max(pos.sl, pos.high_watermark - risk.trail_step)
+                    new_sl = max(pos.sl, pos.high_watermark - risk.trail_step)
+                    if new_sl > pos.sl:
+                        old_sl = pos.sl
+                        pos.sl = new_sl
+                        self._write_ledger({
+                            "type": "SL_UPDATE", "trade_id": pos.trade_id,
+                            "ts": now.isoformat(), "strategy": pos.strategy,
+                            "symbol": pos.symbol,
+                            "old_sl": round(old_sl, 2),
+                            "new_sl": round(new_sl, 2),
+                            "high_watermark": round(pos.high_watermark, 2),
+                            "current_premium": round(prem, 2),
+                        })
+                    else:
+                        pos.sl = new_sl
             if prem <= pos.sl:
                 self._close(b, underlying, now, reason="TRAIL" if pos.trail_armed else "SL", exit_prem=prem)
             elif prem >= pos.tp:
@@ -268,7 +317,19 @@ class PaperExecutionEngine:
                      net_pnl=net, day_realized=b.realized_pnl,
                      capital_freed_inr=round(freed, 2),
                      capital_total_committed_inr=round(self._committed_inr, 2),
-                     signal_time=signal_time)
+                     signal_time=signal_time,
+                     trade_id=pos.trade_id)
+        # Write to append-only trade ledger
+        self._write_ledger({
+            "type": "CLOSE", "trade_id": pos.trade_id,
+            "ts": now.isoformat(), "strategy": pos.strategy,
+            "underlying": pos.underlying, "symbol": pos.symbol,
+            "buy_price": round(pos.entry, 2),
+            "sell_price": round(exit_prem, 2),
+            "qty": pos.qty, "exit_reason": reason,
+            "gross_pnl": round(gross, 2), "fees": round(fees, 2),
+            "net_pnl": net,
+        })
         b.position = None
         # Dhansetu lesson: track loser streaks + arm cooldown after any SL/loss.
         rules = self._rules.get(self._key(pos.strategy, underlying)) or {}

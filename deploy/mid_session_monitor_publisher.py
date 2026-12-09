@@ -56,6 +56,30 @@ def _push_to_cloudflare_kv(feed_dir: Path):
                   flush=True)
 
 
+def _fetch_existing_history(repo: str, token: str) -> Optional[Path]:
+    """Download current daily_history.json from monitor-data branch to a temp file.
+    Returns the temp path, or None on failure. Used by build_history() so old
+    days are preserved (append-only)."""
+    import urllib.request
+    import urllib.error
+    try:
+        url = (f"https://raw.githubusercontent.com/{repo}/"
+               f"monitor-data/daily_history.json")
+        req = urllib.request.Request(url, headers={
+            "Authorization": f"token {token}",
+            "User-Agent": "algobani-publisher",
+        })
+        resp = urllib.request.urlopen(req, timeout=15)
+        data = resp.read()
+        if len(data) > 10:
+            tmp = Path(tempfile.mktemp(suffix=".json", prefix="existing-hist-"))
+            tmp.write_bytes(data)
+            return tmp
+    except Exception as exc:
+        print(f"[mid-session-publisher] existing history fetch: {exc}", flush=True)
+    return None
+
+
 def _fetch_and_cache_archived_history(feed_dir: Path, repo: str, token: str):
     """Fetch archived_history.json from the monitor-data branch and include it
     in the KV push so the monitor app's calendar view shows historical data.
@@ -126,11 +150,14 @@ def publish_once(session_date: str, token: str, repo: str):
     except Exception:
         pass
 
-    # Also build the per-day performance archive (date-range KPIs)
+    # Also build the per-day performance archive (date-range KPIs).
+    # Pass existing daily_history.json so old days are NEVER lost (append-only).
     hist_data = None
     try:
         from deploy.daily_history import build_history
-        hist_data = build_history(journal_dirs)
+        # Try to fetch existing history from monitor-data branch first
+        existing_hist = _fetch_existing_history(repo, token)
+        hist_data = build_history(journal_dirs, existing_path=existing_hist)
     except Exception:
         pass
 
