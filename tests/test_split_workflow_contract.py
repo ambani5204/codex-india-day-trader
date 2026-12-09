@@ -56,13 +56,11 @@ class SplitWorkflow(unittest.TestCase):
         self.assertLess(m_sess["PAPER_SESSION_END"], a_sess["PAPER_SESSION_END"])
 
     @unittest.skipIf(yaml is None, "pyyaml not installed")
-    def test_split_is_the_scheduled_runner(self):
-        # The split workflow is the scheduled full-day runner.
-        # The single-job workflow is deprecated and in _deprecated/.
+    def test_split_has_workflow_dispatch(self):
+        # Schedule moved to local laptop; workflow kept as dispatch-only fallback.
         split = yaml.safe_load(WF.read_text())
         son = split.get(True, split.get("on"))
         self.assertIn("workflow_dispatch", son)
-        self.assertIn("schedule", son)
 
 
 if __name__ == "__main__":

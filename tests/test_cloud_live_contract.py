@@ -12,11 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 IST = ZoneInfo("Asia/Kolkata")
 
 class LivePaperContract(TestCase):
-    def test_morning_crons_are_on_the_split_runner(self):
-        # The split workflow is the scheduled full-day runner.
+    def test_split_workflow_is_dispatch_only(self):
+        # Schedule moved to local laptop; workflow kept as dispatch-only fallback.
         split=(ROOT/".github/workflows/cloud-ce-pe-paper-split.yml").read_text()
-        self.assertIn('cron: "40,55 3 * * 1-5"',split)
-        self.assertIn('cron: "10,25 4 * * 1-5"',split)
+        self.assertIn('workflow_dispatch',split)
+        # Crons should be commented out (schedule moved to local)
+        self.assertNotRegex(split, r'(?m)^\s+- cron:')
 
     def test_unified_runner_replaces_bash_script(self):
         # CHG-20261209: the split workflow uses the unified Python runner
