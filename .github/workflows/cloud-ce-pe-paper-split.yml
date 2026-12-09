@@ -34,7 +34,6 @@ jobs:
     env:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
       PYTHONUNBUFFERED: "1"
-      RUN_SIDECARS: "1"
       STRATEGY_REPORT_PHASE: morning
       RUN_STRATEGY_SUITE: "1"
     steps:
@@ -85,7 +84,7 @@ jobs:
           ALGOBANI_ENABLE_STRATEGIES: "ALL"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bash scripts/run_paper_session.sh
+        run: python -m india_trader.session_runner
       - name: Upload detailed journals ONLY to verified PRIVATE repository
         if: always() && steps.gate.outputs.should_run == 'true' && steps.session.outcome != 'skipped'
         id: private_upload
@@ -93,8 +92,9 @@ jobs:
         env:
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
         run: |
-          if ! compgen -G "trader/paper_upstox/$(TZ=Asia/Kolkata date +%F)_*.jsonl" > /dev/null; then
-            echo "::error::NO_LEGACY_JOURNAL: morning worker produced no dated journal"
+          # Unified runner writes to strategy_suite_live; check that journal exists
+          if ! compgen -G "trader/strategy_suite_live/$(TZ=Asia/Kolkata date +%F)*.jsonl" > /dev/null; then
+            echo "::error::NO_JOURNAL: unified runner produced no dated journal"
             exit 1
           fi
           python -m deploy.private_journal_sync
@@ -109,7 +109,7 @@ jobs:
       - name: Report morning outcome
         if: always()
         run: |
-          echo "## Morning paper session" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Morning paper session (unified runner)" >> "$GITHUB_STEP_SUMMARY"
           echo "Gate: ${{ steps.gate.outputs.should_run }}; session: ${{ steps.session.outcome }}; upload: ${{ steps.private_upload.outcome }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Fail morning if session or durable archive failed
         if: always() && steps.gate.outputs.should_run == 'true' && (steps.session.outcome != 'success' || steps.private_upload.outcome != 'success')
@@ -127,7 +127,6 @@ jobs:
     env:
       UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
       PYTHONUNBUFFERED: "1"
-      RUN_SIDECARS: "0"
       STRATEGY_REPORT_PHASE: afternoon
       RUN_STRATEGY_SUITE: "1"
     steps:
@@ -157,7 +156,7 @@ jobs:
           ALGOBANI_ENABLE_STRATEGIES: "ALL"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bash scripts/run_paper_session.sh
+        run: python -m india_trader.session_runner
       - name: Upload detailed journals ONLY to verified PRIVATE repository
         if: always() && steps.session.outcome != 'skipped'
         id: private_upload
@@ -165,8 +164,9 @@ jobs:
         env:
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
         run: |
-          if ! compgen -G "trader/paper_upstox/$(TZ=Asia/Kolkata date +%F)_*.jsonl" > /dev/null; then
-            echo "::error::NO_LEGACY_JOURNAL: afternoon worker produced no dated journal"
+          # Unified runner writes to strategy_suite_live; check that journal exists
+          if ! compgen -G "trader/strategy_suite_live/$(TZ=Asia/Kolkata date +%F)*.jsonl" > /dev/null; then
+            echo "::error::NO_JOURNAL: unified runner produced no dated journal"
             exit 1
           fi
           python -m deploy.private_journal_sync
@@ -181,7 +181,7 @@ jobs:
       - name: Report afternoon outcome
         if: always()
         run: |
-          echo "## Afternoon paper session" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Afternoon paper session (unified runner)" >> "$GITHUB_STEP_SUMMARY"
           echo "Session: ${{ steps.session.outcome }}; upload: ${{ steps.private_upload.outcome }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Fail afternoon if session or durable archive failed
         if: always() && (steps.session.outcome != 'success' || steps.private_upload.outcome != 'success')

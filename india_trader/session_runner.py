@@ -1,0 +1,447 @@
+"""Unified single-process session runner for Algobani paper trading.
+
+Replaces the 11-process bash orchestration (run_paper_session.sh) with one
+Python process using threads:
+
+    python -m india_trader.session_runner
+
+Architecture:
+    Main Thread     — orchestrates startup, shutdown, signal handling
+    DataHub Thread  — single Upstox connection, fetches candles for all markets
+    Strategy Loop   — runs in main thread: on each new bar set, runs all S1-S10
+    Publisher Thread — pushes to CF KV on every trade event (instant updates)
+    GitHub Thread   — backup push to monitor-data branch every 5 min
+
+Benefits over bash orchestration:
+    - Single Upstox API connection (was 6+ duplicate connections)
+    - No duplicate strategy execution (S8/S9 ran twice before)
+    - No PID management or zombie processes
+    - Instant data delivery to monitor app (was 5-min timer)
+    - SQLite WAL storage (concurrent reads, single writer)
+    - Graceful shutdown on SIGTERM/SIGINT
+
+Standing rules (NEVER override):
+    - PAPER ONLY. No live orders. No fabricated prices/fills/results.
+    - All 9+ strategies ON by default. Never disable unless owner says so.
+    - 1 lot per trade. Each strategy uses its native R:R ratio.
+    - No secrets in source.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import signal
+import sys
+import time
+import urllib.parse
+from pathlib import Path
+from typing import Optional
+
+from india_trader.core import IST, env_time
+from india_trader.db import AlgobaniDB
+from india_trader.data_hub import MarketDataHub
+from india_trader.live_publisher import LivePublisher
+from india_trader.strategies.paper_exec import OptionQuote, PaperExecutionEngine, RiskParams
+from india_trader.strategies.common import LONG
+from india_trader.strategies.suite_runner import SuiteRunner, resolve_enabled
+from india_trader.upstox import INDICES, UpstoxError, UpstoxReader, load_today_master, select_atm
+
+# ---- Configuration (matches suite_live_sidecar.py) ----
+MARKETS = ("NIFTY", "SENSEX")
+
+RISK = {
+    "S1_orb":                  RiskParams(30, 70, 4, 65, "NFO", trail_start=25, trail_step=15),
+    "S2_supertrend_sma":       RiskParams(30, 50, 5, 65, "NFO", trail_start=20, trail_step=18),
+    "S3_utbot_macd":           RiskParams(30, 50, 4, 65, "NFO", trail_start=20, trail_step=18),
+    "S4_buffer_breakout":      RiskParams(30, 60, 4, 65, "NFO", trail_start=25, trail_step=15),
+    "S5_sma_rsi":              RiskParams(30, 50, 4, 65, "NFO", trail_start=20, trail_step=18),
+    "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO", trail_start=25, trail_step=20),
+    "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO", trail_start=20, trail_step=12),
+    "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO", trail_start=20, trail_step=18),
+    "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO", trail_start=20, trail_step=12),
+    "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO", trail_start=15, trail_step=10),
+}
+
+LOSS_RULES = {
+    "S1_orb":                  {"max_consec": 4, "cooldown_bars": 2},
+    "S2_supertrend_sma":       {"max_consec": 3, "cooldown_bars": 3},
+    "S3_utbot_macd":           {"max_consec": 3, "cooldown_bars": 3},
+    "S4_buffer_breakout":      {"max_consec": 3, "cooldown_bars": 3},
+    "S5_sma_rsi":              {"max_consec": 3, "cooldown_bars": 3},
+    "S6_equity_rsima_scanner": {"max_consec": 2, "cooldown_bars": 0},
+    "S7_reversal_v1":          {"max_consec": 3, "cooldown_bars": 2},
+    "S8_ema9_ema15_v2":        {"max_consec": 3, "cooldown_bars": 2},
+    "S9_three_candle_v2":      {"max_consec": 2, "cooldown_bars": 3},
+    "S10_st1_approx":          {"max_consec": 3, "cooldown_bars": 8},
+}
+
+# Legacy JSONL output dir (backward compat with monitor_feed.py)
+JOURNAL_DIR = Path("trader/strategy_suite_live")
+
+# CF Worker for manual exit polling
+CF_WORKER_BASE = "https://algobani-monitor-api.ambani5204.workers.dev"
+
+
+class LiveUpstoxProvider:
+    """Adapts UpstoxReader to PaperExecutionEngine's provider interface."""
+
+    def __init__(self, api: UpstoxReader, records, today: dt.date):
+        self.api = api
+        self.records = records
+        self.today = today
+        self._keys = {}
+
+    def atm(self, underlying, side, price, now):
+        want = "BUY" if side == LONG else "SELL"
+        try:
+            c = select_atm(self.records, underlying, want, float(price), self.today)
+            q = self.api.full_quote(c["instrument_key"])
+        except (UpstoxError, KeyError, ValueError):
+            return None
+        lot = int(c["lot_size"])
+        if (lot <= 0 or abs((now - q.timestamp).total_seconds()) > 20
+                or q.bid <= 0 or q.ask <= 0
+                or q.ask_qty < lot or q.bid_qty < lot):
+            return None
+        self._keys[c["symbol"]] = c["instrument_key"]
+        return OptionQuote(c["symbol"], q.bid, q.ask, c["exchange"], lot_size=lot)
+
+    def quote(self, symbol, now):
+        key = self._keys.get(symbol)
+        if not key:
+            return None
+        try:
+            q = self.api.full_quote(key)
+        except (UpstoxError, KeyError, ValueError):
+            return None
+        if (abs((now - q.timestamp).total_seconds()) > 20
+                or q.bid <= 0 or q.ask <= 0):
+            return None
+        return OptionQuote(symbol, q.bid, q.ask, symbol.split(":")[0])
+
+
+def _poll_exit_requests():
+    """Fetch pending manual exit requests from CF KV."""
+    import urllib.request as _req
+    try:
+        req = _req.Request(f"{CF_WORKER_BASE}/exits", method="GET")
+        with _req.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read())
+            return data.get("exits", [])
+    except Exception:
+        return []
+
+
+def _clear_exit_request(key: str):
+    """Delete a processed exit request from CF KV."""
+    import urllib.request as _req
+    try:
+        encoded = urllib.parse.quote(key, safe="")
+        req = _req.Request(f"{CF_WORKER_BASE}/exit/{encoded}", method="DELETE")
+        _req.urlopen(req, timeout=5)
+    except Exception:
+        pass
+
+
+class SessionRunner:
+    """Unified session runner — single process, multi-threaded."""
+
+    def __init__(self):
+        self._stop = False
+        self.db: Optional[AlgobaniDB] = None
+        self.hub: Optional[MarketDataHub] = None
+        self.publisher: Optional[LivePublisher] = None
+        self.engine: Optional[PaperExecutionEngine] = None
+        self.suite: Optional[SuiteRunner] = None
+        self.session_id: Optional[int] = None
+        self._journal_file = None
+
+    def run(self):
+        """Main entry point."""
+        signal.signal(signal.SIGTERM, self._handle_signal)
+        signal.signal(signal.SIGINT, self._handle_signal)
+
+        now = dt.datetime.now(IST)
+        print(f"[session-runner] Starting at {now.strftime('%H:%M:%S')} IST", flush=True)
+
+        # Gate checks
+        if now.weekday() > 4:
+            print("[session-runner] Weekend — no session", flush=True)
+            return
+        if now.time() >= dt.time(15, 30):
+            print("[session-runner] Past market close — no session", flush=True)
+            return
+        if not os.environ.get("UPSTOX_ACCESS_TOKEN"):
+            raise RuntimeError("Missing read-only Upstox token")
+
+        # Initialize components
+        self._init_components(now)
+
+        try:
+            self._run_session(now)
+        finally:
+            self._shutdown(now)
+
+    def _init_components(self, now: dt.datetime):
+        """Initialize all components."""
+        today = now.date()
+        date_str = today.isoformat()
+
+        # 1. Database
+        self.db = AlgobaniDB()
+        print("[session-runner] SQLite database ready (WAL mode)", flush=True)
+
+        # 2. Upstox API + instruments
+        api = UpstoxReader()
+        records = load_today_master("trader/upstox_instruments.json", today)
+        print(f"[session-runner] Upstox connected, {len(records)} instruments loaded", flush=True)
+
+        # 3. Strategy configuration
+        enabled = resolve_enabled(os.environ.get("ALGOBANI_ENABLE_STRATEGIES", "ALL"))
+        capital = float(os.environ.get("ALGOBANI_CAPITAL_INR", "0"))
+
+        # 4. Paper execution engine
+        provider = LiveUpstoxProvider(api, records, today)
+        self.engine = PaperExecutionEngine(provider, capital_inr=capital)
+
+        # Apply loss rules
+        for strat, rules in LOSS_RULES.items():
+            for market in MARKETS:
+                self.engine.set_rules(
+                    strat, market,
+                    max_consecutive_losses=rules["max_consec"],
+                    cooldown_bars_after_sl=rules["cooldown_bars"],
+                    bar_seconds=300,
+                )
+
+        # 5. Suite runner
+        self.suite = SuiteRunner(self.engine, enabled, RISK)
+        print(f"[session-runner] {len(enabled)} strategies enabled: {', '.join(enabled)}", flush=True)
+
+        # 6. Start session in DB
+        self.session_id = self.db.start_session(
+            date_str, now.isoformat(), enabled,
+            str(capital) if capital > 0 else "UNCAPPED_PAPER_RESEARCH",
+        )
+
+        # 7. Legacy JSONL journal (backward compat with monitor_feed.py)
+        JOURNAL_DIR.mkdir(parents=True, exist_ok=True)
+        journal_path = JOURNAL_DIR / f"{date_str}.jsonl"
+        if journal_path.exists():
+            print(f"[session-runner] WARNING: Journal {journal_path} already exists, appending", flush=True)
+            self._journal_file = journal_path.open("a")
+        else:
+            self._journal_file = journal_path.open("x")
+
+        # Wire journal to engine for real-time event streaming
+        self.engine._live_journal = self._journal_file
+        self._write_journal({
+            "event": "SESSION_START",
+            "session": "strategy_suite",
+            "runner": "unified_session_runner",
+            "market": "BOTH",
+            "capital": capital if capital > 0 else "UNCAPPED_PAPER_RESEARCH",
+            "mode": "PAPER_ONLY_NO_ORDERS",
+            "enabled": enabled,
+            "signal_observation_version": 1,
+            "timestamp": now.isoformat(),
+        })
+
+        # 8. Data hub (single Upstox connection)
+        self.hub = MarketDataHub(api, self.db, self.session_id, MARKETS, poll_interval=15.0)
+
+        # 9. Publisher (instant CF KV push)
+        self.publisher = LivePublisher(
+            build_feed=self._build_monitor_feed,
+            session_date=date_str,
+        )
+
+        # Hook engine audit to trigger publisher
+        original_record = self.engine._record
+        def _record_and_publish(**row):
+            original_record(**row)
+            # Also record to DB
+            action = row.get("action", "")
+            if action in ("OPEN", "CLOSE", "OPEN_BLOCKED", "OPEN_SKIPPED"):
+                self.db.record_trade(self.session_id, **{
+                    k: v for k, v in row.items()
+                    if k in ("strategy", "action", "symbol", "exchange", "side",
+                             "entry_premium", "exit_premium", "qty", "sl", "tp",
+                             "exit_type", "gross_pnl", "fees", "net_pnl", "reason",
+                             "signal_time")
+                    and v is not None
+                }, ts=row.get("ts", now.isoformat()),
+                   market=row.get("underlying", ""))
+            # Notify publisher for instant push on trade events
+            if action in ("OPEN", "CLOSE"):
+                self.publisher.notify(f"trade_{action}")
+        self.engine._record = _record_and_publish
+
+    def _run_session(self, start_now: dt.datetime):
+        """Main trading loop."""
+        end_time = env_time("PAPER_SESSION_END", dt.time(15, 30))
+        flat_time = env_time("PAPER_FLAT_BY", dt.time(15, 25))
+
+        # Start background threads
+        self.hub.start()
+        self.publisher.start()
+        print(f"[session-runner] Data hub and publisher started. "
+              f"Session ends at {end_time.strftime('%H:%M')}, flat by {flat_time.strftime('%H:%M')}",
+              flush=True)
+
+        last_bar_times = {}
+
+        while not self._stop and dt.datetime.now(IST).time() < end_time:
+            now = dt.datetime.now(IST)
+
+            # Process each market's new bars
+            for market in MARKETS:
+                bars = self.hub.bars(market)
+                if len(bars) < 21:
+                    continue
+
+                latest = bars[-1].time
+                if last_bar_times.get(market) == latest:
+                    continue
+                last_bar_times[market] = latest
+
+                # Log scan event
+                self._write_journal({
+                    "event": "STRATEGY_SCAN",
+                    "market": market,
+                    "bars_count": len(bars),
+                    "latest_bar": latest.isoformat(),
+                    "timestamp": now.isoformat(),
+                })
+
+                # Run all strategies on this market's bars
+                self.suite.step(market, bars, now)
+
+            # Poll for manual exit requests from monitor app
+            self._poll_manual_exits(now)
+
+            # Check for flat time
+            if now.time() >= flat_time:
+                print(f"[session-runner] Flat time reached ({flat_time.strftime('%H:%M')}), closing all positions", flush=True)
+                self.suite.close_all(now)
+                self.publisher.notify("flat_time")
+                break
+
+            # Wait for new data or timeout
+            self.hub.wait_for_data(timeout=15.0)
+
+    def _poll_manual_exits(self, now: dt.datetime):
+        """Poll CF KV for manual exit requests from the monitor app."""
+        try:
+            for ereq in _poll_exit_requests():
+                strat = ereq.get("strategy", "")
+                sym = ereq.get("symbol", "")
+                kv_key = ereq.get("key", "")
+                if self.engine.manual_exit(strat, sym, now):
+                    self._write_journal({
+                        "event": "MANUAL_EXIT",
+                        "strategy": strat,
+                        "symbol": sym,
+                        "timestamp": now.isoformat(),
+                    })
+                    self.publisher.notify("manual_exit")
+                if kv_key:
+                    _clear_exit_request(kv_key)
+        except Exception as exc:
+            self._write_journal({
+                "event": "EXIT_POLL_ERROR",
+                "error": str(exc),
+                "timestamp": now.isoformat(),
+            })
+
+    def _shutdown(self, start_now: dt.datetime):
+        """Clean shutdown of all components."""
+        now = dt.datetime.now(IST)
+        print(f"[session-runner] Shutting down at {now.strftime('%H:%M:%S')} IST", flush=True)
+
+        # Write session summary
+        summary = {
+            "opens": sum(1 for a in self.engine.audit if a.get("action") == "OPEN"),
+            "closes": sum(1 for a in self.engine.audit if a.get("action") == "CLOSE"),
+        }
+        self._write_journal({
+            "event": "SESSION_SUMMARY",
+            "session": "strategy_suite",
+            "runner": "unified_session_runner",
+            "market": "BOTH",
+            "status": "COMPLETE",
+            "summary": summary,
+            "session_end_ist": now.strftime("%H:%M"),
+            "timestamp": now.isoformat(),
+        })
+
+        # Final publish
+        if self.publisher:
+            self.publisher.notify("session_end")
+            self.publisher.stop()
+
+        # Stop data hub
+        if self.hub:
+            self.hub.stop()
+
+        # Close JSONL journal
+        if self._journal_file:
+            self._journal_file.close()
+
+        # Update session in DB
+        if self.db and self.session_id:
+            self.db.end_session(self.session_id, now.isoformat(), "COMPLETE")
+            self.db.close()
+
+        print(f"[session-runner] Session complete. "
+              f"Opens: {summary['opens']}, Closes: {summary['closes']}", flush=True)
+
+    def _build_monitor_feed(self) -> dict:
+        """Build the data.json feed for the monitor app.
+
+        Uses the existing monitor_feed.build() for backward compatibility,
+        reading from the JSONL journal that the engine streams to.
+        """
+        try:
+            from deploy.monitor_feed import build
+            from deploy.strategy_coverage import coverage
+
+            journal_dirs = [str(JOURNAL_DIR)]
+            # Also include legacy dirs if they exist
+            for d in ["trader/paper_upstox", "trader/three_candle_live",
+                       "trader/ema9_ema15_live"]:
+                if Path(d).exists():
+                    journal_dirs.append(d)
+
+            session_date = dt.datetime.now(IST).date().isoformat()
+            feed = build(journal_dirs, session_date, public=True)
+            feed["strategy_coverage"] = coverage(session_date, main_feed=feed)
+            feed["runner"] = "unified_session_runner"
+            return feed
+        except Exception as exc:
+            print(f"[session-runner] feed build error: {exc}", flush=True)
+            return None
+
+    def _write_journal(self, event: dict):
+        """Write event to JSONL journal (backward compat)."""
+        if self._journal_file:
+            try:
+                self._journal_file.write(json.dumps(event, default=str) + "\n")
+                self._journal_file.flush()
+            except (OSError, ValueError):
+                pass
+
+    def _handle_signal(self, signum, frame):
+        """Handle SIGTERM/SIGINT gracefully."""
+        print(f"[session-runner] Received signal {signum}, stopping...", flush=True)
+        self._stop = True
+
+
+def main():
+    runner = SessionRunner()
+    runner.run()
+
+
+if __name__ == "__main__":
+    main()

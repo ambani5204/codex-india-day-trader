@@ -37,35 +37,32 @@ class SplitWorkflow(unittest.TestCase):
         self.assertIn("should_run", jobs["paper_afternoon"]["if"])
         for name, job in jobs.items():
             self.assertLessEqual(job["timeout-minutes"], 355, name)
-        m, a = jobs["paper_morning"]["env"], jobs["paper_afternoon"]["env"]
-        # PAPER_SESSION_END / PAPER_FLAT_BY moved from job-env to step-env so they
-        # don't leak into the test step (CHG-20261130-1050). Check them at the
-        # session step instead.
-        self.assertEqual(str(m["RUN_SIDECARS"]), "1")
-        self.assertEqual(str(a["RUN_SIDECARS"]), "0")
-        def _session_env(job):
+        # CHG-20261209: unified runner replaces sidecars, RUN_SIDECARS removed
+        # Verify the unified runner is used instead
+        def _session_step(job):
             for step in job["steps"]:
                 if "session" == step.get("id"):
-                    return step.get("env", {})
+                    return step
             return {}
-        m_sess, a_sess = _session_env(jobs["paper_morning"]), _session_env(jobs["paper_afternoon"])
+        m_step = _session_step(jobs["paper_morning"])
+        a_step = _session_step(jobs["paper_afternoon"])
+        self.assertIn("python -m india_trader.session_runner", m_step.get("run", ""))
+        self.assertIn("python -m india_trader.session_runner", a_step.get("run", ""))
+        m_sess = m_step.get("env", {})
+        a_sess = a_step.get("env", {})
         self.assertEqual((m_sess["PAPER_SESSION_END"], m_sess["PAPER_FLAT_BY"]), ("1220", "1215"))
         self.assertEqual((a_sess["PAPER_SESSION_END"], a_sess["PAPER_FLAT_BY"]), ("1522", "1520"))
         # morning end < afternoon end => real split, afternoon continues the day
         self.assertLess(m_sess["PAPER_SESSION_END"], a_sess["PAPER_SESSION_END"])
 
     @unittest.skipIf(yaml is None, "pyyaml not installed")
-    def test_split_is_the_scheduled_runner_and_single_job_is_not(self):
-        # After cutover (CHG-20261127-1630) the split is the scheduled full-day
-        # runner; the single-job workflow must have NO crons so it can never
-        # double-run a market day alongside the split.
+    def test_split_is_the_scheduled_runner(self):
+        # The split workflow is the scheduled full-day runner.
+        # The single-job workflow is deprecated and in _deprecated/.
         split = yaml.safe_load(WF.read_text())
         son = split.get(True, split.get("on"))
         self.assertIn("workflow_dispatch", son)
         self.assertIn("schedule", son)
-        single = yaml.safe_load((ROOT / ".github/workflows/cloud-ce-pe-paper.yml").read_text())
-        gon = single.get(True, single.get("on"))
-        self.assertNotIn("schedule", gon if isinstance(gon, dict) else {})
 
 
 if __name__ == "__main__":

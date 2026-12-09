@@ -16,7 +16,7 @@ class BackfillQuarantineTests(unittest.TestCase):
                 self.assertEqual(backfill.main(), 4)
 
     def test_workflow_cannot_autorun_or_load_secrets(self):
-        workflow = pathlib.Path(".github/workflows/backfill-firestore-paper-history.yml").read_text()
+        workflow = pathlib.Path(".github/workflows/_deprecated/backfill-firestore-paper-history.yml").read_text()
         self.assertNotIn("push:", workflow)
         self.assertNotIn("FIREBASE_SERVICE_ACCOUNT_STOCK_MARKET", workflow)
         self.assertNotIn("JOURNAL_REPO_TOKEN", workflow)

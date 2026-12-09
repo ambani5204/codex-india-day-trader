@@ -3,7 +3,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 ID="CHG-20261207-1205"
 class CanaryContract(unittest.TestCase):
     def test_no_trading_or_secrets(self):
-        s=(ROOT/".github/workflows/cloudflare-startup-canary.yml").read_text()
+        s=(ROOT/".github/workflows/_deprecated/cloudflare-startup-canary.yml").read_text()
         self.assertIn("workflow_dispatch:",s)
         self.assertNotIn("schedule:",s)
         self.assertNotIn("secrets.",s)
@@ -17,7 +17,7 @@ class CanaryContract(unittest.TestCase):
             git("init","-q");git("config","user.name","test");git("config","user.email","test@invalid.example")
             (p/"baseline").write_text("retained")
             git("add",".");git("commit","-qm","base")
-            (p/"canary.yml").write_text((ROOT/".github/workflows/cloudflare-startup-canary.yml").read_text())
+            (p/"canary.yml").write_text((ROOT/".github/workflows/_deprecated/cloudflare-startup-canary.yml").read_text())
             git("add",".");git("commit","-qm","canary")
             sha=git("rev-parse","HEAD")
             (p/"ops").mkdir();(p/"ops/rollback_manifest.json").write_text(json.dumps({"changes":{ID:{"kind":"git-only","commit":sha}}}))

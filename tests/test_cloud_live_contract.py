@@ -12,22 +12,19 @@ ROOT = Path(__file__).resolve().parents[1]
 IST = ZoneInfo("Asia/Kolkata")
 
 class LivePaperContract(TestCase):
-    def test_morning_crons_are_on_the_split_runner_not_the_single_job(self):
-        # Cutover (CHG-20261127-1630): the split workflow is the scheduled
-        # full-day runner; the single-job keeps no crons so it cannot double-run.
+    def test_morning_crons_are_on_the_split_runner(self):
+        # The split workflow is the scheduled full-day runner.
         split=(ROOT/".github/workflows/cloud-ce-pe-paper-split.yml").read_text()
         self.assertIn('cron: "40,55 3 * * 1-5"',split)
         self.assertIn('cron: "10,25 4 * * 1-5"',split)
-        single=(ROOT/".github/workflows/cloud-ce-pe-paper.yml").read_text()
-        self.assertNotIn("cron:",single)
 
-    def test_skipped_workflow_is_explicit_without_failing_ci(self):
-        yaml=(ROOT/".github/workflows/cloud-ce-pe-paper.yml").read_text()
-        step=yaml.split("      - name: Report duplicate or inactive paper session explicitly")[1].split("      - name: Offline safety and unit tests")[0]
-        self.assertIn("SKIPPED",step)
-        self.assertIn("MARKET_CLOSED_OR_DUPLICATE",step)
-        self.assertNotIn("exit 1",step)
-        self.assertNotIn("NO_LIVE_SESSION",step)
+    def test_unified_runner_replaces_bash_script(self):
+        # CHG-20261209: the split workflow uses the unified Python runner
+        # instead of the bash orchestration script.
+        split=(ROOT/".github/workflows/cloud-ce-pe-paper-split.yml").read_text()
+        self.assertIn("python -m india_trader.session_runner",split)
+        # Old bash script should NOT be referenced
+        self.assertNotIn("bash scripts/run_paper_session.sh",split)
 
     def test_1530_monitoring_contract(self):
         files=["india_trader/advanced_forward.py","india_trader/ema9_v2_live_sidecar.py",

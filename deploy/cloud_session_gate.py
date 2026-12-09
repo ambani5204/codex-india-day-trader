@@ -9,7 +9,6 @@ from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
 WORKFLOWS = {
-    "Cloud CE-PE live paper trading (NO REAL ORDERS)": "cloud-ce-pe-paper.yml",
     "Cloud CE-PE paper split morning afternoon (NO REAL ORDERS)": "cloud-ce-pe-paper-split.yml",
 }
 SESSION_STEPS = ("Run live option-quote CE/PE paper session", "Run morning paper session", "Run afternoon paper session")

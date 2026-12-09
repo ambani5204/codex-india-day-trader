@@ -11,7 +11,7 @@ class QuarantineTests(unittest.TestCase):
             self.assertEqual(cleanup.apply(), 4)
 
     def test_workflow_has_no_push_or_destructive_job(self):
-        workflow = pathlib.Path(".github/workflows/phase0-backed-up-cleanup.yml").read_text()
+        workflow = pathlib.Path(".github/workflows/_deprecated/phase0-backed-up-cleanup.yml").read_text()
         self.assertNotIn("push:", workflow)
         self.assertNotIn("delete-backed-up-records:", workflow)
         self.assertNotIn("phase0_backed_up_cleanup apply", workflow)
