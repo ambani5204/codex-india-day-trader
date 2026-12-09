@@ -4,7 +4,6 @@ from __future__ import annotations
 import datetime as dt
 from collections import namedtuple
 
-import pytest
 
 from india_trader.core import IST
 from india_trader.strategies.st1_approx import NAME, signals
