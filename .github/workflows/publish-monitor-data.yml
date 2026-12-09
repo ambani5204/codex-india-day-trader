@@ -37,9 +37,26 @@ jobs:
       - name: Build public aggregate data.json + goal_check + weekly_report
         run: |
           set -e
+          # Restored sidecar journals live under strategy_report_archive/{date}/{phase}/{kind}.jsonl
+          # but monitor_feed expects them in strategy_suite_live/{date}.jsonl etc.
+          # Copy them into the expected flat layout so the monitor sees all trades.
+          for d in trader/strategy_report_archive/*/; do
+            DATE=$(basename "$d")
+            for phase in morning afternoon full; do
+              [ -d "$d/$phase" ] || continue
+              [ -f "$d/$phase/suite.jsonl" ]  && { mkdir -p trader/strategy_suite_live;  cp -n "$d/$phase/suite.jsonl"  "trader/strategy_suite_live/${DATE}.jsonl"  2>/dev/null || true; }
+              [ -f "$d/$phase/three.jsonl" ]  && { mkdir -p trader/three_candle_live;    cp -n "$d/$phase/three.jsonl"  "trader/three_candle_live/${DATE}.jsonl"    2>/dev/null || true; }
+              [ -f "$d/$phase/ema915.jsonl" ] && { mkdir -p trader/ema9_ema15_live;      cp -n "$d/$phase/ema915.jsonl" "trader/ema9_ema15_live/${DATE}.jsonl"      2>/dev/null || true; }
+              [ -f "$d/$phase/ema9fib.jsonl" ] && { mkdir -p trader/ema9_v2_live;        cp -n "$d/$phase/ema9fib.jsonl" "trader/ema9_v2_live/${DATE}.jsonl"        2>/dev/null || true; }
+            done
+          done
+          echo "Restored sidecar dirs:"
+          for sd in trader/strategy_suite_live trader/three_candle_live trader/ema9_ema15_live trader/ema9_v2_live; do
+            [ -d "$sd" ] && echo "  $sd: $(ls "$sd"/*.jsonl 2>/dev/null | wc -l) journal(s)" || true
+          done
           # All journal directories — paper_upstox for legacy CE/PE worker,
           # the rest for strategy-suite / sidecar trades.
-          ALL_DIRS="trader/paper_upstox trader/strategy_suite_live trader/three_candle_live trader/ema9_ema15_live"
+          ALL_DIRS="trader/paper_upstox trader/strategy_suite_live trader/three_candle_live trader/ema9_ema15_live trader/ema9_v2_live"
           DIRS=""
           for d in $ALL_DIRS; do [ -d "$d" ] && DIRS="$DIRS $d"; done
           [ -z "$DIRS" ] && DIRS="$(mktemp -d)"   # no journals -> NO_SESSION
