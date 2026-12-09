@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-09T09:30:02",
+  "generated_at": "2026-12-09T09:31:43",
   "session_date": "2026-12-09",
   "session_status": "RUNNING",
   "capital": 15000.0,
-  "net_pnl": -4703.65,
-  "trades": 12,
-  "verdict": "STOP_HIT",
-  "cadence": "OVER",
+  "net_pnl": 0,
+  "trades": 0,
+  "verdict": "FLAT",
+  "cadence": "NONE",
   "band": {
     "pessimistic": -300.0,
     "expected": 75.0,

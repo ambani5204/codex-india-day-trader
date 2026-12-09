@@ -1,306 +1,74 @@
 {
-  "generated_at": "2026-12-09T09:30:02+00:00",
+  "generated_at": "2026-12-09T09:31:43+00:00",
   "session_date": "2026-12-09",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -4703.65,
-    "gross_pnl": -3923.5,
-    "options_charges": 780.15,
-    "pnl_coverage": 12,
-    "trades": 12,
-    "win_rate": "33%",
+    "net_pnl": 0,
+    "gross_pnl": null,
+    "options_charges": null,
+    "pnl_coverage": 0,
+    "trades": 0,
+    "win_rate": "\u2014",
     "trades_zero_reason": null
   },
-  "strategies": [
-    {
-      "name": "S1_orb",
-      "pnl": -3934.99,
-      "trades": 2,
-      "win": "0%"
-    },
-    {
-      "name": "S2_supertrend_sma",
-      "pnl": -1590.36,
-      "trades": 3,
-      "win": "0%"
-    },
-    {
-      "name": "S3_utbot_macd",
-      "pnl": 1030.7,
-      "trades": 1,
-      "win": "100%"
-    },
-    {
-      "name": "S4_buffer_breakout",
-      "pnl": 678.01,
-      "trades": 2,
-      "win": "50%"
-    },
-    {
-      "name": "S5_sma_rsi",
-      "pnl": -3922.73,
-      "trades": 2,
-      "win": "0%"
-    },
-    {
-      "name": "S7_reversal_v1",
-      "pnl": 3035.72,
-      "trades": 2,
-      "win": "100%"
-    }
-  ],
+  "strategies": [],
   "signals": [],
-  "open_positions": [
-    {
-      "strategy": "S4_buffer_breakout",
-      "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
-      "entry": 136.5,
-      "sl": 106.5,
-      "tp": 196.5,
-      "qty": 65,
-      "time": "14:18",
-      "status": "OPEN",
-      "ltp": null,
-      "unrealized_pnl": null
-    }
-  ],
-  "history": [
-    [
-      "14:18",
-      "S2_supertrend_sma",
-      "NFO:NIFTY_25950_2026-12-15_CE",
-      183.0,
-      182.6,
-      "REVERSE",
-      -101.69,
-      "13:10",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:18",
-      "S2_supertrend_sma",
-      "BFO:SENSEX_84600_2026-12-10_CE",
-      230.3,
-      229.65,
-      "REVERSE",
-      -70.88,
-      "13:10",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:30",
-      "S1_orb",
-      "BFO:SENSEX_84500_2026-12-10_PE",
-      374.7,
-      298.8,
-      "SL",
-      -1579.61,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:30",
-      "S3_utbot_macd",
-      "BFO:SENSEX_84600_2026-12-10_CE",
-      230.3,
-      284.85,
-      "TP",
-      1030.7,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:30",
-      "S5_sma_rsi",
-      "BFO:SENSEX_84500_2026-12-10_PE",
-      373.9,
-      299.1,
-      "SL",
-      -1557.6,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:30",
-      "S7_reversal_v1",
-      "BFO:SENSEX_84500_2026-12-10_CE",
-      271.3,
-      331.85,
-      "TP",
-      1149.0,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:40",
-      "S1_orb",
-      "NFO:NIFTY_25900_2026-12-15_PE",
-      159.55,
-      124.35,
-      "SL",
-      -2355.38,
-      "",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:40",
-      "S5_sma_rsi",
-      "NFO:NIFTY_25900_2026-12-15_PE",
-      159.7,
-      124.35,
-      "SL",
-      -2365.13,
-      "",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:40",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84900_2026-12-10_CE",
-      135.55,
-      243.2,
-      "TP",
-      2095.8,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:45",
-      "S7_reversal_v1",
-      "NFO:NIFTY_25950_2026-12-15_CE",
-      182.9,
-      213.15,
-      "TRAIL",
-      1886.72,
-      "",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:45",
-      "S2_supertrend_sma",
-      "BFO:SENSEX_84500_2026-12-10_CE",
-      444.95,
-      377.3,
-      "SL",
-      -1417.79,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:45",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84500_2026-12-10_CE",
-      444.95,
-      377.3,
-      "SL",
-      -1417.79,
-      "",
-      20,
-      "CLOSED"
-    ]
-  ],
+  "open_positions": [],
+  "history": [],
   "signals_by_strategy": [],
-  "orders_by_strategy": [
-    {
-      "strategy": "S1_orb",
-      "opens": 0,
-      "closes": 2,
-      "blocked": 0
-    },
-    {
-      "strategy": "S2_supertrend_sma",
-      "opens": 0,
-      "closes": 3,
-      "blocked": 0
-    },
-    {
-      "strategy": "S3_utbot_macd",
-      "opens": 0,
-      "closes": 1,
-      "blocked": 0
-    },
-    {
-      "strategy": "S4_buffer_breakout",
-      "opens": 0,
-      "closes": 2,
-      "blocked": 0
-    },
-    {
-      "strategy": "S5_sma_rsi",
-      "opens": 0,
-      "closes": 2,
-      "blocked": 0
-    },
-    {
-      "strategy": "S7_reversal_v1",
-      "opens": 0,
-      "closes": 2,
-      "blocked": 0
-    }
-  ],
+  "orders_by_strategy": [],
   "detail_private": false,
   "strategy_coverage": [
     {
       "strategy": "S1_orb",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
-      "opened": 2,
-      "signals": 2,
-      "closed": 2,
-      "blocked": 0,
-      "net_pnl": -3934.99
+      "status": "RECOVERY_REQUIRED",
+      "opened": null,
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
     },
     {
       "strategy": "S2_supertrend_sma",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
-      "opened": 4,
-      "signals": 6,
-      "closed": 3,
-      "blocked": 2,
-      "net_pnl": -1590.36
+      "status": "RECOVERY_REQUIRED",
+      "opened": null,
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
     },
     {
       "strategy": "S3_utbot_macd",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
-      "opened": 2,
-      "signals": 2,
-      "closed": 1,
-      "blocked": 0,
-      "net_pnl": 1030.7
+      "status": "RECOVERY_REQUIRED",
+      "opened": null,
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
     },
     {
       "strategy": "S4_buffer_breakout",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
-      "opened": 3,
-      "signals": 8,
-      "closed": 2,
-      "blocked": 0,
-      "net_pnl": 678.01
+      "status": "RECOVERY_REQUIRED",
+      "opened": null,
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
     },
     {
       "strategy": "S5_sma_rsi",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
-      "opened": 2,
-      "signals": 12,
-      "closed": 2,
-      "blocked": 1,
-      "net_pnl": -3922.73
+      "status": "RECOVERY_REQUIRED",
+      "opened": null,
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
     },
     {
       "strategy": "S6_equity_rsima_scanner",
@@ -314,27 +82,27 @@
     {
       "strategy": "S7_reversal_v1",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
-      "opened": 2,
-      "signals": 2,
-      "closed": 2,
-      "blocked": 0,
-      "net_pnl": 3035.72
+      "status": "RECOVERY_REQUIRED",
+      "opened": null,
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
     },
     {
       "strategy": "S8_ema9_ema15_v2",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
-      "opened": 0,
-      "signals": 0,
-      "closed": 0,
-      "blocked": 0,
-      "net_pnl": 0.0
+      "status": "RECOVERY_REQUIRED",
+      "opened": null,
+      "signals": null,
+      "closed": null,
+      "blocked": null,
+      "net_pnl": null
     },
     {
       "strategy": "S9_three_candle_v2",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
+      "status": "RECOVERY_REQUIRED",
       "opened": 0,
       "signals": 0,
       "closed": 0,
@@ -344,11 +112,12 @@
     {
       "strategy": "EMA9_FIB_V2",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_OBSERVED",
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
+      "status": "RECOVERY_REQUIRED",
+      "opened": 0,
+      "signals": 0,
+      "closed": 0,
+      "blocked": 0,
+      "net_pnl": 0.0
     },
     {
       "strategy": "EMA_8_21_CROSS",
