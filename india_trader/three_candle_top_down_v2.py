@@ -11,7 +11,7 @@ from .core import IST
 from .research_optimizer import _load_sessions,futures_cost_proxy
 from .index_intraday_backtest import _LazyHistoricalReader
 
-def test_day(bars,prior,market,day,rr,live_prefix=False):
+def evaluate_day(bars,prior,market,day,rr,live_prefix=False):
     clock={b.time:b for b in bars}
     expected=[dt.datetime.combine(day,dt.time(9,15),IST)+dt.timedelta(minutes=5*i) for i in range(75)]
     if live_prefix:
@@ -131,7 +131,7 @@ def main():
             trades=[];counts=Counter();incomplete=0
             for prev,cur in zip(group,group[1:]):
                 if len(prev["bars"])<70:incomplete+=1;continue
-                status,trade,stages=test_day(cur["bars"],prev["bars"],market,cur["day"],rr)
+                status,trade,stages=evaluate_day(cur["bars"],prev["bars"],market,cur["day"],rr)
                 counts.update(stages)
                 if status=="INCOMPLETE":incomplete+=1
                 if trade:trades.append(trade)
@@ -140,4 +140,7 @@ def main():
         report["markets"][market]=result
     out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,indent=2)+"\n")
+# Backward-compat alias (renamed to avoid pytest auto-collection)
+test_day = evaluate_day
+
 if __name__=="__main__":main()

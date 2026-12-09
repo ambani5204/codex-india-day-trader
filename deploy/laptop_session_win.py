@@ -24,12 +24,29 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 os.chdir(PROJECT_DIR)
 
-# ---- Load .env ----
-try:
-    from dotenv import load_dotenv
-    load_dotenv(PROJECT_DIR / ".env")
-except ImportError:
-    print("WARN: python-dotenv not installed, relying on system env")
+# ---- Load .env (no external dependency) ----
+def _load_env(path):
+    """Parse a .env file and inject into os.environ (no dotenv needed)."""
+    if not path.exists():
+        return
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key = key.strip()
+            val = val.strip()
+            # Strip surrounding quotes
+            if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+                val = val[1:-1]
+            if key and key not in os.environ:
+                os.environ[key] = val
+
+_load_env(PROJECT_DIR / ".env")
+print(f"Loaded .env from {PROJECT_DIR / '.env'}")
 
 # ---- Validate required env ----
 REQUIRED = ["UPSTOX_ACCESS_TOKEN"]
@@ -77,6 +94,36 @@ subprocess.run([sys.executable, "-m", "tools.india", "upstox-sync"],
 
 now_ist = dt.datetime.now(IST)
 os.environ["PAPER_SESSION_START_IST"] = now_ist.strftime("%H%M")
+
+# ---- Clean stale session journals (prevents "duplicate runner blocked") ----
+today_str = now_ist.date().isoformat()
+stale_dirs = [
+    PROJECT_DIR / "trader" / "paper_upstox",
+    PROJECT_DIR / "trader" / "three_candle_live",
+    PROJECT_DIR / "trader" / "ema9_ema15_live",
+    PROJECT_DIR / "trader" / "ema9_v2_live",
+    PROJECT_DIR / "trader" / "strategy_suite_live",
+]
+for d in stale_dirs:
+    if not d.exists():
+        continue
+    for f in d.glob(f"{today_str}*"):
+        bak = d / "_old"
+        bak.mkdir(exist_ok=True)
+        f.rename(bak / f.name)
+        print(f"  Moved stale journal: {f.name} -> _old/")
+
+# Also remove stale worker status files
+for wf in (PROJECT_DIR / "trader").glob("worker_status_*.json"):
+    wf.unlink(missing_ok=True)
+
+# Remove paper stop file from previous run
+stop_path = Path(os.environ.get("PAPER_STOP_FILE", ""))
+if stop_path.exists():
+    stop_path.unlink(missing_ok=True)
+    print("  Cleared previous stop file")
+
+print("--- Stale session cleanup done ---")
 
 # ---- Track background processes ----
 bg_procs: list[subprocess.Popen] = []

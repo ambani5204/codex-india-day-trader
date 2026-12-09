@@ -9,7 +9,7 @@ import datetime as dt,json,os,time
 from pathlib import Path
 from .core import IST, env_time
 from .upstox import UpstoxReader,UpstoxError,INDICES,load_today_master,select_atm
-from .three_candle_top_down_v2 import test_day
+from .three_candle_top_down_v2 import evaluate_day
 from .paper_sim import option_fees
 
 OUT=Path("trader/three_candle_live")
@@ -49,7 +49,7 @@ def run():
                         previous[market]=[b for b in past if b.time.date()==d]
                     event(journal,event="STRATEGY_SCAN",market=market,time=now.isoformat())
                     if market not in done and market not in positions:
-                        status,signal,stages=test_day(bars,previous[market],market,now.date(),2.,live_prefix=True)
+                        status,signal,stages=evaluate_day(bars,previous[market],market,now.date(),2.,live_prefix=True)
                         if status=="OPEN_SIGNAL":
                             signal_time=dt.datetime.fromisoformat(signal["entry_time"])
                             if 0<=(now-signal_time).total_seconds()<=90:

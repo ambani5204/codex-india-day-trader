@@ -9,8 +9,14 @@ trader/*.jsonl
 trader/paper_forward/
 !trader/config.example.json
 trader/paper_upstox/
+trader/strategy_suite_live/
+trader/three_candle_live/
+trader/ema9_ema15_live/
+trader/ema9_v2_live/
+trader/strategy_report_archive/
 trader/demo_forward/
 trader/upstox_instruments.json
+*.egg-info/
 local.env
 .env.*
 trader/*.sqlite3

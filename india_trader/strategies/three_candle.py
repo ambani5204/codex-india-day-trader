@@ -1,6 +1,6 @@
 """S9 — Three-Candle Top-Down V2 (suite adapter).
 
-Wraps the existing three_candle_top_down_v2.test_day() into the standard
+Wraps the existing three_candle_top_down_v2.evaluate_day() into the standard
 signals(bars) -> List[SignalEvent] interface. This strategy needs the
 previous session's bars for the daily sweep/reclaim setup, so we pass
 them through module-level state set by the suite sidecar before each
@@ -29,10 +29,10 @@ def signals(bars: Sequence, market: str = "NIFTY",
             square_off_ist: str = "1505") -> List[SignalEvent]:
     """Walk forward through today's bars and emit OPEN/CLOSE events.
 
-    The underlying test_day() returns at most one trade per day (single
+    The underlying evaluate_day() returns at most one trade per day (single
     setup: daily sweep → hourly rejection → order-block retest).
     """
-    from india_trader.three_candle_top_down_v2 import test_day as _test_day
+    from india_trader.three_candle_top_down_v2 import evaluate_day as _evaluate_day
 
     bars = sorted(bars, key=lambda b: b.time)
     if not bars:
@@ -65,7 +65,7 @@ def signals(bars: Sequence, market: str = "NIFTY",
             continue
 
         try:
-            status, signal, _stages = _test_day(window, prior, market, day, rr,
+            status, signal, _stages = _evaluate_day(window, prior, market, day, rr,
                                                 live_prefix=True)
         except Exception:
             continue
