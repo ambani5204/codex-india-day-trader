@@ -42,7 +42,7 @@ jobs:
           # Copy them into the expected flat layout so the monitor sees all trades.
           for d in trader/strategy_report_archive/*/; do
             DATE=$(basename "$d")
-            for phase in morning afternoon full; do
+            for phase in full afternoon morning; do
               [ -d "$d/$phase" ] || continue
               [ -f "$d/$phase/suite.jsonl" ]  && { mkdir -p trader/strategy_suite_live;  cp -n "$d/$phase/suite.jsonl"  "trader/strategy_suite_live/${DATE}.jsonl"  2>/dev/null || true; }
               [ -f "$d/$phase/three.jsonl" ]  && { mkdir -p trader/three_candle_live;    cp -n "$d/$phase/three.jsonl"  "trader/three_candle_live/${DATE}.jsonl"    2>/dev/null || true; }
@@ -114,6 +114,17 @@ jobs:
             git fetch origin refs/heads/monitor-data:refs/remotes/origin/monitor-data
             git worktree add -B monitor-data /tmp/feedwt origin/monitor-data
             cd /tmp/feedwt
+          fi
+          # Guard: if CI-built data.json has 0 trades but branch already has more,
+          # keep the branch version (laptop may have pushed better data before CI ran).
+          CI_TRADES=$(python3 -c "import json;print(json.load(open('/tmp/feeds/data.json')).get('day',{}).get('trades',0))" 2>/dev/null || echo 0)
+          if [ -f data.json ] && [ "$CI_TRADES" = "0" ]; then
+            BR_TRADES=$(python3 -c "import json;print(json.load(open('data.json')).get('day',{}).get('trades',0))" 2>/dev/null || echo 0)
+            if [ "$BR_TRADES" -gt 0 ] 2>/dev/null; then
+              echo "CI built 0 trades but branch has $BR_TRADES — keeping branch data.json + daily_history.json"
+              cp -f data.json /tmp/feeds/data.json
+              cp -f daily_history.json /tmp/feeds/daily_history.json 2>/dev/null || true
+            fi
           fi
           cp -f /tmp/feeds/data.json /tmp/feeds/daily_history.json /tmp/feeds/goal_check.json /tmp/feeds/weekly_report.json                 /tmp/feeds/first_goal_report.json /tmp/feeds/first_goal_report.md .
           git add -f data.json daily_history.json goal_check.json weekly_report.json first_goal_report.json first_goal_report.md
