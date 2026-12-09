@@ -412,10 +412,21 @@ function lotLabel(sym, qty){
 }
 const trimSym = s => String(s||"").replace(/^[A-Z]+:/,"");
 // short strategy code for tight tables
-const SMAP = {OPENING_RANGE_BREAKOUT:"ORB", EMA_8_21_CROSS:"EMA8/21", EMA_9_15:"EMA9/15",
-  EMA9_EMA15:"EMA9/15", SUPERTREND_SMA:"ST+SMA", UTBOT_MACD:"UT+MACD", UT_BOT_MACD:"UT+MACD",
-  BUFFER_BREAKOUT:"BUFFER", SMA_RSI:"SMA+RSI", MEAN_REVERSION:"MEAN-REV", THREE_CANDLE:"3-CANDLE",
-  RSI_MA:"RSI-MA", RSIMA:"RSI-MA", REVERSAL:"REVERSAL", REVERSAL_V1:"REVERSAL"};
+const SMAP = {
+  // After S\d+_ prefix strip — canonical names from daily_history
+  ORB:"S1 ORB", SUPERTREND_SMA:"S2 ST+SMA", UTBOT_MACD:"S3 UT+MACD",
+  BUFFER_BREAKOUT:"S4 BUFFER", SMA_RSI:"S5 SMA+RSI",
+  EQUITY_RSIMA_SCANNER:"S6 RSI-MA", REVERSAL_V1:"S7 REVERSAL",
+  EMA9_EMA15_V2:"S8 EMA9/15", THREE_CANDLE_V2:"S9 3-CANDLE",
+  ST1_APPROX:"S10 ST1",
+  // Legacy names (before normalization / old journals)
+  OPENING_RANGE_BREAKOUT:"S1 ORB", OPENING_RANGE_TRANSITION:"S1 ORB", OPENING_RANGE_TRAP:"S1 ORB",
+  EMA_8_21_CROSS:"S8 EMA9/15", EMA9_EMA15:"S8 EMA9/15", EMA_9_15:"S8 EMA9/15",
+  EMA9_EMA15_20DEG_85BODY:"S8 EMA9/15",
+  UT_BOT_MACD:"S3 UT+MACD", MEAN_REVERSION:"S7 REVERSAL",
+  THREE_CANDLE:"S9 3-CANDLE", THREE_CANDLE_TOP_DOWN_V2:"S9 3-CANDLE",
+  RSI_MA:"S6 RSI-MA", RSIMA:"S6 RSI-MA", REVERSAL:"S7 REVERSAL",
+};
 function stratShort(n){ const k=String(n||"").toUpperCase().replace(/^S\d+_/,"");
   return SMAP[k] || SMAP[String(n||"").toUpperCase()] || String(n||"").replace(/_/g," ").slice(0,9); }
 // compact option label for tight tables: "SENSEX 83000 PE" -> "83000 PE"

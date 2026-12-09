@@ -32,6 +32,24 @@ from deploy.monitor_feed import build
 
 _DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
+# Canonical strategy names: map every legacy/variant name to the official S1-S9
+# so the monitor app never shows duplicates.
+_CANONICAL = {
+    "OPENING_RANGE_BREAKOUT": "S1_orb",
+    "OPENING_RANGE_TRANSITION": "S1_orb",
+    "OPENING_RANGE_TRAP": "S1_orb",
+    "EMA_8_21_CROSS": "S8_ema9_ema15_v2",    # old EMA strategy, succeeded by S8
+    "EMA9_EMA15_20DEG_85BODY": "S8_ema9_ema15_v2",
+    "EMA9_EMA15": "S8_ema9_ema15_v2",
+    "MEAN_REVERSION": "S7_reversal_v1",        # old reversal, succeeded by S7
+    "THREE_CANDLE_TOP_DOWN_V2": "S9_three_candle_v2",
+}
+
+
+def _norm(name: str) -> str:
+    """Map legacy/variant strategy names to canonical S1-S9 names."""
+    return _CANONICAL.get(name, name)
+
 
 def _dates_in(journal_dir: str | list[str]):
     """Distinct trading dates present as journal-file prefixes."""
@@ -60,7 +78,10 @@ def day_record(journal_dir: str, date: str) -> dict:
     gross_profit = gross_loss = 0.0
     per_strat = defaultdict(lambda: {"trades": 0, "wins": 0, "pnl": 0.0})
     for r in rows:
-        strat = r[1] if len(r) > 1 else "?"
+        strat = _norm(r[1]) if len(r) > 1 else "?"
+        # Also normalize the strategy name in the trade row itself
+        if len(r) > 1:
+            r[1] = strat
         pnl = r[6] if len(r) > 6 else None
         s = per_strat[strat]
         s["trades"] += 1
