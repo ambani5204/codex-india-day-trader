@@ -1,149 +1,74 @@
 {
-  "generated_at": "2026-12-09T09:13:03+00:00",
-  "session_date": "2026-12-08",
-  "status": "COMPLETE",
+  "generated_at": "2026-12-09T09:16:33+00:00",
+  "session_date": "2026-12-09",
+  "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": 3132.05,
-    "gross_pnl": 3370.8,
-    "options_charges": 238.75,
-    "pnl_coverage": 3,
-    "trades": 3,
-    "win_rate": "67%",
+    "net_pnl": 0,
+    "gross_pnl": null,
+    "options_charges": null,
+    "pnl_coverage": 0,
+    "trades": 0,
+    "win_rate": "\u2014",
     "trades_zero_reason": null
   },
-  "strategies": [
-    {
-      "name": "OPENING_RANGE_BREAKOUT",
-      "pnl": 3132.05,
-      "trades": 3,
-      "win": "67%"
-    }
-  ],
+  "strategies": [],
   "signals": [],
   "open_positions": [],
-  "history": [
-    [
-      "12:15",
-      "OPENING_RANGE_BREAKOUT",
-      "NFO:NIFTY_26100_2026-12-15_CE",
-      207.1,
-      215.69,
-      "MANDATORY_EOD_EXIT",
-      478.03,
-      "10:21",
-      65,
-      "CLOSED"
-    ],
-    [
-      "13:20",
-      "OPENING_RANGE_BREAKOUT",
-      "NFO:NIFTY_26100_2026-12-15_CE",
-      222.91,
-      203.4,
-      "INDEX_STOP",
-      -1347.6,
-      "13:15",
-      65,
-      "CLOSED"
-    ],
-    [
-      "10:27",
-      "OPENING_RANGE_BREAKOUT",
-      "BFO:SENSEX_84800_2026-12-10_CE",
-      513.26,
-      717.29,
-      "TARGET",
-      4001.62,
-      "10:15",
-      20,
-      "CLOSED"
-    ]
-  ],
-  "signals_by_strategy": [
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "count": 1,
-      "markets": [
-        "SENSEX"
-      ],
-      "last_hhmm": "12:10"
-    },
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "count": 3,
-      "markets": [
-        "NIFTY",
-        "SENSEX"
-      ],
-      "last_hhmm": "10:15"
-    }
-  ],
-  "orders_by_strategy": [
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "opens": 0,
-      "closes": 0,
-      "blocked": 1
-    },
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "opens": 3,
-      "closes": 3,
-      "blocked": 0
-    }
-  ],
+  "history": [],
+  "signals_by_strategy": [],
+  "orders_by_strategy": [],
   "detail_private": false,
   "strategy_coverage": [
     {
       "strategy": "S1_orb",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "COMPLETE",
-      "opened": 4,
-      "signals": 4,
-      "closed": 4,
-      "blocked": 0,
-      "net_pnl": -5242.97
-    },
-    {
-      "strategy": "S2_supertrend_sma",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "COMPLETE",
-      "opened": 5,
-      "signals": 8,
-      "closed": 5,
-      "blocked": 3,
-      "net_pnl": -1971.65
-    },
-    {
-      "strategy": "S3_utbot_macd",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "COMPLETE",
+      "status": "RUNNING",
       "opened": 2,
       "signals": 2,
       "closed": 2,
       "blocked": 0,
-      "net_pnl": 396.8
+      "net_pnl": -3934.99
+    },
+    {
+      "strategy": "S2_supertrend_sma",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "RUNNING",
+      "opened": 4,
+      "signals": 6,
+      "closed": 3,
+      "blocked": 2,
+      "net_pnl": -1590.36
+    },
+    {
+      "strategy": "S3_utbot_macd",
+      "scope": "SEPARATE_PAPER_BOOK",
+      "status": "RUNNING",
+      "opened": 2,
+      "signals": 2,
+      "closed": 1,
+      "blocked": 0,
+      "net_pnl": 1030.7
     },
     {
       "strategy": "S4_buffer_breakout",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "COMPLETE",
-      "opened": 6,
-      "signals": 14,
-      "closed": 6,
-      "blocked": 1,
-      "net_pnl": -3939.36
+      "status": "RUNNING",
+      "opened": 3,
+      "signals": 8,
+      "closed": 2,
+      "blocked": 0,
+      "net_pnl": 678.01
     },
     {
       "strategy": "S5_sma_rsi",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "COMPLETE",
-      "opened": 6,
-      "signals": 22,
-      "closed": 6,
-      "blocked": 4,
-      "net_pnl": -6456.9
+      "status": "RUNNING",
+      "opened": 2,
+      "signals": 12,
+      "closed": 2,
+      "blocked": 1,
+      "net_pnl": -3922.73
     },
     {
       "strategy": "S6_equity_rsima_scanner",
@@ -157,19 +82,19 @@
     {
       "strategy": "S7_reversal_v1",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "COMPLETE",
-      "opened": 4,
-      "signals": 4,
-      "closed": 4,
+      "status": "RUNNING",
+      "opened": 2,
+      "signals": 2,
+      "closed": 2,
       "blocked": 0,
-      "net_pnl": 282.89
+      "net_pnl": 3035.72
     },
     {
       "strategy": "S8_ema9_ema15_v2",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "COMPLETE",
+      "status": "RUNNING",
       "opened": 0,
-      "signals": 1,
+      "signals": 0,
       "closed": 0,
       "blocked": 0,
       "net_pnl": 0.0
@@ -177,7 +102,7 @@
     {
       "strategy": "S9_three_candle_v2",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "COMPLETE",
+      "status": "RUNNING",
       "opened": 0,
       "signals": 0,
       "closed": 0,
@@ -197,9 +122,9 @@
       "strategy": "EMA_8_21_CROSS",
       "scope": "MAIN_PAPER_BOOK",
       "status": "REPORTED",
-      "signals": 1,
+      "signals": 0,
       "closed": 0,
-      "blocked": 1,
+      "blocked": 0,
       "net_pnl": 0
     },
     {
@@ -215,10 +140,10 @@
       "strategy": "OPENING_RANGE_BREAKOUT",
       "scope": "MAIN_PAPER_BOOK",
       "status": "REPORTED",
-      "signals": 3,
-      "closed": 3,
+      "signals": 0,
+      "closed": 0,
       "blocked": 0,
-      "net_pnl": 3132.05
+      "net_pnl": 0
     },
     {
       "strategy": "OPENING_RANGE_FAKEOUT",
