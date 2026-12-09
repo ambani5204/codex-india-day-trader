@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T18:59:23+00:00",
+  "generated_at": "2026-12-09T19:05:46+00:00",
   "days": [
     {
       "date": "2026-11-27",
@@ -26,7 +26,7 @@
       "gross_loss": 383.4,
       "strategies": [
         {
-          "name": "MEAN_REVERSION",
+          "name": "S7_reversal_v1",
           "trades": 1,
           "wins": 0,
           "pnl": -383.4,
@@ -36,7 +36,7 @@
       "trades_detail": [
         [
           "12:47",
-          "MEAN_REVERSION",
+          "S7_reversal_v1",
           "NFO:NIFTY_25900_2026-12-01_PE",
           97.45,
           92.5,
@@ -89,7 +89,7 @@
       "gross_loss": 2733.02,
       "strategies": [
         {
-          "name": "OPENING_RANGE_BREAKOUT",
+          "name": "S1_orb",
           "trades": 2,
           "wins": 1,
           "pnl": -581.32,
@@ -99,7 +99,7 @@
       "trades_detail": [
         [
           "11:25",
-          "OPENING_RANGE_BREAKOUT",
+          "S1_orb",
           "BFO:SENSEX_83600_2026-12-10_PE",
           752.93,
           620.14,
@@ -111,7 +111,7 @@
         ],
         [
           "12:16",
-          "OPENING_RANGE_BREAKOUT",
+          "S1_orb",
           "BFO:SENSEX_83600_2026-12-10_PE",
           752.78,
           864.67,
@@ -146,31 +146,24 @@
       "gross_loss": 23696.61,
       "strategies": [
         {
-          "name": "EMA_8_21_CROSS",
+          "name": "S1_orb",
+          "trades": 4,
+          "wins": 1,
+          "pnl": -16497.81,
+          "win_rate": "25%"
+        },
+        {
+          "name": "S8_ema9_ema15_v2",
           "trades": 2,
           "wins": 0,
           "pnl": -5977.55,
-          "win_rate": "0%"
-        },
-        {
-          "name": "OPENING_RANGE_BREAKOUT",
-          "trades": 3,
-          "wins": 1,
-          "pnl": -8419.84,
-          "win_rate": "33%"
-        },
-        {
-          "name": "OPENING_RANGE_TRAP",
-          "trades": 1,
-          "wins": 0,
-          "pnl": -8077.97,
           "win_rate": "0%"
         }
       ],
       "trades_detail": [
         [
           "12:15",
-          "OPENING_RANGE_BREAKOUT",
+          "S1_orb",
           "NFO:NIFTY_25700_2026-12-08_CE",
           191.55,
           177.46,
@@ -182,7 +175,7 @@
         ],
         [
           "13:13",
-          "OPENING_RANGE_TRAP",
+          "S1_orb",
           "NFO:NIFTY_25700_2026-12-08_PE",
           137.37,
           112.94,
@@ -194,7 +187,7 @@
         ],
         [
           "14:29",
-          "OPENING_RANGE_BREAKOUT",
+          "S1_orb",
           "NFO:NIFTY_25750_2026-12-08_CE",
           169.78,
           132.98,
@@ -206,7 +199,7 @@
         ],
         [
           "12:15",
-          "OPENING_RANGE_BREAKOUT",
+          "S1_orb",
           "BFO:SENSEX_83900_2026-12-10_CE",
           678.49,
           743.58,
@@ -218,7 +211,7 @@
         ],
         [
           "13:41",
-          "EMA_8_21_CROSS",
+          "S8_ema9_ema15_v2",
           "BFO:SENSEX_84000_2026-12-10_PE",
           642.82,
           583.11,
@@ -230,7 +223,7 @@
         ],
         [
           "15:08",
-          "EMA_8_21_CROSS",
+          "S8_ema9_ema15_v2",
           "BFO:SENSEX_84000_2026-12-10_PE",
           621.43,
           565.42,
@@ -255,24 +248,24 @@
       "gross_loss": 2529.16,
       "strategies": [
         {
-          "name": "EMA_8_21_CROSS",
-          "trades": 3,
-          "wins": 1,
-          "pnl": -2242.96,
-          "win_rate": "33%"
-        },
-        {
-          "name": "MEAN_REVERSION",
+          "name": "S7_reversal_v1",
           "trades": 1,
           "wins": 1,
           "pnl": 1046.28,
           "win_rate": "100%"
+        },
+        {
+          "name": "S8_ema9_ema15_v2",
+          "trades": 3,
+          "wins": 1,
+          "pnl": -2242.96,
+          "win_rate": "33%"
         }
       ],
       "trades_detail": [
         [
           "12:15",
-          "EMA_8_21_CROSS",
+          "S8_ema9_ema15_v2",
           "NFO:NIFTY_25750_2026-12-08_PE",
           90.75,
           96.1,
@@ -284,7 +277,7 @@
         ],
         [
           "14:49",
-          "EMA_8_21_CROSS",
+          "S8_ema9_ema15_v2",
           "NFO:NIFTY_25750_2026-12-08_PE",
           82.24,
           65.97,
@@ -296,7 +289,7 @@
         ],
         [
           "12:33",
-          "MEAN_REVERSION",
+          "S7_reversal_v1",
           "BFO:SENSEX_83900_2026-12-10_CE",
           543.52,
           599.55,
@@ -308,7 +301,7 @@
         ],
         [
           "14:49",
-          "EMA_8_21_CROSS",
+          "S8_ema9_ema15_v2",
           "BFO:SENSEX_84000_2026-12-10_PE",
           503.9,
           436.58,
@@ -333,18 +326,11 @@
       "gross_loss": 14076.69,
       "strategies": [
         {
-          "name": "OPENING_RANGE_BREAKOUT",
-          "trades": 3,
-          "wins": 2,
-          "pnl": 3132.05,
-          "win_rate": "67%"
-        },
-        {
           "name": "S1_orb",
-          "trades": 2,
-          "wins": 1,
-          "pnl": -1398.14,
-          "win_rate": "50%"
+          "trades": 5,
+          "wins": 3,
+          "pnl": 1733.91,
+          "win_rate": "60%"
         },
         {
           "name": "S2_supertrend_sma",
@@ -378,7 +364,7 @@
       "trades_detail": [
         [
           "12:15",
-          "OPENING_RANGE_BREAKOUT",
+          "S1_orb",
           "NFO:NIFTY_26100_2026-12-15_CE",
           207.1,
           215.69,
@@ -390,7 +376,7 @@
         ],
         [
           "13:20",
-          "OPENING_RANGE_BREAKOUT",
+          "S1_orb",
           "NFO:NIFTY_26100_2026-12-15_CE",
           222.91,
           203.4,
@@ -402,7 +388,7 @@
         ],
         [
           "10:27",
-          "OPENING_RANGE_BREAKOUT",
+          "S1_orb",
           "BFO:SENSEX_84800_2026-12-10_CE",
           513.26,
           717.29,
