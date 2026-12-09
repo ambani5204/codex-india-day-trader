@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T09:31:55+00:00",
+  "generated_at": "2026-12-09T09:37:01+00:00",
   "session_date": "2026-12-09",
   "status": "RUNNING",
   "source": "LIVE",
@@ -36,9 +36,9 @@
       "status": "RUNNING",
       "opened": 4,
       "signals": 6,
-      "closed": 3,
+      "closed": 4,
       "blocked": 2,
-      "net_pnl": -1590.36
+      "net_pnl": -2849.87
     },
     {
       "strategy": "S3_utbot_macd",
