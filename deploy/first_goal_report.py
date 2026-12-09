@@ -18,20 +18,23 @@ from deploy import monitor_feed
 from india_trader import first_goal, performance_targets as pt
 
 
-def _session_dates(journal_dir: Path) -> list[dt.date]:
+def _session_dates(journal_dirs: list[Path]) -> list[dt.date]:
     dates = set()
-    for p in journal_dir.glob("*.jsonl"):
-        # journals named like 2026-11-30_NIFTY_<...>.jsonl
-        head = p.stem[:10]
-        try:
-            dates.add(dt.date.fromisoformat(head))
-        except ValueError:
+    for jd in journal_dirs:
+        if not jd.exists():
             continue
+        for p in jd.glob("*.jsonl"):
+            # journals named like 2026-11-30_NIFTY_<...>.jsonl or 2026-11-30.jsonl
+            head = p.stem[:10]
+            try:
+                dates.add(dt.date.fromisoformat(head))
+            except ValueError:
+                continue
     return sorted(dates)
 
 
-def _classify_one_day(journal_dir: Path, day: dt.date, capital: float) -> dict:
-    payload = monitor_feed.build(str(journal_dir), day.isoformat())
+def _classify_one_day(journal_dirs: list[str], day: dt.date, capital: float) -> dict:
+    payload = monitor_feed.build(journal_dirs, day.isoformat())
     d = payload.get("day") or {}
     net = d.get("net_pnl")
     trades = d.get("trades") or 0
@@ -41,11 +44,13 @@ def _classify_one_day(journal_dir: Path, day: dt.date, capital: float) -> dict:
             **pt.classify_day(net, trades=trades, capital=capital)}
 
 
-def build(journal_dir: str = "trader/paper_upstox", capital: float = 15000.0) -> dict:
-    jd = Path(journal_dir)
+def build(journal_dir: str | list[str] = "trader/paper_upstox",
+          capital: float = 15000.0) -> dict:
+    dirs_str = [journal_dir] if isinstance(journal_dir, str) else list(journal_dir)
+    dirs_path = [Path(d) for d in dirs_str]
     sessions = []
-    for day in _session_dates(jd):
-        sessions.append(_classify_one_day(jd, day, capital))
+    for day in _session_dates(dirs_path):
+        sessions.append(_classify_one_day(dirs_str, day, capital))
     sc = first_goal.score(sessions,
                           weekly_hard_stop=pt.BANDS_15K["week"].hard_stop)
     return {
@@ -59,7 +64,7 @@ def build(journal_dir: str = "trader/paper_upstox", capital: float = 15000.0) ->
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--journal-dir", default="trader/paper_upstox")
+    ap.add_argument("--journal-dir", nargs="+", default=["trader/paper_upstox"])
     ap.add_argument("--out", default="trader/first_goal_report.md")
     ap.add_argument("--json-out", default="trader/first_goal_report.json")
     ap.add_argument("--capital", type=float, default=15000.0)

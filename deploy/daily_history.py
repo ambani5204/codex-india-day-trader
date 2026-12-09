@@ -33,16 +33,18 @@ from deploy.monitor_feed import build
 _DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
 
-def _dates_in(journal_dir: str):
+def _dates_in(journal_dir: str | list[str]):
     """Distinct trading dates present as journal-file prefixes."""
-    d = Path(journal_dir)
-    if not d.exists():
-        return []
+    dirs = [journal_dir] if isinstance(journal_dir, str) else list(journal_dir)
     dates = set()
-    for f in d.glob("*.jsonl"):
-        m = _DATE_RE.match(f.name)
-        if m:
-            dates.add(m.group(1))
+    for jd in dirs:
+        d = Path(jd)
+        if not d.exists():
+            continue
+        for f in d.glob("*.jsonl"):
+            m = _DATE_RE.match(f.name)
+            if m:
+                dates.add(m.group(1))
     return sorted(dates)
 
 
@@ -117,7 +119,7 @@ def build_history(journal_dir: str) -> dict:
 def main():
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--journal-dir", default="trader/paper_upstox")
+    ap.add_argument("--journal-dir", nargs="+", default=["trader/paper_upstox"])
     ap.add_argument("--out", default="daily_history.json")
     a = ap.parse_args()
     data = build_history(a.journal_dir)

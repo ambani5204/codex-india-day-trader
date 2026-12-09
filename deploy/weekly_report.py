@@ -36,9 +36,9 @@ def _week_dates(end: dt.date) -> List[dt.date]:
     return [fri - dt.timedelta(days=i) for i in range(4, -1, -1)]  # Mon..Fri
 
 
-def generate(journal_dir: str, week_ending: dt.date | None = None,
+def generate(journal_dir: str | list[str], week_ending: dt.date | None = None,
              capital: float = 15000.0) -> dict:
-    d = Path(journal_dir)
+    dirs = [journal_dir] if isinstance(journal_dir, str) else list(journal_dir)
     end = week_ending or dt.date.today()
     dates = _week_dates(end)
     daily_pnls: List[float] = []
@@ -49,7 +49,10 @@ def generate(journal_dir: str, week_ending: dt.date | None = None,
         day_net = 0.0
         day_trades = 0
         session_present = False
-        if d.exists():
+        for jd in dirs:
+            d = Path(jd)
+            if not d.exists():
+                continue
             for jf in d.glob(f"{day_s}*.jsonl"):
                 session_present = True
                 for line in jf.read_text(encoding="utf-8").splitlines():
@@ -102,7 +105,7 @@ def one_line(r: dict) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--journal-dir", default="trader/paper_upstox")
+    ap.add_argument("--journal-dir", nargs="+", default=["trader/paper_upstox"])
     ap.add_argument("--out", default="trader/weekly_report.json")
     ap.add_argument("--week-ending", default=None, help="YYYY-MM-DD (default today)")
     ap.add_argument("--capital", type=float, default=15000.0)

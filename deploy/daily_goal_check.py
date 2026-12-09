@@ -15,7 +15,7 @@ from deploy import monitor_feed
 from india_trader import performance_targets as pt
 
 
-def check(journal_dir: str = "trader/paper_upstox", session_date: str | None = None,
+def check(journal_dir: str | list[str] = "trader/paper_upstox", session_date: str | None = None,
           capital: float = 15000.0) -> dict:
     payload = monitor_feed.build(journal_dir, session_date)
     day = payload.get("day") or {}
@@ -50,7 +50,7 @@ def one_line(r: dict) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--journal-dir", default="trader/paper_upstox")
+    ap.add_argument("--journal-dir", nargs="+", default=["trader/paper_upstox"])
     ap.add_argument("--out", default="trader/goal_check.json")
     ap.add_argument("--date", default=None)
     ap.add_argument("--capital", type=float, default=15000.0)

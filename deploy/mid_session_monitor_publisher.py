@@ -56,6 +56,27 @@ def _push_to_cloudflare_kv(feed_dir: Path):
                   flush=True)
 
 
+def _fetch_and_cache_archived_history(feed_dir: Path, repo: str, token: str):
+    """Fetch archived_history.json from the monitor-data branch and include it
+    in the KV push so the monitor app's calendar view shows historical data.
+    The CI archive workflow maintains this file; we just relay it to KV."""
+    import urllib.request
+    import urllib.error
+    try:
+        url = (f"https://raw.githubusercontent.com/{repo}/"
+               f"monitor-data/archived_history.json")
+        req = urllib.request.Request(url, headers={
+            "Authorization": f"token {token}",
+            "User-Agent": "algobani-publisher",
+        })
+        resp = urllib.request.urlopen(req, timeout=15)
+        data = resp.read()
+        if len(data) > 10:   # sanity check — not empty
+            (feed_dir / "archived_history.json").write_bytes(data)
+    except Exception as exc:
+        print(f"[mid-session-publisher] archived_history fetch: {exc}", flush=True)
+
+
 def request_stop(*_args):
     global STOP
     STOP = True
@@ -78,11 +99,20 @@ def publish_once(session_date: str, token: str, repo: str):
     from deploy.monitor_feed import build
     import json
 
-    journal_dir = "trader/paper_upstox"
-    if not Path(journal_dir).exists():
+    # Read from ALL journal directories so strategy-suite and sidecar trades
+    # are included alongside the legacy CE/PE worker trades.
+    journal_dirs = [
+        "trader/paper_upstox",
+        "trader/strategy_suite_live",
+        "trader/three_candle_live",
+        "trader/ema9_ema15_live",
+    ]
+    # Keep only dirs that exist; bail if none do.
+    journal_dirs = [d for d in journal_dirs if Path(d).exists()]
+    if not journal_dirs:
         return
 
-    data = build(journal_dir, session_date, public=True)
+    data = build(journal_dirs, session_date, public=True)
     from deploy.strategy_coverage import coverage
     data["strategy_coverage"] = coverage(session_date, main_feed=data)
     if data["status"] == "NO_SESSION":
@@ -92,7 +122,7 @@ def publish_once(session_date: str, token: str, repo: str):
     goal_data = None
     try:
         from deploy.daily_goal_check import build as goal_build
-        goal_data = goal_build(journal_dir, session_date)
+        goal_data = goal_build(journal_dirs, session_date)
     except Exception:
         pass
 
@@ -100,7 +130,7 @@ def publish_once(session_date: str, token: str, repo: str):
     hist_data = None
     try:
         from deploy.daily_history import build_history
-        hist_data = build_history(journal_dir)
+        hist_data = build_history(journal_dirs)
     except Exception:
         pass
 
@@ -109,8 +139,15 @@ def publish_once(session_date: str, token: str, repo: str):
     (feed_dir / "data.json").write_text(json.dumps(data, indent=2))
     if goal_data:
         (feed_dir / "goal_check.json").write_text(json.dumps(goal_data, indent=2))
-    if hist_data:
+    # Only write daily_history if it actually has day records — an empty push
+    # would overwrite the CI-built archive in KV and wipe the calendar view.
+    if hist_data and hist_data.get("days"):
         (feed_dir / "daily_history.json").write_text(json.dumps(hist_data, indent=2))
+
+    # Fetch archived_history.json from KV or the monitor-data branch so the
+    # monitor app's calendar view keeps historical data even when only the
+    # laptop runner is publishing. Best-effort: failures are silent.
+    _fetch_and_cache_archived_history(feed_dir, repo, token)
 
     # Clone/fetch the monitor-data branch into a worktree
     wt = Path(tempfile.mkdtemp(prefix="monitor-wt-"))

@@ -80,15 +80,24 @@ def _iter_events(paths: Iterable[Path]):
                 yield e
 
 
-def build(journal_dir: str, session_date: str | None = None, public: bool = False,
-          all_trade_history: bool = False) -> dict:
-    d = Path(journal_dir)
+def build(journal_dir: str | list[str], session_date: str | None = None,
+          public: bool = False, all_trade_history: bool = False) -> dict:
+    # Accept a single dir (str) or multiple dirs (list of str).
+    dirs = [journal_dir] if isinstance(journal_dir, str) else list(journal_dir)
     session_date = session_date or (dt.date.today().isoformat())
     # Filter journals by the session_date prefix so per-day aggregations
     # (used by deploy.first_goal_report) don't bleed yesterday's trades into
-    # today's totals. Journals are named "<YYYY-MM-DD>_<market>_<...>.jsonl".
-    all_paths = sorted(d.glob("*.jsonl")) if d.exists() else []
-    paths = [p for p in all_paths if p.name.startswith(session_date + "_")]
+    # today's totals.  Journals are named either "<YYYY-MM-DD>_<market>.jsonl"
+    # (paper_upstox) or "<YYYY-MM-DD>.jsonl" (strategy sidecar).  We match any
+    # filename that starts with the date string.
+    paths: list[Path] = []
+    for jd in dirs:
+        d = Path(jd)
+        if not d.exists():
+            continue
+        for p in sorted(d.glob("*.jsonl")):
+            if p.name.startswith(session_date):
+                paths.append(p)
     events = list(_iter_events(paths))
 
     components = []
@@ -324,7 +333,7 @@ def _short_time(ts: str) -> str:
 def main():
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--journal-dir", default="trader/paper_upstox")
+    ap.add_argument("--journal-dir", nargs="+", default=["trader/paper_upstox"])
     ap.add_argument("--out", default="trader/monitor_data.json")
     ap.add_argument("--date", default=None)
     ap.add_argument("--public", action="store_true", help="aggregate only (no per-trade rows)")
