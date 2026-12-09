@@ -1,4 +1,64 @@
 {
-  "generated_at": "2026-12-09T08:56:03+00:00",
-  "days": []
+  "generated_at": "2026-12-09T08:57:48+00:00",
+  "days": [
+    {
+      "date": "2026-12-08",
+      "net_pnl": 3132.05,
+      "trades": 3,
+      "wins": 2,
+      "losses": 1,
+      "win_rate": "67%",
+      "gross_profit": 4479.65,
+      "gross_loss": 1347.6,
+      "strategies": [
+        {
+          "name": "OPENING_RANGE_BREAKOUT",
+          "trades": 3,
+          "wins": 2,
+          "pnl": 3132.05,
+          "win_rate": "67%"
+        }
+      ],
+      "trades_detail": [
+        [
+          "12:15",
+          "OPENING_RANGE_BREAKOUT",
+          "NFO:NIFTY_26100_2026-12-15_CE",
+          207.1,
+          215.69,
+          "MANDATORY_EOD_EXIT",
+          478.03,
+          "10:21",
+          65,
+          "CLOSED"
+        ],
+        [
+          "13:20",
+          "OPENING_RANGE_BREAKOUT",
+          "NFO:NIFTY_26100_2026-12-15_CE",
+          222.91,
+          203.4,
+          "INDEX_STOP",
+          -1347.6,
+          "13:15",
+          65,
+          "CLOSED"
+        ],
+        [
+          "10:27",
+          "OPENING_RANGE_BREAKOUT",
+          "BFO:SENSEX_84800_2026-12-10_CE",
+          513.26,
+          717.29,
+          "TARGET",
+          4001.62,
+          "10:15",
+          20,
+          "CLOSED"
+        ]
+      ],
+      "unresolved_positions": [],
+      "opened_trades": 3
+    }
+  ]
 }
