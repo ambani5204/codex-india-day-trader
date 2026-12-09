@@ -307,6 +307,21 @@ class PaperExecutionEngine:
         b._day_max_loss = max_loss
         b._day_max_profit = max_profit
 
+    def manual_exit(self, strategy: str, symbol: str, now: dt.datetime) -> bool:
+        """Close a specific open position by strategy+symbol.
+
+        Called when the monitor app requests a manual exit via CF KV.
+        Returns True if a matching position was found and closed.
+        """
+        for key, b in list(self.books.items()):
+            if b.position is None:
+                continue
+            if b.position.strategy == strategy and b.position.symbol == symbol:
+                underlying = key.split("|")[1]
+                self._close(b, underlying, now, reason="MANUAL_EXIT")
+                return True
+        return False
+
     def summary(self) -> dict:
         return {k: {"trades": b.trades_today, "realized_pnl": b.realized_pnl,
                     "stopped": b.stopped_reason, "open": b.position is not None}

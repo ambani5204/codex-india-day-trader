@@ -14,16 +14,21 @@ def git(path,*args):
     return subprocess.run(["git","-C",str(path),*args],check=True,capture_output=True,text=True).stdout.strip()
 
 class ManualExitUi(unittest.TestCase):
-    def test_button_only_in_open_position_detail_and_disabled(self):
+    def test_button_in_open_position_detail_calls_cf_exit(self):
         s=APP.read_text()
         open_detail=s.split("function openPosDetail(i){",1)[1].split("// ================= DATE RANGE",1)[0]
         closed_detail=s.split("function openTradeDetail(i){",1)[1].split("function openPosDetail(i){",1)[0]
         self.assertIn('btn.textContent="Exit trade"',open_detail)
-        self.assertIn('btn.disabled=true',open_detail)
+        # Non-recovery: button is enabled and calls CF Worker via fetch
+        self.assertIn('btn.disabled=false',open_detail)
+        self.assertIn('fetch(CF.replace("/feed/","")' ,open_detail)
+        self.assertIn('/exit/',open_detail)
         self.assertIn('document.getElementById("tvBody").appendChild(row)',open_detail)
         self.assertIn('recovery',open_detail)
+        # Recovery mode: button stays disabled
+        self.assertIn('btn.disabled=true;btn.title=msg.textContent',open_detail)
+        # Closed trade detail should NOT have an exit button
         self.assertNotIn('Exit trade',closed_detail)
-        self.assertNotIn('fetch(',open_detail)
     def test_source_rollback_actual_script(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=Path(tmp);git(d,"init","-q")

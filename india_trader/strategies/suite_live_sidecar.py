@@ -1,4 +1,4 @@
-"""Live PAPER sidecar that runs the whole implemented strategy suite (S1–S9).
+"""Live PAPER sidecar that runs the whole implemented strategy suite (S1–S10).
 
 Owner mandate: run all strategies always (paper). This is the live wiring for
 SuiteRunner. It is ENV-GATED: it only runs when RUN_STRATEGY_SUITE=1, so it does
@@ -14,6 +14,7 @@ import datetime as dt
 import json
 import os
 import time
+import urllib.parse
 from pathlib import Path
 
 from india_trader.core import IST, env_time
@@ -23,22 +24,68 @@ from india_trader.strategies.suite_runner import SuiteRunner, resolve_enabled
 from india_trader.upstox import INDICES, UpstoxError, UpstoxReader, load_today_master, select_atm
 
 OUT = Path("trader/strategy_suite_live")
+
+# ---- Manual exit request polling (CF KV) ----
+CF_WORKER_BASE = "https://algobani-monitor-api.ambani5204.workers.dev"
+
+
+def _poll_exit_requests():
+    """Fetch pending manual exit requests from CF KV. Returns list of dicts."""
+    import urllib.request
+    import urllib.error
+    try:
+        req = urllib.request.Request(f"{CF_WORKER_BASE}/exits", method="GET")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read())
+            return data.get("exits", [])
+    except Exception:
+        return []
+
+
+def _clear_exit_request(key: str):
+    """Delete a processed exit request from CF KV."""
+    import urllib.request
+    import urllib.error
+    try:
+        encoded = urllib.parse.quote(key, safe="")
+        req = urllib.request.Request(
+            f"{CF_WORKER_BASE}/exit/{encoded}", method="DELETE")
+        urllib.request.urlopen(req, timeout=5)
+    except Exception:
+        pass
 MARKETS = ("NIFTY", "SENSEX")
 # Conservative defaults mirroring the Dhansetu-mapped client settings.
 RISK = {
     # All 7 detectors need a RiskParams, or SuiteRunner.step() hits KeyError when
     # a strategy's signal reaches the engine. (Fixed CHG-20261201-1230.)
     # ORB trade cap lifted 3→4 to match Dhansetu client_trade_settings (1 Dec).
-    "S1_orb":                  RiskParams(30, 70, 4, 65, "NFO"),
-    "S2_supertrend_sma":       RiskParams(30, 50, 5, 65, "NFO"),
-    "S3_utbot_macd":           RiskParams(30, 50, 4, 65, "NFO"),
-    "S4_buffer_breakout":      RiskParams(30, 60, 4, 65, "NFO"),
-    "S5_sma_rsi":              RiskParams(30, 50, 4, 65, "NFO"),
-    "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO"),  # daily scanner; min cadence
-    "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO"),
-    "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO"),
-    "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO"),  # max 1-2 setups/day
-    "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO"),  # 1-min scalper; tighter SL
+    # Trailing SL params: trail_start = premium profit (pts) to arm trailing,
+    # trail_step = pts behind high watermark for the ratcheting stop.
+    # Principle: trail_start ≈ SL so you lock in once you've recovered risk;
+    # trail_step < SL to keep the trailing stop tighter than the initial stop.
+    # Trend strategies (S2,S3,S5,S8) get wider trail_step to ride trends;
+    # breakout strategies (S1,S4,S10) get medium trail_step;
+    # reversal/setup (S7,S9) get tight trail_step.
+    "S1_orb":                  RiskParams(30, 70, 4, 65, "NFO",
+                                          trail_start=25, trail_step=15),    # breakout: arm at 25, trail 15 behind
+    "S2_supertrend_sma":       RiskParams(30, 50, 5, 65, "NFO",
+                                          trail_start=20, trail_step=18),    # trend: wider step to ride
+    "S3_utbot_macd":           RiskParams(30, 50, 4, 65, "NFO",
+                                          trail_start=20, trail_step=18),    # trend: wider step
+    "S4_buffer_breakout":      RiskParams(30, 60, 4, 65, "NFO",
+                                          trail_start=25, trail_step=15),    # breakout: medium trail
+    "S5_sma_rsi":              RiskParams(30, 50, 4, 65, "NFO",
+                                          trail_start=20, trail_step=18),    # trend: wider step
+    "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO",
+                                          trail_start=25, trail_step=20),    # daily: widest trail
+    "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO",
+                                          trail_start=20, trail_step=12),    # reversal: tighter trail
+    "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO",
+                                          trail_start=20, trail_step=18),    # trend: wider step
+    "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO",
+                                          trail_start=20, trail_step=12),    # setup: tighter trail
+    "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO",
+                                          trail_start=15, trail_step=10),    # 1-min scalper: tight trail
 }
 
 # Dhansetu 1-Dec-2026 lesson: 5 of 6 real trades were whipsaw losers.
@@ -154,6 +201,23 @@ def run():
                 last[market] = bars[-1].time
                 f.write(json.dumps({"event":"STRATEGY_SCAN","market":market,"timestamp":now.isoformat()})+"\n"); f.flush()
                 suite.step(market, bars, now)
+            # Poll CF KV for manual exit requests from the monitor app.
+            try:
+                for ereq in _poll_exit_requests():
+                    strat = ereq.get("strategy", "")
+                    sym = ereq.get("symbol", "")
+                    kv_key = ereq.get("key", "")
+                    if engine.manual_exit(strat, sym, now):
+                        f.write(json.dumps({"event": "MANUAL_EXIT", "strategy": strat,
+                                            "symbol": sym, "timestamp": now.isoformat()}) + "\n")
+                        f.flush()
+                    if kv_key:
+                        _clear_exit_request(kv_key)
+            except Exception as exc:
+                f.write(json.dumps({"event": "EXIT_POLL_ERROR",
+                                    "error": str(exc),
+                                    "timestamp": now.isoformat()}) + "\n")
+                f.flush()
             if now.time() >= flat:
                 suite.close_all(now)
                 break

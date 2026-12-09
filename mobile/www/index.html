@@ -580,16 +580,39 @@ function openPosDetail(i){
     _cell("Last recorded price", ltp!=null?prem(ltp):"—"),
     _cell(recovery?"Net P&L":"Unrealised P&L", recovery?"—":live!=null?money(live):"—", !recovery&&live!=null?cls(live):"", true),
   ]);
-  // A static read-only monitor cannot safely submit a paper close. Never fake
-  // an execution or treat a stale snapshot as an executable option quote.
+  // Manual exit: request the running paper engine to close this position.
+  // The monitor sends a PUT to CF KV; the paper session polls /exits each loop
+  // and closes the matching position at the next live quote. No fake execution.
   const row=document.createElement("div");row.className="tv-exit-row";
   const msg=document.createElement("span");msg.className="tv-exit-note";
-  msg.textContent=recovery
-    ?"Recovery required · verified historical exit not available"
-    :"Exit unavailable · secure paper execution not connected";
   const btn=document.createElement("button");btn.type="button";
-  btn.className="tv-exit-btn";btn.textContent="Exit trade";
-  btn.disabled=true;btn.title=msg.textContent;
+  btn.className="tv-exit-btn";
+  if(recovery){
+    msg.textContent="Recovery required · verified historical exit not available";
+    btn.textContent="Exit trade";btn.disabled=true;btn.title=msg.textContent;
+  } else {
+    msg.textContent="Requests exit at next market quote";
+    btn.textContent="Exit trade";btn.disabled=false;
+    btn.onclick=async function(){
+      btn.disabled=true;btn.textContent="Requesting…";
+      try{
+        const strategy=encodeURIComponent(p.strategy);
+        const symbol=encodeURIComponent(p.symbol);
+        const r=await fetch(CF.replace("/feed/","") +"/exit/"+strategy+"/"+symbol,{method:"PUT"});
+        const j=await r.json();
+        if(j.ok){
+          btn.textContent="✓ Exit requested";
+          msg.textContent="Engine will close at next tick · "+new Date().toLocaleTimeString("en-IN",{timeZone:IST});
+        } else {
+          btn.textContent="Retry";btn.disabled=false;
+          msg.textContent="Failed: "+(j.error||"unknown");
+        }
+      }catch(e){
+        btn.textContent="Retry";btn.disabled=false;
+        msg.textContent="Network error — try again";
+      }
+    };
+  }
   row.appendChild(msg);row.appendChild(btn);
   document.getElementById("tvBody").appendChild(row);
 }
