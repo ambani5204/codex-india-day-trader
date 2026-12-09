@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T09:52:23+00:00",
+  "generated_at": "2026-12-09T09:57:30+00:00",
   "session_date": "2026-12-09",
   "status": "RUNNING",
   "source": "LIVE",
@@ -23,7 +23,7 @@
     {
       "strategy": "S1_orb",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "opened": 2,
       "signals": 2,
       "closed": 2,
@@ -33,7 +33,7 @@
     {
       "strategy": "S2_supertrend_sma",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "opened": 4,
       "signals": 6,
       "closed": 4,
@@ -43,7 +43,7 @@
     {
       "strategy": "S3_utbot_macd",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "opened": 2,
       "signals": 2,
       "closed": 2,
@@ -53,7 +53,7 @@
     {
       "strategy": "S4_buffer_breakout",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "opened": 3,
       "signals": 8,
       "closed": 3,
@@ -63,7 +63,7 @@
     {
       "strategy": "S5_sma_rsi",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "opened": 2,
       "signals": 12,
       "closed": 2,
@@ -82,7 +82,7 @@
     {
       "strategy": "S7_reversal_v1",
       "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "opened": 2,
       "signals": 2,
       "closed": 2,
