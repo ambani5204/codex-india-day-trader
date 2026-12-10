@@ -47,14 +47,22 @@ jobs:
           git config user.name "algobani-bot"
           git config user.email "bot@algobani.local"
 
-          # Switch to candle-data branch (create if needed)
-          git fetch origin candle-data || true
-          git checkout candle-data 2>/dev/null || git checkout -b candle-data
+          # Save candle data outside repo before branch switch
+          cp -r candle-data /tmp/candle-data-output
 
-          # Copy downloaded data
-          cp -r candle-data/ .
+          # Switch to candle-data branch (create orphan if needed)
+          git fetch origin candle-data 2>/dev/null && git checkout candle-data || git checkout --orphan candle-data
 
-          git add -A candle-data/
+          # Clean working tree on new orphan branch
+          git rm -rf . 2>/dev/null || true
+
+          # Copy downloaded data back
+          cp -r /tmp/candle-data-output/* .
+          # Also keep data nested under candle-data/ for clarity
+          mkdir -p candle-data
+          cp -r /tmp/candle-data-output/* candle-data/
+
+          git add -A
           git diff --cached --quiet && echo "No new data" && exit 0
           git commit -m "data: 1-min candles ${{ github.event.inputs.from_date }} → ${{ github.event.inputs.to_date }} (${{ github.event.inputs.index }})"
           git push origin candle-data
