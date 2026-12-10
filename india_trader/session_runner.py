@@ -45,7 +45,7 @@ from india_trader.live_publisher import LivePublisher
 from india_trader.strategies.paper_exec import OptionQuote, PaperExecutionEngine, RiskParams
 from india_trader.strategies.common import LONG
 from india_trader.strategies.suite_runner import SuiteRunner, resolve_enabled
-from india_trader.upstox import INDICES, UpstoxError, UpstoxReader, load_today_master, select_atm
+from india_trader.upstox import INDICES, UpstoxError, UpstoxReader, load_today_master, select_atm, sync_instruments
 
 # ---- Configuration (matches suite_live_sidecar.py) ----
 MARKETS = ("NIFTY", "SENSEX")
@@ -192,9 +192,16 @@ class SessionRunner:
         self.db = AlgobaniDB()
         print("[session-runner] SQLite database ready (WAL mode)", flush=True)
 
-        # 2. Upstox API + instruments
+        # 2. Upstox API + instruments (auto-sync if missing or stale)
         api = UpstoxReader()
-        records = load_today_master("trader/upstox_instruments.json", today)
+        inst_path = "trader/upstox_instruments.json"
+        try:
+            records = load_today_master(inst_path, today)
+        except UpstoxError:
+            print("[session-runner] Instrument master missing/stale — downloading...", flush=True)
+            info = sync_instruments(inst_path, today)
+            print(f"[session-runner] Downloaded {info['records']} instruments for {info['date']}", flush=True)
+            records = load_today_master(inst_path, today)
         print(f"[session-runner] Upstox connected, {len(records)} instruments loaded", flush=True)
 
         # 3. Strategy configuration

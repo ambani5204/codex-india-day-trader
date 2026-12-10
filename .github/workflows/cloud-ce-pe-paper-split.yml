@@ -70,6 +70,9 @@ jobs:
         env:
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
         run: python -m deploy.private_journal_restore
+      - name: Download today's instrument master
+        if: steps.gate.outputs.should_run == 'true'
+        run: python -c "from india_trader.upstox import sync_instruments; r=sync_instruments(); print(f'Synced {r[\"records\"]} instruments for {r[\"date\"]}')"
       - name: Run morning paper session (read only)
         if: steps.gate.outputs.should_run == 'true'
         id: session
@@ -143,6 +146,8 @@ jobs:
         env:
           JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
         run: python -m deploy.strategy_journal_archive --restore
+      - name: Download today's instrument master (afternoon)
+        run: python -c "from india_trader.upstox import sync_instruments; r=sync_instruments(); print(f'Synced {r[\"records\"]} instruments for {r[\"date\"]}')"
       - name: Run afternoon paper session (read only, main worker only)
         id: session
         continue-on-error: true
