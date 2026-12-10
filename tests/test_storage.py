@@ -1,4 +1,5 @@
 """Offline tests: incremental durable SQLite archive + monthly summaries."""
+from contextlib import closing
 import json
 import sqlite3
 import tempfile
@@ -48,7 +49,7 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(month['net_pnl'],145)
         self.assertEqual(day['trades'],1)
         self.assertEqual(day['session_count'],1)
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM events').fetchone()[0],4)
             self.assertEqual(db.execute('SELECT COUNT(*) FROM trades').fetchone()[0],1)
 

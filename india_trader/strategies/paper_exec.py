@@ -14,6 +14,7 @@ read-only provider. Fees use india_trader.paper_sim.option_fees (round-trip).
 from __future__ import annotations
 
 import datetime as dt
+import math
 import json as _json
 import uuid
 from dataclasses import dataclass, field, asdict
@@ -98,6 +99,7 @@ class PaperExecutionEngine:
         self.books: Dict[str, Book] = {}
         self.audit: List[dict] = []
         self.global_kill = False
+        self.persistence_unsafe = False
         self._live_journal = None  # set by sidecar for real-time event streaming
         self._ledger_path: Optional[Path] = None  # append-only trade ledger
         self.capital_inr = float(capital_inr)
@@ -124,7 +126,17 @@ class PaperExecutionEngine:
             with open(self._ledger_path, "a") as f:
                 f.write(_json.dumps(row, default=str) + "\n")
         except (OSError, ValueError):
-            pass
+            self.persistence_unsafe = True
+
+    @staticmethod
+    def _valid_quote(quote, symbol=None):
+        if quote is None or (symbol is not None and quote.symbol != symbol):
+            return False
+        try:
+            return (math.isfinite(quote.bid) and math.isfinite(quote.ask)
+                    and 0 < quote.bid <= quote.ask)
+        except (TypeError, ValueError):
+            return False
 
     def set_rules(self, strategy: str, underlying: str,
                   max_consecutive_losses: Optional[int] = None,
@@ -155,7 +167,7 @@ class PaperExecutionEngine:
                 self._live_journal.write(_json.dumps({"event": "SUITE_AUDIT", **row}, default=str) + "\n")
                 self._live_journal.flush()
             except (OSError, ValueError):
-                pass
+                self.persistence_unsafe = True
 
     def set_kill(self, on: bool = True, strategy: Optional[str] = None):
         """Global kill (strategy=None) or per-strategy kill."""
@@ -176,7 +188,12 @@ class PaperExecutionEngine:
             if b.position is not None:
                 self._close(b, underlying, now, reason=event.reason, signal_time=event.bar_time)
             return
-        # OPEN
+        # OPEN: preserve protective exits above even when persistence is unsafe.
+        if self.persistence_unsafe:
+            self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
+                         action="OPEN_BLOCKED", reason="PERSISTENCE_UNSAFE",
+                         signal_time=event.bar_time)
+            return
         if self._killed(event.strategy) or b.stopped_reason:
             self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
                          action="OPEN_BLOCKED", reason=b.stopped_reason or "KILL", signal_time=event.bar_time)
@@ -197,7 +214,7 @@ class PaperExecutionEngine:
         if now.time() >= self.square_off:
             return
         q = self.provider.atm(underlying, event.side, event.price, now)
-        if q is None:
+        if not self._valid_quote(q):
             self._record(ts=now.isoformat(), strategy=event.strategy, underlying=underlying,
                          action="OPEN_SKIPPED", reason="NO_QUOTE", signal_time=event.bar_time)
             return
@@ -258,7 +275,10 @@ class PaperExecutionEngine:
                 self._close(b, underlying, now, reason="KILL")
                 continue
             q = self.provider.quote(b.position.symbol, now)
-            if q is None:
+            if not self._valid_quote(q, b.position.symbol):
+                self._record(ts=now.isoformat(), strategy=strategy, underlying=underlying,
+                             action="QUOTE_REJECTED", reason="NO_VALID_OPTION_QUOTE",
+                             trade_id=b.position.trade_id)
                 continue
             prem = q.bid  # we would sell at bid
             pos = b.position
@@ -283,6 +303,12 @@ class PaperExecutionEngine:
                             "high_watermark": round(pos.high_watermark, 2),
                             "current_premium": round(prem, 2),
                         })
+                        self._record(ts=now.isoformat(), strategy=pos.strategy,
+                                     underlying=underlying, action="SL_UPDATE",
+                                     trade_id=pos.trade_id, symbol=pos.symbol,
+                                     old_sl=old_sl, new_sl=new_sl,
+                                     high_watermark=pos.high_watermark,
+                                     current_premium=prem)
                     else:
                         pos.sl = new_sl
             if prem <= pos.sl:
@@ -297,12 +323,17 @@ class PaperExecutionEngine:
             return
         if exit_prem is None:
             q = self.provider.quote(pos.symbol, now)
-            if q is None or q.symbol != pos.symbol or not (0 < q.bid <= q.ask):
+            if not self._valid_quote(q, pos.symbol):
                 self._record(ts=now.isoformat(), strategy=pos.strategy, underlying=underlying,
                              action="EXIT_UNFILLED", reason="NO_VALID_OPTION_QUOTE",
                              exit_type=reason, symbol=pos.symbol)
                 return
             exit_prem = q.bid
+        if not math.isfinite(exit_prem) or exit_prem <= 0:
+            self._record(ts=now.isoformat(), strategy=pos.strategy, underlying=underlying,
+                         action="EXIT_UNFILLED", reason="NO_VALID_OPTION_QUOTE",
+                         exit_type=reason, symbol=pos.symbol, trade_id=pos.trade_id)
+            return
         gross = (exit_prem - pos.entry) * pos.qty  # long option: sell - buy
         fees = option_fees(pos.entry, max(exit_prem, 0.05), pos.qty, pos.exchange, "UPSTOX")["total"]
         net = round(gross - fees, 2)
@@ -312,6 +343,7 @@ class PaperExecutionEngine:
         self._committed_inr = max(0.0, self._committed_inr - freed)
         self._record(ts=now.isoformat(), strategy=pos.strategy, underlying=underlying,
                      action="CLOSE", exit_type=reason, symbol=pos.symbol, entry_premium=pos.entry,
+                     entry_time=pos.open_time,
                      exit_premium=exit_prem, qty=pos.qty, gross_pnl=round(gross, 2), fees=fees,
                      options_charges=fees,
                      net_pnl=net, day_realized=b.realized_pnl,
@@ -380,7 +412,7 @@ class PaperExecutionEngine:
             if b.position.strategy == strategy and b.position.symbol == symbol:
                 underlying = key.split("|")[1]
                 self._close(b, underlying, now, reason="MANUAL_EXIT")
-                return True
+                return b.position is None
         return False
 
     def summary(self) -> dict:

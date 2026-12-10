@@ -24,11 +24,13 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import re
 from collections import defaultdict
 from pathlib import Path
 
-from deploy.monitor_feed import build
+from deploy.monitor_feed import (build, execution_metadata, report_events, _REPORT_METADATA,
+                                 _finite_json, _has_nonfinite)
 
 _DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
@@ -70,9 +72,9 @@ def _pct(w, n):
     return f"{round(100 * w / n)}%" if n else "—"
 
 
-def day_record(journal_dir: str, date: str) -> dict:
+def day_record(journal_dir: str, date: str, *, report_evidence_paths=None) -> dict:
     """One per-day KPI record derived from that date's journals."""
-    d = build(journal_dir, date, all_trade_history=True)
+    d = build(journal_dir, date, all_trade_history=True, report_evidence_paths=report_evidence_paths)
     rows = d.get("history", []) or []   # [time, strat, symbol, in, out, reason, pnl]
     wins = losses = 0
     gross_profit = gross_loss = 0.0
@@ -104,7 +106,7 @@ def day_record(journal_dir: str, date: str) -> dict:
                    "entry": p.get("entry"), "time": p.get("time"), "qty": p.get("qty"),
                    "sl": p.get("sl"), "tp": p.get("tp")}
                   for p in d.get("open_positions", [])]
-    return {
+    record = {
         "date": date,
         "net_pnl": day.get("net_pnl", round(gross_profit - gross_loss, 2)),
         "trades": day.get("trades", len(rows)),
@@ -121,9 +123,117 @@ def day_record(journal_dir: str, date: str) -> dict:
         "unresolved_positions": unresolved,
         "opened_trades": len(rows) + len(unresolved),
     }
+    for key in (*_REPORT_METADATA, "report_events", "report_day", "report_status", "report_source_status"):
+        if key in d:
+            record[key] = d[key]
+    return _finite_json(record)
 
 
-def build_history(journal_dir: str, existing_path: str | Path | None = None) -> dict:
+def validate_history(value):
+    """Reject unknown/corrupt snapshots instead of treating them as empty."""
+    if not isinstance(value, dict) or not isinstance(value.get("days"), list):
+        raise ValueError("HISTORY_INVALID: days must be a list")
+    dates = set()
+    for day in value["days"]:
+        if not isinstance(day, dict):
+            raise ValueError("HISTORY_INVALID: day must be an object")
+        if _has_nonfinite(day):
+            raise ValueError("HISTORY_INVALID: nonfinite numeric evidence")
+        date = day.get("date")
+        try:
+            if dt.date.fromisoformat(date).isoformat() != date:
+                raise ValueError()
+        except (ValueError, TypeError):
+            raise ValueError("HISTORY_INVALID: invalid session date") from None
+        count = day.get("trades")
+        if type(count) is not int or count < 0 or date in dates:
+            raise ValueError("HISTORY_INVALID: duplicate date or invalid trade count")
+        dates.add(date)
+        pnl = day.get("net_pnl")
+        if pnl is not None and (type(pnl) not in (int, float) or not math.isfinite(pnl)):
+            raise ValueError("HISTORY_INVALID: invalid net P&L")
+    return value
+
+
+def _merge_day(previous, fresh):
+    """Union proven identities and replay exact evidence; counts never choose a winner."""
+    if previous.get("date") != fresh.get("date"):
+        raise ValueError("HISTORY_SCOPE_INVALID: reconciliation required for differing dates")
+    old_events, new_events = previous.get("report_events"), fresh.get("report_events")
+    if not isinstance(old_events, list) or not isinstance(new_events, list):
+        # An old count or aggregate cannot establish execution coverage.
+        details = previous.get("trades_detail")
+        if (isinstance(details, list) and len(details) == previous.get("trades")
+                and all(key in fresh and fresh[key] == value for key, value in previous.items())):
+            return fresh
+        raise ValueError("HISTORY_COVERAGE_UNKNOWN: reconciliation required for legacy day")
+    if report_events(old_events) != old_events or report_events(new_events) != new_events:
+        raise ValueError("HISTORY_EVIDENCE_INVALID: reconciliation required")
+    for record, events in ((previous, old_events), (fresh, new_events)):
+        scope = record.get("report_scope")
+        if (not isinstance(scope, dict) or scope.get("kind") != "DAY"
+                or scope.get("date") != record["date"]):
+            raise ValueError("HISTORY_SCOPE_INVALID: reconciliation required for day scope")
+        checked = execution_metadata(events, record["date"], record.get("report_source_status", "RUNNING"),
+                                     source_exists=record.get("report_status") != "NO_SESSION")
+        if (record.get("report_schema_version") != 2
+                or scope != checked["report_scope"]
+                or record.get("trade_records") != checked["trade_records"]
+                or record.get("report_day") != checked["report_day"]):
+            raise ValueError("HISTORY_EVIDENCE_COVERAGE: reconciliation required")
+    def fingerprint(row):
+        identified = isinstance(row.get("trade_id"), str) and bool(row["trade_id"].strip())
+        return json.dumps({k:v for k,v in row.items() if k != "_source_id" or not identified}, sort_keys=True)
+    old_keys, new_keys = {fingerprint(e) for e in old_events}, {fingerprint(e) for e in new_events}
+    for events, other in ((old_events, new_keys), (new_events, old_keys)):
+        for row in events:
+            if not (isinstance(row.get("trade_id"), str) and row["trade_id"].strip()) and fingerprint(row) not in other:
+                raise ValueError("HISTORY_COVERAGE_UNKNOWN: reconciliation required for missing identities")
+    combined, seen = [], set()
+    for row in old_events + new_events:
+        key = fingerprint(row)
+        if key not in seen:
+            combined.append(row)
+            seen.add(key)
+    source_reasons = {reason for record in (previous, fresh)
+                      for reason in record.get("reconciliation", {}).get("reasons", [])
+                      if isinstance(reason, str) and "SOURCE" in reason}
+    metadata = execution_metadata(combined, fresh["date"], fresh.get("report_source_status", "RUNNING"),
+                                  source_reasons=source_reasons)
+    records = metadata["trade_records"]
+    closed = [r for r in records if r["recorded_close"]]
+    known = [r["net_pnl"] for r in closed if r["net_pnl"] is not None]
+    complete = len(known) == len(closed)
+    strategies = defaultdict(list)
+    for r in closed:
+        strategies[_norm(r["strategy"] or "Unknown")].append(r["net_pnl"])
+    result = dict(fresh)
+    result.update(metadata)
+    result.update(net_pnl=metadata["report_day"]["net_pnl"], trades=len(closed),
+                  wins=sum(p > 0 for p in known), losses=sum(p < 0 for p in known),
+                  win_rate=_pct(sum(p > 0 for p in known), len(known)) if complete else "—",
+                  gross_profit=round(sum(p for p in known if p > 0), 2) if complete else None,
+                  gross_loss=round(-sum(p for p in known if p < 0), 2) if complete else None,
+                  opened_trades=len(records))
+    from india_trader.trade_read_model import _short
+    result["trades_detail"] = [[_short(r["exit_at"]), _norm(r["strategy"] or "Unknown"), r["symbol"],
+        r["entry_price"], r["exit_price"], r["exit_reason"], r["net_pnl"], _short(r["entry_at"]),
+        r["quantity"], r["status"]] for r in closed]
+    result["unresolved_positions"] = [{"trade_id":r["trade_id"], "strategy":r["strategy"],
+        "symbol":r["symbol"], "entry":r["entry_price"], "time":_short(r["entry_at"]),
+        "qty":r["quantity"], "sl":r["current_stop_loss"], "tp":r["target"], "status":r["status"]}
+        for r in records if not r["recorded_close"]]
+    result["strategies"] = [{"name":name, "trades":len(values),
+        "wins":sum(v is not None and v > 0 for v in values),
+        "pnl":round(sum(values), 2) if all(v is not None for v in values) else None,
+        "win_rate":_pct(sum(v is not None and v > 0 for v in values),len(values))
+            if all(v is not None for v in values) else "—"}
+        for name, values in sorted(strategies.items())]
+    return _finite_json(result)
+
+
+def build_history(journal_dir: str, existing_path: str | Path | None = None, *,
+                  report_evidence_paths=None) -> dict:
     """Append-only per-day archive. Loads existing history first, then merges
     new days from journals. Old days are NEVER dropped — only updated if
     journals for that date still exist (fresher data wins)."""
@@ -132,17 +242,18 @@ def build_history(journal_dir: str, existing_path: str | Path | None = None) -> 
     if existing_path:
         ep = Path(existing_path)
         if ep.exists():
-            try:
-                old = json.loads(ep.read_text())
-                for d in old.get("days", []):
-                    existing_days[d["date"]] = d
-            except (json.JSONDecodeError, KeyError):
-                pass
+            old = validate_history(json.loads(ep.read_text(encoding="utf-8")))
+            for d in old["days"]:
+                existing_days[d["date"]] = d
 
     # 2. Build fresh records from whatever journals are present now
     for date in _dates_in(journal_dir):
-        rec = day_record(journal_dir, date)
-        if rec["trades"] or rec["net_pnl"] or rec["unresolved_positions"]:
+        rec = (day_record(journal_dir, date, report_evidence_paths=report_evidence_paths)
+               if report_evidence_paths is not None else day_record(journal_dir, date))
+        previous = existing_days.get(date)
+        if previous:
+            rec = _merge_day(previous, rec)
+        if rec["trades"] or rec["net_pnl"] or rec["unresolved_positions"] or rec.get("trade_records"):
             existing_days[date] = rec  # update/add
 
     # 3. Merge: all days sorted by date, old ones preserved

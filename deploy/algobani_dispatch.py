@@ -49,8 +49,196 @@ except ImportError:  # pragma: no cover - direct script execution
 EX_TEMPFAIL = 75
 
 
+class _WindowsJob:
+    """Non-inherited kill-on-close job; no breakaway and no uncontained fallback."""
+
+    def __init__(self):
+        import ctypes
+        from ctypes import wintypes as w
+        self.ctypes = ctypes
+        self.kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        size = ctypes.c_size_t
+
+        class Limits(ctypes.Structure):
+            _fields_ = [("PerProcessUserTimeLimit", ctypes.c_longlong),
+                        ("PerJobUserTimeLimit", ctypes.c_longlong), ("LimitFlags", w.DWORD),
+                        ("MinimumWorkingSetSize", size), ("MaximumWorkingSetSize", size),
+                        ("ActiveProcessLimit", w.DWORD), ("Affinity", size),
+                        ("PriorityClass", w.DWORD), ("SchedulingClass", w.DWORD)]
+
+        class IO(ctypes.Structure):
+            _fields_ = [(name, ctypes.c_ulonglong) for name in
+                        ("ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+                         "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+
+        class Extended(ctypes.Structure):
+            _fields_ = [("BasicLimitInformation", Limits), ("IoInfo", IO),
+                        ("ProcessMemoryLimit", size), ("JobMemoryLimit", size),
+                        ("PeakProcessMemoryUsed", size), ("PeakJobMemoryUsed", size)]
+
+        class Accounting(ctypes.Structure):
+            _fields_ = [(name, ctypes.c_longlong) for name in
+                        ("TotalUserTime", "TotalKernelTime", "ThisPeriodTotalUserTime",
+                         "ThisPeriodTotalKernelTime")] + [(name, w.DWORD) for name in
+                        ("TotalPageFaultCount", "TotalProcesses", "ActiveProcesses",
+                         "TotalTerminatedProcesses")]
+
+        self.Accounting = Accounting
+        for name, args, result in (
+            ("CreateJobObjectW", [ctypes.c_void_p, w.LPCWSTR], w.HANDLE),
+            ("SetInformationJobObject", [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD], w.BOOL),
+            ("AssignProcessToJobObject", [w.HANDLE, w.HANDLE], w.BOOL),
+            ("TerminateJobObject", [w.HANDLE, w.UINT], w.BOOL),
+            ("QueryInformationJobObject", [w.HANDLE, ctypes.c_int, ctypes.c_void_p,
+                                           w.DWORD, ctypes.c_void_p], w.BOOL),
+            ("ResumeThread", [w.HANDLE], w.DWORD),
+            ("CloseHandle", [w.HANDLE], w.BOOL),
+        ):
+            fn = getattr(self.kernel, name)
+            fn.argtypes, fn.restype = args, result
+        self.handle = self.kernel.CreateJobObjectW(None, None)
+        if not self.handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+        limits = Extended()
+        limits.BasicLimitInformation.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        try:
+            self.check(self.kernel.SetInformationJobObject(
+                self.handle, 9, ctypes.byref(limits), ctypes.sizeof(limits)))
+        except BaseException:
+            self.close()
+            raise
+
+    def check(self, ok):
+        if not ok:
+            raise self.ctypes.WinError(self.ctypes.get_last_error())
+
+    def assign(self, process_handle):
+        self.check(self.kernel.AssignProcessToJobObject(self.handle, process_handle))
+
+    def resume(self, thread_handle):
+        if self.kernel.ResumeThread(thread_handle) == 0xFFFFFFFF:
+            raise self.ctypes.WinError(self.ctypes.get_last_error())
+
+    def terminate(self):
+        self.check(self.kernel.TerminateJobObject(self.handle, 1))
+        deadline = time.monotonic() + 10
+        while True:
+            accounting = self.Accounting()
+            self.check(self.kernel.QueryInformationJobObject(
+                self.handle, 1, self.ctypes.byref(accounting),
+                self.ctypes.sizeof(accounting), None))
+            if accounting.ActiveProcesses == 0:
+                return
+            if time.monotonic() >= deadline:
+                raise TimeoutError("owned Windows job did not drain within 10 seconds")
+            time.sleep(0.01)
+
+    def close(self):
+        if self.handle:
+            handle, self.handle = self.handle, None
+            self.check(self.kernel.CloseHandle(handle))
+
+
+class _WindowsProcess:
+    """CPython Windows process handles retained through suspended job assignment.
+
+    _winapi is the same stdlib binding used by subprocess; retaining the primary
+    thread handle avoids an assign-after-start race or enumerating any processes.
+    Only the three redirected stdio handles are inherited, never the job handle.
+    """
+
+    def __init__(self, cmd, fin, fout, ferr, env, cwd):
+        import _winapi
+        import msvcrt
+        self.api = _winapi
+        self.job = _WindowsJob()
+        self.handle = None
+        self.returncode = None
+        handles, thread = [], None
+        try:
+            current = _winapi.GetCurrentProcess()
+            for stream in (fin, fout, ferr):
+                handles.append(_winapi.DuplicateHandle(
+                    current, msvcrt.get_osfhandle(stream.fileno()), current,
+                    0, True, _winapi.DUPLICATE_SAME_ACCESS))
+            startup = subprocess.STARTUPINFO()
+            startup.dwFlags = subprocess.STARTF_USESTDHANDLES
+            startup.hStdInput, startup.hStdOutput, startup.hStdError = handles
+            startup.lpAttributeList = {"handle_list": handles}
+            self.handle, thread, self.pid, _ = _winapi.CreateProcess(
+                None, subprocess.list2cmdline(list(cmd)), None, None, True,
+                0x4 | subprocess.CREATE_NO_WINDOW, env, cwd, startup)  # CREATE_SUSPENDED
+            self.job.assign(self.handle)
+            self.job.resume(thread)
+        except BaseException:
+            try:
+                if self.handle is not None:
+                    # This handle belongs only to the worker just created here.
+                    _winapi.TerminateProcess(self.handle, 1)
+                    _winapi.WaitForSingleObject(self.handle, 10000)
+            finally:
+                self.job.close()
+                if self.handle is not None:
+                    _winapi.CloseHandle(self.handle)
+                    self.handle = None
+            raise
+        finally:
+            if thread is not None:
+                _winapi.CloseHandle(thread)
+            for handle in handles:
+                _winapi.CloseHandle(handle)
+
+    def poll(self):
+        if self.returncode is None and self.api.WaitForSingleObject(self.handle, 0) == 0:
+            self.returncode = self.api.GetExitCodeProcess(self.handle)
+        return self.returncode
+
+    def wait(self, timeout=10):
+        if self.returncode is None:
+            if self.api.WaitForSingleObject(self.handle, int(timeout * 1000)) != 0:
+                raise subprocess.TimeoutExpired("owned Windows worker", timeout)
+            self.returncode = self.api.GetExitCodeProcess(self.handle)
+        return self.returncode
+
+    def cleanup(self):
+        try:
+            self.job.terminate()
+            self.wait(timeout=10)
+        finally:
+            try:
+                self.job.close()
+            finally:
+                self.api.CloseHandle(self.handle)
+
+
+def _split_worker_command(command):
+    if os.name != "nt":
+        return shlex.split(command)
+    import ctypes
+    from ctypes import wintypes as w
+    shell = ctypes.WinDLL("shell32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    shell.CommandLineToArgvW.argtypes = [w.LPCWSTR, ctypes.POINTER(ctypes.c_int)]
+    shell.CommandLineToArgvW.restype = ctypes.POINTER(w.LPWSTR)
+    kernel.LocalFree.argtypes = [ctypes.c_void_p]
+    kernel.LocalFree.restype = ctypes.c_void_p
+    count = ctypes.c_int()
+    if not command.strip():
+        raise ValueError("worker command must not be empty")
+    argv = shell.CommandLineToArgvW(command.strip(), ctypes.byref(count))
+    if not argv:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return [argv[i] for i in range(count.value)]
+    finally:
+        kernel.LocalFree(argv)
+
+
 def _kill_group(proc: subprocess.Popen) -> None:
-    """Kill the worker's whole process group (also reaps grandchildren)."""
+    """Terminate only this worker's owned containment and wait for cleanup."""
+    if isinstance(proc, _WindowsProcess):
+        proc.cleanup()
+        return
     try:
         os.killpg(proc.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError, OSError):
@@ -79,11 +267,14 @@ def subprocess_runner(cmd: Sequence[str], timeout: float = 3600.0,
                 tempfile.TemporaryFile(**tf) as fin:
             fin.write(payload)
             fin.seek(0)
-            # New session => the worker and all its children form one process
-            # group that we kill together; nothing is left running after the
-            # dispatcher exits for any reason (timeout, lost lease, signal).
-            proc = subprocess.Popen(list(cmd), stdin=fin, stdout=fout, stderr=ferr, env=env,
-                                    cwd=cwd, start_new_session=True)
+            # Windows assigns a suspended worker to a non-inherited job before
+            # resume. POSIX uses a new session. Both clean up owned descendants
+            # on success, timeout, lease loss, and Python-level interruption.
+            if os.name == "nt":
+                proc = _WindowsProcess(cmd, fin, fout, ferr, env, cwd)
+            else:
+                proc = subprocess.Popen(list(cmd), stdin=fin, stdout=fout, stderr=ferr, env=env,
+                                        cwd=cwd, start_new_session=True)
             try:
                 deadline = start + timeout
                 next_hb = start + heartbeat_every
@@ -214,7 +405,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 if c:
                     q.heartbeat(c.task_id, owner, c.fence, lease)
 
-            inner = subprocess_runner(shlex.split(args.worker_cmd), args.timeout, hb,
+            inner = subprocess_runner(_split_worker_command(args.worker_cmd), args.timeout, hb,
                                       heartbeat_every=max(1.0, lease / 3))
 
             def runner(claim):

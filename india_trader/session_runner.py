@@ -30,12 +30,15 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import os
 import signal
 import sys
 import time
+import uuid
 import urllib.parse
 from pathlib import Path
+from dataclasses import asdict
 from typing import Optional
 
 from india_trader.core import IST, env_time
@@ -144,11 +147,23 @@ def _clear_exit_request(key: str):
         pass
 
 
+def paper_capital() -> float:
+    """Paper-session default matches the baseline; invalid/unbounded values refuse."""
+    try:
+        capital = float(os.environ.get("ALGOBANI_CAPITAL_INR", "50000"))
+    except (ValueError, TypeError):
+        raise ValueError("PAPER_CAPITAL_INVALID: finite positive capital required") from None
+    if not math.isfinite(capital) or capital <= 0:
+        raise ValueError("PAPER_CAPITAL_INVALID: finite positive capital required")
+    return capital
+
+
 class SessionRunner:
     """Unified session runner — single process, multi-threaded."""
 
     def __init__(self):
         self._stop = False
+        self.engine_instance_id = uuid.uuid4().hex
         self.db: Optional[AlgobaniDB] = None
         self.hub: Optional[MarketDataHub] = None
         self.publisher: Optional[LivePublisher] = None
@@ -183,6 +198,10 @@ class SessionRunner:
         finally:
             self._shutdown(now)
 
+    def _check_startup_admission(self):
+        if self.db.startup_blockers():
+            raise RuntimeError("RECONCILIATION_REQUIRED: prior sessions block paper startup")
+
     def _init_components(self, now: dt.datetime):
         """Initialize all components."""
         today = now.date()
@@ -190,6 +209,12 @@ class SessionRunner:
 
         # 1. Database
         self.db = AlgobaniDB()
+        try:
+            self._check_startup_admission()
+            capital = paper_capital()
+        except Exception:
+            self.db.close()
+            raise
         print("[session-runner] SQLite database ready (WAL mode)", flush=True)
 
         # 2. Upstox API + instruments (auto-sync if missing or stale)
@@ -206,7 +231,6 @@ class SessionRunner:
 
         # 3. Strategy configuration
         enabled = resolve_enabled(os.environ.get("ALGOBANI_ENABLE_STRATEGIES", "ALL"))
-        capital = float(os.environ.get("ALGOBANI_CAPITAL_INR", "0"))
 
         # 4. Paper execution engine
         provider = LiveUpstoxProvider(api, records, today)
@@ -251,6 +275,8 @@ class SessionRunner:
             "event": "SESSION_START",
             "session": "strategy_suite",
             "runner": "unified_session_runner",
+            "engine_instance_id": self.engine_instance_id,
+            "session_id": self.session_id,
             "market": "BOTH",
             "capital": capital if capital > 0 else "UNCAPPED_PAPER_RESEARCH",
             "mode": "PAPER_ONLY_NO_ORDERS",
@@ -268,26 +294,48 @@ class SessionRunner:
             session_date=date_str,
         )
 
-        # Hook engine audit to trigger publisher
+        self._install_engine_audit()
+
+    def _install_engine_audit(self):
+        """Connect audit sinks without allowing notification failures to abort exits."""
         original_record = self.engine._record
         def _record_and_publish(**row):
+            row.setdefault("session_id", self.session_id)
+            row.setdefault("engine_instance_id", self.engine_instance_id)
             original_record(**row)
-            # Also record to DB
-            action = row.get("action", "")
-            if action in ("OPEN", "CLOSE", "OPEN_BLOCKED", "OPEN_SKIPPED"):
-                self.db.record_trade(self.session_id, **{
-                    k: v for k, v in row.items()
-                    if k in ("strategy", "action", "symbol", "exchange", "side",
-                             "entry_premium", "exit_premium", "qty", "sl", "tp",
-                             "exit_type", "gross_pnl", "fees", "net_pnl", "reason",
-                             "signal_time")
-                    and v is not None
-                }, ts=row.get("ts", now.isoformat()),
-                   market=row.get("underlying", ""))
-            # Notify publisher for instant push on trade events
-            if action in ("OPEN", "CLOSE"):
-                self.publisher.notify(f"trade_{action}")
+            self._persist_engine_audit(row)
+            if row.get("action") in ("OPEN", "CLOSE", "SL_UPDATE"):
+                try:
+                    self.publisher.notify("trade_" + row["action"])
+                except Exception as exc:
+                    self.engine.persistence_unsafe = True
+                    self._write_journal({"event": "PUBLISH_NOTIFY_ERROR",
+                                         "timestamp": row.get("ts"),
+                                         "trade_id": row.get("trade_id"),
+                                         "error_type": type(exc).__name__})
         self.engine._record = _record_and_publish
+
+    def _persist_engine_audit(self, row: dict) -> bool:
+        """Keep stop changes in audit; persistence errors block entries, not exits."""
+        action = row.get("action", "")
+        try:
+            if action in ("OPEN", "CLOSE", "OPEN_BLOCKED", "OPEN_SKIPPED"):
+                allowed = ("strategy", "action", "symbol", "exchange", "side",
+                           "entry_premium", "exit_premium", "qty", "sl", "tp",
+                           "exit_type", "gross_pnl", "fees", "net_pnl", "reason",
+                           "signal_time", "trade_id", "entry_time", "engine_instance_id")
+                self.db.record_trade(self.session_id,
+                    **{k: v for k, v in row.items() if k in allowed and v is not None},
+                    ts=row["ts"], market=row.get("underlying", ""))
+            elif action == "SL_UPDATE":
+                self.db.record_event(self.session_id, row["ts"], "SL_UPDATE", row)
+            return True
+        except Exception as exc:
+            self.engine.persistence_unsafe = True
+            self._write_journal({"event": "PERSISTENCE_ERROR", "operation": action,
+                                 "error_type": type(exc).__name__, "timestamp": row.get("ts"),
+                                 "trade_id": row.get("trade_id"), "session_id": self.session_id})
+            return False
 
     def _run_session(self, start_now: dt.datetime):
         """Main trading loop."""
@@ -371,6 +419,14 @@ class SessionRunner:
         now = dt.datetime.now(IST)
         print(f"[session-runner] Shutting down at {now.strftime('%H:%M:%S')} IST", flush=True)
 
+        unresolved = [asdict(book.position) for book in self.engine.books.values()
+                      if book.position is not None]
+        status = "RECOVERY_REQUIRED" if unresolved or self.engine.persistence_unsafe else "COMPLETE"
+        for position in unresolved:
+            self._write_journal({"event": "UNRESOLVED_POSITION", **position,
+                                 "timestamp": now.isoformat(), "session_id": self.session_id,
+                                 "engine_instance_id": self.engine_instance_id,
+                                 "status": "RECOVERY_REQUIRED"})
         # Write session summary
         summary = {
             "opens": sum(1 for a in self.engine.audit if a.get("action") == "OPEN"),
@@ -381,8 +437,8 @@ class SessionRunner:
             "session": "strategy_suite",
             "runner": "unified_session_runner",
             "market": "BOTH",
-            "status": "COMPLETE",
-            "summary": summary,
+            "status": status,
+            "summary": {**summary, "open_positions": unresolved},
             "session_end_ist": now.strftime("%H:%M"),
             "timestamp": now.isoformat(),
         })
@@ -402,10 +458,10 @@ class SessionRunner:
 
         # Update session in DB
         if self.db and self.session_id:
-            self.db.end_session(self.session_id, now.isoformat(), "COMPLETE")
+            self.db.end_session(self.session_id, now.isoformat(), status)
             self.db.close()
 
-        print(f"[session-runner] Session complete. "
+        print(f"[session-runner] Session stopped ({status}). "
               f"Opens: {summary['opens']}, Closes: {summary['closes']}", flush=True)
 
     def _build_monitor_feed(self) -> dict:
@@ -450,8 +506,10 @@ class SessionRunner:
 
 
 def main():
-    runner = SessionRunner()
-    runner.run()
+    from india_trader.engine_lock import paper_engine_lock
+    with paper_engine_lock():
+        runner = SessionRunner()
+        runner.run()
 
 
 if __name__ == "__main__":
