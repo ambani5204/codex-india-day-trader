@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:55:07+00:00",
+  "generated_at": "2026-12-10T07:55:51+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,12 +260,12 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": -72687.07,
-      "trades": 77,
-      "wins": 13,
+      "net_pnl": -72007.9,
+      "trades": 79,
+      "wins": 15,
       "losses": 64,
-      "win_rate": "17%",
-      "gross_profit": 5532.93,
+      "win_rate": "19%",
+      "gross_profit": 6212.1,
       "gross_loss": 78220.0,
       "strategies": [
         {
@@ -298,10 +298,10 @@
         },
         {
           "name": "S5_sma_rsi",
-          "trades": 25,
-          "wins": 7,
-          "pnl": -5618.92,
-          "win_rate": "28%"
+          "trades": 27,
+          "wins": 9,
+          "pnl": -4939.75,
+          "win_rate": "33%"
         }
       ],
       "trades_detail": [
@@ -1228,6 +1228,30 @@
           "",
           20,
           "CLOSED"
+        ],
+        [
+          "13:25",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          602.0,
+          617.8,
+          "TRAIL",
+          240.05,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:25",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          593.0,
+          618.75,
+          "TRAIL",
+          439.12,
+          "",
+          20,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
@@ -1259,7 +1283,7 @@
           "tp": 655.9
         }
       ],
-      "opened_trades": 80
+      "opened_trades": 82
     }
   ]
 }
