@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:44:34+00:00",
+  "generated_at": "2026-12-10T07:45:24+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,13 +260,13 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": -72173.05,
-      "trades": 72,
+      "net_pnl": -74227.62,
+      "trades": 73,
       "wins": 9,
-      "losses": 63,
+      "losses": 64,
       "win_rate": "12%",
       "gross_profit": 3992.38,
-      "gross_loss": 76165.43,
+      "gross_loss": 78220.0,
       "strategies": [
         {
           "name": "S10_st1_approx",
@@ -284,9 +284,9 @@
         },
         {
           "name": "S3_utbot_macd",
-          "trades": 8,
+          "trades": 9,
           "wins": 0,
-          "pnl": -19324.44,
+          "pnl": -21379.01,
           "win_rate": "0%"
         },
         {
@@ -1168,6 +1168,18 @@
           "",
           65,
           "CLOSED"
+        ],
+        [
+          "13:15",
+          "S3_utbot_macd",
+          "NFO:NIFTY_25900_2026-12-15_CE",
+          164.95,
+          134.4,
+          "SL",
+          -2054.57,
+          "",
+          65,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
@@ -1190,7 +1202,7 @@
           "tp": 222.25
         }
       ],
-      "opened_trades": 74
+      "opened_trades": 75
     }
   ]
 }

@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-10T07:44:33+00:00",
+  "generated_at": "2026-12-10T07:45:21+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -72173.05,
-    "gross_pnl": -66846.25,
-    "options_charges": 5326.8,
-    "pnl_coverage": 72,
-    "trades": 72,
+    "net_pnl": -74227.62,
+    "gross_pnl": -68832.0,
+    "options_charges": 5395.62,
+    "pnl_coverage": 73,
+    "trades": 73,
     "win_rate": "12%",
     "trades_zero_reason": null
   },
@@ -27,8 +27,8 @@
     },
     {
       "name": "S3_utbot_macd",
-      "pnl": -19324.44,
-      "trades": 8,
+      "pnl": -21379.01,
+      "trades": 9,
       "win": "0%"
     },
     {
@@ -72,18 +72,6 @@
     }
   ],
   "history": [
-    [
-      "11:30",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84400_2026-12-17_PE",
-      638.8,
-      650.15,
-      "TRAIL",
-      149.5,
-      "",
-      20,
-      "CLOSED"
-    ],
     [
       "11:30",
       "S10_st1_approx",
@@ -791,6 +779,18 @@
       "",
       65,
       "CLOSED"
+    ],
+    [
+      "13:15",
+      "S3_utbot_macd",
+      "NFO:NIFTY_25900_2026-12-15_CE",
+      164.95,
+      134.4,
+      "SL",
+      -2054.57,
+      "",
+      65,
+      "CLOSED"
     ]
   ],
   "signals_by_strategy": [],
@@ -810,7 +810,7 @@
     {
       "strategy": "S3_utbot_macd",
       "opens": 0,
-      "closes": 8,
+      "closes": 9,
       "blocked": 0
     },
     {
