@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T06:22:34+00:00",
+  "generated_at": "2026-12-10T06:26:22+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -640,9 +640,18 @@
           "qty": 65,
           "sl": 162.15,
           "tp": 242.15
+        },
+        {
+          "strategy": "S5_sma_rsi",
+          "symbol": "BFO:SENSEX_84300_2026-12-17_PE",
+          "entry": 589.2,
+          "time": "11:55",
+          "qty": 20,
+          "sl": 559.2,
+          "tp": 639.2
         }
       ],
-      "opened_trades": 30
+      "opened_trades": 31
     }
   ]
 }
