@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T05:51:06+00:00",
+  "generated_at": "2026-12-10T05:55:23+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -390,9 +390,18 @@
           "qty": 65,
           "sl": 129.1,
           "tp": 209.1
+        },
+        {
+          "strategy": "S10_st1_approx",
+          "symbol": "NFO:NIFTY_25850_2026-12-15_PE",
+          "entry": 145.85,
+          "time": "11:25",
+          "qty": 65,
+          "sl": 120.85,
+          "tp": 195.85
         }
       ],
-      "opened_trades": 9
+      "opened_trades": 10
     }
   ]
 }
