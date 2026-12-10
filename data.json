@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-10T07:40:13+00:00",
+  "generated_at": "2026-12-10T07:40:18+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -59242.67,
-    "gross_pnl": -54418.75,
-    "options_charges": 4823.92,
-    "pnl_coverage": 65,
-    "trades": 65,
+    "net_pnl": -72173.05,
+    "gross_pnl": -66846.25,
+    "options_charges": 5326.8,
+    "pnl_coverage": 72,
+    "trades": 72,
     "win_rate": "12%",
     "trades_zero_reason": null
   },
@@ -21,14 +21,14 @@
     },
     {
       "name": "S2_supertrend_sma",
-      "pnl": -19348.8,
-      "trades": 15,
+      "pnl": -25942.01,
+      "trades": 18,
       "win": "0%"
     },
     {
       "name": "S3_utbot_macd",
-      "pnl": -12055.02,
-      "trades": 5,
+      "pnl": -19324.44,
+      "trades": 8,
       "win": "0%"
     },
     {
@@ -39,9 +39,9 @@
     },
     {
       "name": "S5_sma_rsi",
-      "pnl": -8091.72,
-      "trades": 20,
-      "win": "10%"
+      "pnl": -7159.47,
+      "trades": 21,
+      "win": "14%"
     }
   ],
   "signals": [],
@@ -61,9 +61,9 @@
     {
       "strategy": "S1_orb",
       "symbol": "NFO:NIFTY_25850_2026-12-15_PE",
-      "entry": 152.35,
-      "sl": 122.35,
-      "tp": 222.35,
+      "entry": 152.25,
+      "sl": 122.25,
+      "tp": 222.25,
       "qty": 65,
       "time": "13:10",
       "status": "OPEN",
@@ -72,90 +72,6 @@
     }
   ],
   "history": [
-    [
-      "11:20",
-      "S10_st1_approx",
-      "BFO:SENSEX_84300_2026-12-17_PE",
-      599.5,
-      571.1,
-      "SL",
-      -641.57,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:20",
-      "S10_st1_approx",
-      "BFO:SENSEX_84300_2026-12-17_PE",
-      599.5,
-      571.1,
-      "SL",
-      -641.57,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:20",
-      "S5_sma_rsi",
-      "BFO:SENSEX_84400_2026-12-17_PE",
-      645.0,
-      611.15,
-      "SL",
-      -752.25,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:30",
-      "S10_st1_approx",
-      "BFO:SENSEX_84300_2026-12-17_PE",
-      595.0,
-      604.1,
-      "TRAIL",
-      107.22,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:30",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84400_2026-12-17_PE",
-      632.85,
-      650.15,
-      "TRAIL",
-      268.55,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:30",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84400_2026-12-17_PE",
-      632.95,
-      650.15,
-      "TRAIL",
-      266.55,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:30",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84400_2026-12-17_PE",
-      638.8,
-      650.15,
-      "TRAIL",
-      149.5,
-      "",
-      20,
-      "CLOSED"
-    ],
     [
       "11:30",
       "S4_buffer_breakout",
@@ -791,6 +707,90 @@
       "",
       65,
       "CLOSED"
+    ],
+    [
+      "13:10",
+      "S2_supertrend_sma",
+      "NFO:NIFTY_25850_2026-12-15_CE",
+      192.15,
+      159.4,
+      "SL",
+      -2202.07,
+      "",
+      65,
+      "CLOSED"
+    ],
+    [
+      "13:10",
+      "S3_utbot_macd",
+      "NFO:NIFTY_25900_2026-12-15_CE",
+      172.35,
+      135.7,
+      "SL",
+      -2451.32,
+      "",
+      65,
+      "CLOSED"
+    ],
+    [
+      "13:10",
+      "S5_sma_rsi",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      572.95,
+      623.35,
+      "TP",
+      932.25,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "13:10",
+      "S2_supertrend_sma",
+      "NFO:NIFTY_25850_2026-12-15_CE",
+      192.15,
+      159.5,
+      "SL",
+      -2195.57,
+      "",
+      65,
+      "CLOSED"
+    ],
+    [
+      "13:10",
+      "S3_utbot_macd",
+      "NFO:NIFTY_25900_2026-12-15_CE",
+      171.65,
+      135.65,
+      "SL",
+      -2409.05,
+      "",
+      65,
+      "CLOSED"
+    ],
+    [
+      "13:10",
+      "S2_supertrend_sma",
+      "NFO:NIFTY_25850_2026-12-15_CE",
+      192.15,
+      159.5,
+      "SL",
+      -2195.57,
+      "",
+      65,
+      "CLOSED"
+    ],
+    [
+      "13:10",
+      "S3_utbot_macd",
+      "NFO:NIFTY_25900_2026-12-15_CE",
+      171.65,
+      135.65,
+      "SL",
+      -2409.05,
+      "",
+      65,
+      "CLOSED"
     ]
   ],
   "signals_by_strategy": [],
@@ -804,13 +804,13 @@
     {
       "strategy": "S2_supertrend_sma",
       "opens": 0,
-      "closes": 15,
+      "closes": 18,
       "blocked": 0
     },
     {
       "strategy": "S3_utbot_macd",
       "opens": 0,
-      "closes": 5,
+      "closes": 8,
       "blocked": 0
     },
     {
@@ -822,7 +822,7 @@
     {
       "strategy": "S5_sma_rsi",
       "opens": 0,
-      "closes": 20,
+      "closes": 21,
       "blocked": 0
     }
   ],

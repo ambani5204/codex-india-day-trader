@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:40:14+00:00",
+  "generated_at": "2026-12-10T07:40:19+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,13 +260,13 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": -63896.06,
-      "trades": 67,
-      "wins": 8,
-      "losses": 59,
+      "net_pnl": -72173.05,
+      "trades": 72,
+      "wins": 9,
+      "losses": 63,
       "win_rate": "12%",
-      "gross_profit": 3060.13,
-      "gross_loss": 66956.19,
+      "gross_profit": 3992.38,
+      "gross_loss": 76165.43,
       "strategies": [
         {
           "name": "S10_st1_approx",
@@ -277,16 +277,16 @@
         },
         {
           "name": "S2_supertrend_sma",
-          "trades": 16,
+          "trades": 18,
           "wins": 0,
-          "pnl": -21550.87,
+          "pnl": -25942.01,
           "win_rate": "0%"
         },
         {
           "name": "S3_utbot_macd",
-          "trades": 6,
+          "trades": 8,
           "wins": 0,
-          "pnl": -14506.34,
+          "pnl": -19324.44,
           "win_rate": "0%"
         },
         {
@@ -298,10 +298,10 @@
         },
         {
           "name": "S5_sma_rsi",
-          "trades": 20,
-          "wins": 2,
-          "pnl": -8091.72,
-          "win_rate": "10%"
+          "trades": 21,
+          "wins": 3,
+          "pnl": -7159.47,
+          "win_rate": "14%"
         }
       ],
       "trades_detail": [
@@ -1108,6 +1108,66 @@
           "",
           65,
           "CLOSED"
+        ],
+        [
+          "13:10",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          572.95,
+          623.35,
+          "TP",
+          932.25,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:10",
+          "S2_supertrend_sma",
+          "NFO:NIFTY_25850_2026-12-15_CE",
+          192.15,
+          159.5,
+          "SL",
+          -2195.57,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "13:10",
+          "S3_utbot_macd",
+          "NFO:NIFTY_25900_2026-12-15_CE",
+          171.65,
+          135.65,
+          "SL",
+          -2409.05,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "13:10",
+          "S2_supertrend_sma",
+          "NFO:NIFTY_25850_2026-12-15_CE",
+          192.15,
+          159.5,
+          "SL",
+          -2195.57,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "13:10",
+          "S3_utbot_macd",
+          "NFO:NIFTY_25900_2026-12-15_CE",
+          171.65,
+          135.65,
+          "SL",
+          -2409.05,
+          "",
+          65,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
@@ -1123,14 +1183,14 @@
         {
           "strategy": "S1_orb",
           "symbol": "NFO:NIFTY_25850_2026-12-15_PE",
-          "entry": 152.35,
+          "entry": 152.25,
           "time": "13:10",
           "qty": 65,
-          "sl": 122.35,
-          "tp": 222.35
+          "sl": 122.25,
+          "tp": 222.25
         }
       ],
-      "opened_trades": 69
+      "opened_trades": 74
     }
   ]
 }
