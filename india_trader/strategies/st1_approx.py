@@ -1,10 +1,10 @@
 """S10 — ST1-approx 1-minute momentum breakout detector.
 
 Reverse-engineered from NextEra ST1 signal history (see nextera-st1-signals.md).
-Best mechanical approximation: EMA 9/21 on 1-min NIFTY, 10-bar breakout,
-20-pt/3-bar impulse, with TWAP filter. Precision ~22-25% vs original ST1
-(which uses additional discretionary filtering), but captures the trigger
-pattern at 63% recall.
+Best mechanical approximation: EMA 5/15 on 1-min NIFTY, 15-bar breakout +
+15-pt/3-bar impulse (both required), with TWAP + EMA-gap filter.
+Precision ~32% / Recall ~55% vs original ST1 (which uses additional
+discretionary filtering). Refined via grid search over Dec 2026 1-min candles.
 
 Operating on 1-MINUTE bars (unlike S1-S9 which use 5-min). The live sidecar
 must feed 1-min candles to this detector.
@@ -21,14 +21,15 @@ from .common import CLOSE, LONG, OPEN, SHORT, SignalEvent, hhmm
 
 NAME = "S10_st1_approx"
 
-# Default parameters from grid search (nextera-st1-signals.md)
-_FAST_EMA = 9
-_SLOW_EMA = 21
-_BREAKOUT_BARS = 10      # highest-high / lowest-low lookback
-_IMPULSE_PTS = 20.0      # minimum move in points
+# Refined parameters from grid search over Dec 2026 1-min candle data
+_FAST_EMA = 5
+_SLOW_EMA = 15
+_BREAKOUT_BARS = 15      # highest-high / lowest-low lookback
+_IMPULSE_PTS = 15.0      # minimum move in points
 _IMPULSE_BARS = 3        # over how many bars
 _COOLDOWN_BARS = 8       # minimum bars between signals
 _USE_TWAP = True         # close must be above/below session TWAP
+_EMA_GAP_MIN = 10.0      # minimum gap between fast/slow EMA (trend strength)
 
 
 def _twap(bars: Sequence, up_to_idx: int) -> float:
@@ -47,6 +48,7 @@ def signals(bars: Sequence,
             impulse_bars: int = _IMPULSE_BARS,
             cooldown_bars: int = _COOLDOWN_BARS,
             use_twap: bool = _USE_TWAP,
+            ema_gap_min: float = _EMA_GAP_MIN,
             max_trades: int = 6,
             window1_start: str = "0925", window1_end: str = "1130",
             window2_start: str = "1355", window2_end: str = "1500",
@@ -107,20 +109,28 @@ def signals(bars: Sequence,
         if i - last_signal_idx < cooldown_bars:
             continue
 
+        # EMA gap filter — trend must be strong enough
+        gap = abs(ema_fast[i] - ema_slow[i])
+        if gap < ema_gap_min:
+            continue
+
         # --- CE (LONG) signal ---
-        # EMA9 > EMA21
         ema_bull = ema_fast[i] > ema_slow[i]
         # Close breaks highest high of prior N bars
         prev_high = max(highs[i - breakout_bars:i])
         breakout_high = closes[i] > prev_high
         # Impulse: close moved up >= impulse_pts in last impulse_bars
         impulse_up = (closes[i] - closes[max(0, i - impulse_bars)]) >= impulse_pts
+        # Close must be above fast EMA
+        close_above_ema = closes[i] > ema_fast[i]
 
         # --- PE (SHORT) signal ---
         ema_bear = ema_fast[i] < ema_slow[i]
         prev_low = min(lows[i - breakout_bars:i])
         breakout_low = closes[i] < prev_low
         impulse_down = (closes[max(0, i - impulse_bars)] - closes[i]) >= impulse_pts
+        # Close must be below fast EMA
+        close_below_ema = closes[i] < ema_fast[i]
 
         # TWAP filter
         if use_twap:
@@ -130,8 +140,10 @@ def signals(bars: Sequence,
         else:
             twap_bull = twap_bear = True
 
-        ce_signal = ema_bull and breakout_high and impulse_up and twap_bull
-        pe_signal = ema_bear and breakout_low and impulse_down and twap_bear
+        ce_signal = (ema_bull and breakout_high and impulse_up
+                     and twap_bull and close_above_ema)
+        pe_signal = (ema_bear and breakout_low and impulse_down
+                     and twap_bear and close_below_ema)
 
         if ce_signal:
             if pos == SHORT:
