@@ -25,7 +25,8 @@ def completed_run_executed_session(repo: str, run_id: int, token: str) -> bool:
         return True
     steps=[s for j in jobs for s in j.get("steps",[]) if s.get("name","").startswith(SESSION_STEPS)]
     # Only explicit skipped steps establish non-execution. Missing/unknown lineage blocks.
-    return not steps or any(s.get("conclusion")!="skipped" for s in steps)
+    # Failed session steps should NOT block retries — the session crashed and never traded.
+    return not steps or any(s.get("conclusion") not in ("skipped", "failure") for s in steps)
 
 def prior_run_blocks_new_session(run: dict, repo: str, token: str) -> bool:
     if run.get("status") != "completed":

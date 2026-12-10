@@ -15,7 +15,7 @@ class CrossRunner(unittest.TestCase):
         for name in g.SESSION_STEPS:
             for state in ("success","failure","cancelled","skipped",None):
                 with patch.object(g,"get_json",return_value={"jobs":[{"steps":[{"name":name,"conclusion":state}]}]}):
-                    self.assertEqual(g.completed_run_executed_session("r",1,"token"),state!="skipped")
+                    self.assertEqual(g.completed_run_executed_session("r",1,"token"),state not in ("skipped","failure"))
         with patch.object(g,"get_json",return_value={"jobs":[{"steps":[]}]}):
             self.assertTrue(g.completed_run_executed_session("r",1,"token"))
     def test_cross_workflow_competitor(self):
