@@ -483,8 +483,10 @@ function renderCoverage(d){
   }
 }
 function renderToday(){
-  const d = _data || {};
-  renderCoverage(d);
+  // Only render current-day data — never show stale yesterday data as "today"
+  const isToday = _data && _data.session_date === todayIST();
+  const d = isToday ? _data : {};
+  renderCoverage(isToday ? _data : {});
   // open positions
   const list = document.getElementById("openPosList");
   const cnt  = document.getElementById("openPosCount");
@@ -942,10 +944,13 @@ function updateSummary(){
   if(_seg==="perf"){
     const k=computeKPIs(daysInRange()); net=k.net; tr=k.trades; win=k.winRate; label="Range · Net P&L";
   } else {
-    const day=(_data||{}).day||{}; net=day.net_pnl||0; tr=day.trades||0; win=day.win_rate||"—";
+    // Only show today's data when session_date matches — never stale yesterday data
+    const isToday = _data && _data.session_date === todayIST();
+    const day = isToday ? ((_data||{}).day||{}) : {};
+    net=day.net_pnl||0; tr=day.trades||0; win=day.win_rate||"—";
   }
   const current=_seg==="today" && _data && _data.session_date===todayIST();
-  const day=(_data||{}).day||{};
+  const day=current ? ((_data||{}).day||{}) : {};
   document.getElementById("todayCharges").style.display=_seg==="today"?"grid":"none";
   const gross=current && Number.isFinite(day.gross_pnl)?day.gross_pnl:null;
   const charges=current && Number.isFinite(day.options_charges)?day.options_charges:null;
@@ -1109,6 +1114,8 @@ async function loadData(){
 }
 document.getElementById("refreshFeed").onclick=()=>{_n=0;loadData();};
 _data=loadCache("today");_archive=loadCache("archive");_hist=loadCache("daily");_fg=loadCache("goal");
+// Clear stale cached data when the date has changed (don't show yesterday as "today")
+if(_data && _data.session_date !== todayIST()){_data=null;storeCache("today",null);}
 function showSegRefresh(){
   if(_seg==="today"){ renderToday(); updateSummary(); }
   else renderPerf();
