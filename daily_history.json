@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T09:34:36+00:00",
+  "generated_at": "2026-12-10T09:35:11+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,13 +260,13 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": 25231.27,
-      "trades": 170,
+      "net_pnl": 20215.65,
+      "trades": 177,
       "wins": 70,
-      "losses": 100,
-      "win_rate": "41%",
+      "losses": 107,
+      "win_rate": "40%",
       "gross_profit": 138281.18,
-      "gross_loss": 113049.91,
+      "gross_loss": 118065.53,
       "strategies": [
         {
           "name": "S10_st1_approx",
@@ -291,9 +291,9 @@
         },
         {
           "name": "S3_utbot_macd",
-          "trades": 18,
+          "trades": 22,
           "wins": 0,
-          "pnl": -23790.81,
+          "pnl": -25513.31,
           "win_rate": "0%"
         },
         {
@@ -319,9 +319,9 @@
         },
         {
           "name": "S8_ema9_ema15_v2",
-          "trades": 9,
+          "trades": 12,
           "wins": 0,
-          "pnl": -11125.66,
+          "pnl": -14418.78,
           "win_rate": "0%"
         }
       ],
@@ -2365,20 +2365,94 @@
           "14:45",
           20,
           "CLOSED"
+        ],
+        [
+          "15:05",
+          "S3_utbot_macd",
+          "NFO:NIFTY_25750_2026-12-15_PE",
+          145.15,
+          138.5,
+          "EOD",
+          -501.59,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S8_ema9_ema15_v2",
+          "NFO:NIFTY_25750_2026-12-15_PE",
+          156.55,
+          138.5,
+          "EOD",
+          -1242.93,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S3_utbot_macd",
+          "NFO:NIFTY_25750_2026-12-15_PE",
+          145.15,
+          138.5,
+          "EOD",
+          -501.59,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S8_ema9_ema15_v2",
+          "NFO:NIFTY_25750_2026-12-15_PE",
+          153.75,
+          138.5,
+          "EOD",
+          -1060.85,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S3_utbot_macd",
+          "NFO:NIFTY_25750_2026-12-15_PE",
+          143.1,
+          138.9,
+          "EOD",
+          -342.29,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S8_ema9_ema15_v2",
+          "NFO:NIFTY_25750_2026-12-15_PE",
+          153.05,
+          138.9,
+          "EOD",
+          -989.34,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S3_utbot_macd",
+          "NFO:NIFTY_25750_2026-12-15_PE",
+          143.1,
+          138.35,
+          "EOD",
+          -377.03,
+          "",
+          65,
+          "CLOSED"
         ]
       ],
-      "unresolved_positions": [
-        {
-          "strategy": "S3_utbot_macd",
-          "symbol": "NFO:NIFTY_25750_2026-12-15_PE",
-          "entry": 142.85,
-          "time": "14:35",
-          "qty": 65,
-          "sl": 112.85,
-          "tp": 192.85
-        }
-      ],
-      "opened_trades": 171
+      "unresolved_positions": [],
+      "opened_trades": 177
     }
   ]
 }
