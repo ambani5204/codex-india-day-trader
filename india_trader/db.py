@@ -12,6 +12,7 @@ Tables:
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import datetime as dt
 import json
 import sqlite3
@@ -115,13 +116,17 @@ class AlgobaniDB:
     Reads are concurrent thanks to WAL.
     """
 
-    def __init__(self, path: Optional[str | Path] = None):
+    def __init__(self, path: Optional[str | Path] = None, *, read_only: bool = False):
         self.path = Path(path) if path else _DB_PATH
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.read_only = read_only
+        if not read_only:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         self._write_lock = threading.Lock()
         self._local = threading.local()
         # Initialize schema on the main connection
         conn = self._conn()
+        if read_only:
+            return
         conn.executescript(SCHEMA)
         # Set schema version
         conn.execute(
@@ -133,9 +138,13 @@ class AlgobaniDB:
     def _conn(self) -> sqlite3.Connection:
         """Per-thread connection with WAL mode."""
         if not hasattr(self._local, "conn") or self._local.conn is None:
-            conn = sqlite3.connect(str(self.path), timeout=30)
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.execute("PRAGMA synchronous=NORMAL")
+            if self.read_only:
+                conn = sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
+                conn.execute("PRAGMA query_only=ON")
+            else:
+                conn = sqlite3.connect(str(self.path), timeout=30)
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("PRAGMA synchronous=NORMAL")
             conn.execute("PRAGMA busy_timeout=5000")
             conn.row_factory = sqlite3.Row
             self._local.conn = conn
@@ -179,6 +188,52 @@ class AlgobaniDB:
             "SELECT * FROM sessions WHERE id=?", (session_id,)
         ).fetchone()
         return dict(row) if row else None
+
+    def startup_blockers(self) -> list[dict]:
+        """Read-only admission evidence; never repair or complete prior sessions."""
+        blockers = []
+        owners = {}
+        for session in self._conn().execute("SELECT id,date,status FROM sessions ORDER BY id"):
+            reason = None
+            if session["status"] != "COMPLETE":
+                reason = "UNFINISHED_SESSION"
+            else:
+                identities = {"OPEN": set(), "CLOSE": set()}
+                contracts = {}
+                for trade in self.get_trades(session["id"]):
+                    action = trade.get("action")
+                    if action not in identities:
+                        continue
+                    try:
+                        extra = json.loads(trade.get("extra") or "{}")
+                        identity = extra.get("trade_id")
+                        if not isinstance(identity, str) or not identity:
+                            raise ValueError()
+                    except (ValueError, TypeError, AttributeError):
+                        reason = "MISSING_TRADE_IDENTITY"
+                        break
+                    if identity in owners and owners[identity] != session["id"]:
+                        reason = "REUSED_TRADE_IDENTITY"
+                        break
+                    owners[identity] = session["id"]
+                    contract = tuple(trade.get(field) for field in ("strategy", "market", "symbol"))
+                    if any(not isinstance(value, str) or not value for value in contract):
+                        reason = "MISSING_CONTRACT_IDENTITY"
+                        break
+                    if identity in contracts and contracts[identity] != contract:
+                        reason = "TRADE_IDENTITY_CONFLICT"
+                        break
+                    contracts[identity] = contract
+                    if identity in identities[action]:
+                        reason = "REPEATED_TRADE_LIFECYCLE"
+                        break
+                    identities[action].add(identity)
+                if reason is None and identities["OPEN"] != identities["CLOSE"]:
+                    reason = "UNMATCHED_TRADE_LIFECYCLE"
+            if reason:
+                blockers.append({"session_id": session["id"], "date": session["date"],
+                                 "status": session["status"], "reason": reason})
+        return blockers
 
     # ---------------------------------------------------------------- candles
     def upsert_candles(self, market: str, bars: list[dict], timeframe: str = "5m"):
@@ -277,69 +332,75 @@ class AlgobaniDB:
         return [dict(r) for r in rows]
 
     # ---------------------------------------------------------------- queries
-    def session_summary(self, session_id: int) -> dict:
-        """Build a summary dict for the monitor feed from DB data."""
-        trades = self.get_trades(session_id)
-        opens = [t for t in trades if t["action"] == "OPEN"]
-        closes = [t for t in trades if t["action"] == "CLOSE"]
-        blocked = [t for t in trades if t["action"] in ("OPEN_BLOCKED", "OPEN_SKIPPED")]
-        pnls = [t["net_pnl"] for t in closes if t["net_pnl"] is not None]
-        wins = [p for p in pnls if p > 0]
-        by_strat = {}
-        for t in closes:
-            s = t["strategy"]
-            by_strat.setdefault(s, []).append(t.get("net_pnl"))
-        strategies = []
-        for strat, ps in sorted(by_strat.items()):
-            good = [x for x in ps if x is not None]
-            w = [x for x in good if x > 0]
-            strategies.append({
-                "name": strat,
-                "pnl": round(sum(good), 2),
-                "trades": len(ps),
-                "win": f"{round(100 * len(w) / len(good))}%" if good else "—",
-            })
+    def _execution_report(self, sessions: list[dict], scope: dict, receipt_events=None, trailing_events=None) -> dict:
+        from india_trader.trade_read_model import project
+        rows, events = [], []
+        for session in sessions:
+            rows.extend(self.get_trades(session["id"]))
+            for event in self.get_events(session["id"], "SL_UPDATE"):
+                try:
+                    data = json.loads(event.get("data") or "{}")
+                    if not isinstance(data, dict):
+                        raise ValueError()
+                except (ValueError, TypeError):
+                    data = {"_conflict": True}
+                events.append({**data, "event": "SUITE_AUDIT", "action": "SL_UPDATE",
+                               "session_id": session["id"], "ts": event["ts"],
+                               "_source_id": f"sqlite-events:{event['id']}"})
+        if receipt_events is not None:
+            from india_trader.trade_read_model import link_receipts
+            rows = link_receipts(rows, receipt_events)
+        known_ids = set()
+        for row in rows:
+            try:
+                extra = json.loads(row.get("extra") or "{}")
+                if not isinstance(extra, dict):
+                    raise ValueError()
+            except (ValueError, TypeError):
+                extra = {"_conflict": True}
+            metadata = {key: extra[key] for key in
+                        ("trade_id", "engine_instance_id", "entry_time", "signal_id", "event_sequence", "identity_source", "receipt_digest", "_conflict")
+                        if key in extra}
+            if isinstance(metadata.get("trade_id"), str) and metadata["trade_id"].strip():
+                known_ids.add(metadata["trade_id"])
+            elif metadata.get("trade_id") is not None:
+                metadata["trade_id"] = None
+                metadata["_conflict"] = True
+            events.append({**row, **metadata, "event": "SUITE_AUDIT",
+                           "_source_id": f"sqlite-trades:{row['id']}"})
+        for index, event in enumerate(trailing_events or []):
+            if event.get("trade_id") not in known_ids:
+                continue
+            if event.get("type") == "SL_UPDATE" or (event.get("event") == "SUITE_AUDIT" and event.get("action") == "SL_UPDATE"):
+                events.append({**event, "event": "SUITE_AUDIT", "action": "SL_UPDATE",
+                               "_source_id": event.get("_source_id", f"trailing-evidence:{index}")})
+        return project(events, sessions, scope, len(events))
 
-        # Open positions
-        open_positions = []
-        for t in opens:
-            # Check if this position was closed
-            sym = t.get("symbol", "")
-            is_closed = any(
-                c.get("symbol") == sym and c.get("strategy") == t.get("strategy")
-                for c in closes
-            )
-            if not is_closed:
-                open_positions.append({
-                    "strategy": t["strategy"],
-                    "symbol": sym,
-                    "entry": t.get("entry_premium"),
-                    "sl": t.get("sl"),
-                    "tp": t.get("tp"),
-                    "qty": t.get("qty"),
-                    "time": t.get("ts", "")[:16],
-                    "status": "OPEN",
-                })
+    @contextmanager
+    def _report_snapshot(self):
+        """All report queries see one consistent SQLite snapshot."""
+        conn = self._conn()
+        own_transaction = not conn.in_transaction
+        if own_transaction:
+            conn.execute("BEGIN")
+        try:
+            yield
+        finally:
+            if own_transaction:
+                conn.rollback()
 
-        session = self.get_session(session_id)
-        return {
-            "session_date": session["date"] if session else "",
-            "status": session["status"] if session else "NO_SESSION",
-            "source": "LIVE",
-            "day": {
-                "net_pnl": round(sum(pnls), 2) if pnls else 0,
-                "trades": len(closes),
-                "win_rate": f"{round(100 * len(wins) / len(pnls))}%" if pnls else "—",
-            },
-            "strategies": strategies,
-            "open_positions": open_positions,
-            "history": [
-                [
-                    t.get("ts", "")[:16], t["strategy"], t.get("symbol", ""),
-                    t.get("entry_premium"), t.get("exit_premium"),
-                    t.get("exit_type", ""), round(t["net_pnl"], 2) if t["net_pnl"] else None,
-                    t.get("signal_time", ""), t.get("qty"), "CLOSED",
-                ]
-                for t in closes[-60:]
-            ],
-        }
+    def session_summary(self, session_id: int, *, receipt_events=None, trailing_events=None) -> dict:
+        """Read-only identity-aware projection; no heuristic trade merging."""
+        with self._report_snapshot():
+            session = self.get_session(session_id)
+            return self._execution_report([session] if session else [],
+                                          {"kind": "SESSION", "date": session["date"] if session else None,
+                                           "session_ids": [session_id] if session else []}, receipt_events, trailing_events)
+
+    def day_summary(self, day: str, *, receipt_events=None, trailing_events=None) -> dict:
+        dt.date.fromisoformat(day)
+        with self._report_snapshot():
+            sessions = [dict(row) for row in self._conn().execute(
+                "SELECT * FROM sessions WHERE date=? ORDER BY id", (day,))]
+            return self._execution_report(sessions, {"kind": "DAY", "date": day,
+                                                   "session_ids": [row["id"] for row in sessions]}, receipt_events, trailing_events)

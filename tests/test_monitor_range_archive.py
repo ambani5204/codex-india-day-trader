@@ -22,7 +22,7 @@ class Archive(unittest.TestCase):
     def test_range_archive_merge(self):
         src=(ROOT/"mobile/www/index.html").read_text()
         h=src.split("function allDays(){",1)[1].split("\nfunction earliestDay",1)[0]
-        js='function allDays(){'+h+"""
+        js='const TradeReport=require('+json.dumps(str(ROOT/'mobile/www/trade-report.js'))+'); function allDays(){'+h+"""
 const assert=require('node:assert/strict');
 const old={date:'2026-12-03',trades:2,net_pnl:-581.32,strategies:[{trades:2}],trades_detail:[[1],[2]]};
 let _fg={sessions:[{date:old.date,trades:2,net_pnl:-581.32},{date:'2026-12-02',trades:1,net_pnl:20}]};

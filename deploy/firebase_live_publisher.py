@@ -8,6 +8,7 @@ import time
 
 from india_trader.core import IST
 from deploy.monitor_feed import _pnl_components
+from deploy.journal_identity import reduce_events
 
 ROOT = Path(__file__).resolve().parents[1]
 JOURNALS = ROOT / "trader" / "paper_upstox"
@@ -60,6 +61,7 @@ def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> di
             elif event.get("event") == "SESSION_START" and event.get("session") == "strategy_suite":
                 # Include session start for status detection
                 records.append(event)
+    records = reduce_events(records)
     rejected = [e for e in records if e.get("event") in ("ENTRY_REJECTED", "SIGNAL_REJECTED", "STRUCTURE_REJECTED", "ENTRY_BLOCKED")]
     errors = [e for e in records if e.get("event") in ("MARKET_DATA_ERROR", "UNRESOLVED_POSITION")]
     fills = [e for e in records if e.get("event") in ("PAPER_BUY_FILLED", "PAPER_SPREAD_OPEN")]
@@ -104,6 +106,7 @@ def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> di
         index_plan = contract.get("index_stop_plan") or {}
         cost = _pnl_components(e)
         trade_ledger.append({
+            "trade_id": e.get("trade_id"),
             "time": str(e.get("timestamp") or ""),
             "entry_time": str(e.get("buy_time") or ""),
             "symbol": str(e.get("symbol") or ""),
@@ -116,7 +119,7 @@ def snapshot(market: str, state: str, run_id: str, day: str | None = None) -> di
             "options_charges": cost[1] if cost is not None else None,
             "net_pnl": e.get("net_pnl"),
             "exit_reason": str(e.get("reason") or ""),
-            "entry_strategy": str(entry_signal.get("reason") or ""),
+            "entry_strategy": str(e.get("strategy") or entry_signal.get("reason") or ""),
             "signal_time": signal_time,
             "entry_explanation_available": bool(entry_signal and selection),
             "index_spot_at_decision": index_plan.get("index_spot"),

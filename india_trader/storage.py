@@ -153,7 +153,7 @@ def period_report(period='day', value=None, database=DEFAULT_DB):
     else:
         dt.date.fromisoformat(value+'-01')
         where='substr(day,1,7)=?'
-    with _connect(database) as db:
+    with closing(_connect(database)) as db, db:
         sessions=db.execute('SELECT market,status,COUNT(*) FROM sessions WHERE '+where+' GROUP BY market,status',
                             (value,)).fetchall()
         records=db.execute('SELECT day,market,gross_pnl,fees,net_pnl FROM trades WHERE '+where+' ORDER BY closed_at',

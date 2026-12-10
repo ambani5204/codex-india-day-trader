@@ -10,6 +10,7 @@ on:
     paths:
       - "mobile/www/**"
       - "mobile/android-template/**"
+      - "deploy/prepare_monitor_apk.py"
       - ".github/workflows/build-apk.yml"
 
 jobs:
@@ -22,6 +23,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Gate paper report and history loading
+        run: |
+          set -euo pipefail
+          test -s mobile/www/index.html
+          test -s mobile/www/trade-report.js
+          test -s mobile/www/vendor/xlsx.full.min.js
+          test -s mobile/android-template/MainActivity.java
+          test -s mobile/android-template/ReportSaver.java
+          node --test tests/test_issue157_app_report.cjs tests/test_issue157_history_loading.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -38,24 +48,43 @@ jobs:
           npx --yes cap init "Algobani Monitor" com.algobani.monitor --web-dir www
           npx --yes cap add android
           cp android-template/*.java android/app/src/main/java/com/algobani/monitor/
+          python3 ../deploy/prepare_monitor_apk.py prepare android
           cd android
           ./gradlew --no-daemon assembleDebug
       - name: Rename APK
         run: |
           cp mobile/android/app/build/outputs/apk/debug/app-debug.apk \
              algobani-monitor-debug.apk
+      - name: Verify packaged assets, native classes and signature
+        run: |
+          set -euo pipefail
+          python3 deploy/prepare_monitor_apk.py check-apk algobani-monitor-debug.apk --web-dir mobile/www
+          sha256sum algobani-monitor-debug.apk | tee algobani-monitor-debug.apk.sha256
+          APKSIGNER="$(command -v apksigner || true)"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [ -z "$APKSIGNER" ] && [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT/build-tools" ]; then
+            APKSIGNER="$(find "$SDK_ROOT/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)"
+          fi
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose --print-certs algobani-monitor-debug.apk
+          else
+            echo "::warning::apksigner unavailable; signing certificate verification remains unverified"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: algobani-monitor-apk
-          path: algobani-monitor-debug.apk
+          path: |
+            algobani-monitor-debug.apk
+            algobani-monitor-debug.apk.sha256
           if-no-files-found: error
       - name: Publish immutable versioned APK release (keep previous builds)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="monitor-apk-${GITHUB_SHA::12}-${GITHUB_RUN_ID}"
-          gh release create "$TAG" algobani-monitor-debug.apk \
+          TAG="monitor-apk-${GITHUB_SHA::12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" algobani-monitor-debug.apk algobani-monitor-debug.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --title "Algobani Monitor (paper) ${GITHUB_SHA::12}" \
-            --notes "Debug, sideloadable, paper-only. Built $(date -u +%FT%TZ) from commit ${GITHUB_SHA}. Previous APK versions remain available in Releases. No live orders." 
+            --notes "Version 2026.12.10.157 (2026121001). Debug, sideloadable, paper-only. In-place update compatibility requires the installed certificate to match; it is not promised. Built $(date -u +%FT%TZ) from commit ${GITHUB_SHA}. Previous APK versions remain available in Releases. No live orders."

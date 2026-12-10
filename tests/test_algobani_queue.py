@@ -3,6 +3,8 @@
 import json
 import multiprocessing as mp
 import os
+import shlex
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -22,6 +24,28 @@ class Clock:
 
 
 def _alive(pid):
+    if os.name == "nt":
+        # Only PIDs created by this test's synthetic worker reach this helper.
+        import ctypes
+        from ctypes import wintypes as w
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+        kernel.OpenProcess.restype = w.HANDLE
+        kernel.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
+        kernel.WaitForSingleObject.restype = w.DWORD
+        kernel.CloseHandle.argtypes = [w.HANDLE]
+        handle = kernel.OpenProcess(0x100000, False, pid)
+        if not handle:
+            if ctypes.get_last_error() == 87:
+                return False
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            result = kernel.WaitForSingleObject(handle, 0)
+            if result not in (0, 258):
+                raise ctypes.WinError(ctypes.get_last_error())
+            return result == 258
+        finally:
+            kernel.CloseHandle(handle)
     try:
         with open(f"/proc/{pid}/stat") as fh:
             return fh.read().split()[2] != "Z"
@@ -322,12 +346,15 @@ class DispatcherTests(Base):
         db = str(Path(self.tmp.name) / "cli.sqlite")
         dispatch.main(["add", "--db", db, "--id", "C1", "--title", "c1"])
         dispatch.main(["add", "--db", db, "--id", "C2", "--title", "c2", "--dep", "C1"])
-        dispatch.main(["run", "--db", db, "--worker-cmd", " ".join(cmd), "--lease", "30"])
+        dispatch.main(["run", "--db", db, "--worker-cmd",
+                       subprocess.list2cmdline(cmd) if os.name == "nt" else shlex.join(cmd), "--lease", "30"])
         dispatch.main(["recover", "--db", db])
         dispatch.main(["status", "--db", db])
         q = TaskQueue(db)
-        self.assertEqual(q.counts()["done"], 2)
-        q.close()
+        try:
+            self.assertEqual(q.counts()["done"], 2)
+        finally:
+            q.close()
 
     def test_no_trading_or_network_imports(self):
         for name in ("algobani_queue.py", "algobani_dispatch.py"):

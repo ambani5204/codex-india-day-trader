@@ -2,38 +2,28 @@
 Do not publish raw journals. Use the previously approved paper trade row schema.
 """
 import datetime as dt
+import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 from deploy.private_journal_sync import call, DEST
 from deploy.private_journal_restore import restore
 from deploy.daily_history import day_record
-from deploy.strategy_journal_archive import KINDS, PHASES, restore_sidecars, ROOT as SIDECAR_ROOT
+from deploy.monitor_feed import _REPORT_METADATA
+from deploy.strategy_journal_archive import restore_sidecars, ROOT as SIDECAR_ROOT
+from deploy.reporting_sources import DEFAULT_JOURNAL_DIRS, report_directories
 from india_trader.core import IST
 
-# Map sidecar archive kind names to their live directory names.
-_SIDECAR_DIR = {"suite": "strategy_suite_live", "three": "three_candle_live",
-                "ema915": "ema9_ema15_live", "ema9fib": "ema9_v2_live"}
-_ALL_JOURNAL_DIRS = ["trader/paper_upstox", "trader/strategy_suite_live",
-                     "trader/three_candle_live", "trader/ema9_ema15_live",
-                     "trader/ema9_v2_live"]
-
-
-def _copy_sidecar_to_live(date: str):
-    """Copy restored sidecar journals from strategy_report_archive to flat dirs."""
-    for phase in PHASES:
-        for kind, folder in _SIDECAR_DIR.items():
-            src = SIDECAR_ROOT / date / phase / (kind + ".jsonl")
-            if not src.is_file():
-                continue
-            dst_dir = Path("trader") / folder
-            dst_dir.mkdir(parents=True, exist_ok=True)
-            dst = dst_dir / (date + ".jsonl")
-            if not dst.exists():
-                dst.write_bytes(src.read_bytes())
+_ALL_JOURNAL_DIRS = DEFAULT_JOURNAL_DIRS
 
 
 def archive(token, today=None):
+    with tempfile.TemporaryDirectory(prefix="monitor-history-phases-") as stage:
+        return _archive(token, today, Path(stage))
+
+
+def _archive(token, today, stage):
     repo = call("/repos/" + DEST, token)
     if repo.get("private") is not True or repo.get("full_name","").lower()!=DEST.lower():
         raise RuntimeError("Private archive not verified")
@@ -49,15 +39,30 @@ def archive(token, today=None):
         except ValueError: continue
         if parsed>=today: continue
         if restore(day=date,token=token):
-            # Also restore and copy sidecar journals so strategy-suite trades
-            # appear in the archive.
+            # Restore sidecars separately; never flatten competing phases into live files.
+            restore_incomplete = False
             try:
                 restore_sidecars(date, token, call, DEST)
-                _copy_sidecar_to_live(date)
             except Exception:
-                pass  # sidecar journals are best-effort
-            journal_dirs = [d for d in _ALL_JOURNAL_DIRS if Path(d).exists()]
-            row=day_record(journal_dirs or "trader/paper_upstox", date)
+                # Preserve readable evidence, but never claim complete source coverage.
+                # Exception text can contain private request details; do not publish it.
+                restore_incomplete = True
+            journal_dirs = report_directories(stage_root=stage, archive_root=SIDECAR_ROOT,
+                                               journal_dirs=_ALL_JOURNAL_DIRS, dates=[date])
+            row=day_record(journal_dirs, date)
+            if restore_incomplete:
+                reconciliation = row.setdefault("reconciliation", {})
+                reconciliation["reasons"] = sorted(set(reconciliation.get("reasons", []))
+                                                     | {"SOURCE_RESTORE_INCOMPLETE"})
+                if reconciliation.get("status") != "CONFLICT":
+                    reconciliation["status"] = "REQUIRED"
+                row["report_status"] = "RECOVERY_REQUIRED"
+                if "report_digest" in row:
+                    fields = (*_REPORT_METADATA, "report_events", "report_day",
+                              "report_status", "report_source_status")
+                    metadata = {key: row[key] for key in fields if key != "report_digest" and key in row}
+                    row["report_digest"] = hashlib.sha256(json.dumps(
+                        metadata, sort_keys=True, default=str).encode()).hexdigest()
             if row["trades"]!=len(row["trades_detail"]):
                 raise RuntimeError("Trade count mismatch: "+date)
             days.append(row)

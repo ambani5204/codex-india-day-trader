@@ -19,10 +19,12 @@ Monitor JSON schema (v1):
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import math
 from pathlib import Path
 from typing import Iterable
+from deploy.journal_identity import phase, reduce_events
 
 CLOSED_EVENTS = {"PAPER_TRADE_CLOSED", "OPTION_PAPER_CLOSED"}
 OPEN_EVENTS = {"PAPER_BUY_FILLED", "OPTION_PAPER_OPENED"}
@@ -45,9 +47,31 @@ def _first(d: dict, keys, default=None):
 def _pnl(d: dict):
     v = _first(d, PNL_FIELDS)
     try:
-        return float(v)
-    except (TypeError, ValueError):
+        result = float(v)
+        return result if not isinstance(v, bool) and math.isfinite(result) else None
+    except (TypeError, ValueError, OverflowError):
         return None
+
+
+def _has_nonfinite(value):
+    if type(value) is float:
+        return not math.isfinite(value)
+    if isinstance(value, dict):
+        return any(_has_nonfinite(v) for v in value.values())
+    if isinstance(value, (list, tuple)):
+        return any(_has_nonfinite(v) for v in value)
+    return False
+
+
+def _finite_json(value):
+    """Return JSON-safe values without changing original evidence or inventing zero."""
+    if type(value) is float and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {k: _finite_json(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_finite_json(v) for v in value]
+    return value
 
 
 def _pnl_components(e: dict):
@@ -65,23 +89,107 @@ def _pnl_components(e: dict):
     return values
 
 
-def _iter_events(paths: Iterable[Path]):
+# Only execution evidence needed by the pure projection may survive in feeds.
+_REPORT_FIELDS = frozenset("""event action trade_id session session_id engine_instance_id
+strategy underlying market symbol mode side timestamp ts time buy_time entry_time open_time
+signal_id event_sequence buy_price entry_premium entry_price price avg_price sell_price
+exit_premium exit_price quantity qty net_pnl net_pnl_inr Total total gross_pnl
+options_charges reason exit_type sl stop stop_price tp target target_price
+old_sl new_sl identity_source receipt_digest _conflict _source_numeric_invalid _source_id""".split())
+_REPORT_METADATA = ("report_schema_version", "report_revision", "report_scope",
+                    "trade_records", "reconciliation", "report_digest", "summary_basis")
+
+
+def report_events(events):
+    """Copy scalar allowlisted execution evidence; never publish raw journal blobs."""
+    result = []
+    for original in events:
+        if not isinstance(original, dict) or phase(original) not in ("OPEN", "CLOSE", "SL_UPDATE"):
+            continue
+        row = {key: value for key, value in original.items() if key in _REPORT_FIELDS
+               and (value is None or type(value) in (str, int, float, bool))}
+        fee = original.get("fees")
+        if type(fee) in (int, float) or (fee is None and "fees" in original):
+            row["fees"] = fee
+        elif isinstance(fee, dict) and "total" in fee and (fee["total"] is None or type(fee["total"]) in (int, float)):
+            row["fees"] = {"total": fee["total"]}
+        if _has_nonfinite(row):
+            row = _finite_json(row)
+            row.update(_conflict=True, _source_numeric_invalid=True)
+        result.append(row)
+    return result
+
+
+def execution_metadata(events, date, status="RUNNING", source_exists=True, source_errors=False,
+                       source_reasons=()):
+    """Pure journal projection: no DB construction, connections or writes."""
+    from india_trader.trade_read_model import project
+    safe = report_events(events)
+    session_ids = sorted({row["session_id"] for row in safe
+                          if type(row.get("session_id")) is int})
+    sessions = ([{"id": sid, "status": status} for sid in session_ids]
+                if session_ids else [{"status": status}] if source_exists else [])
+    report = project(safe, sessions,
+                     {"kind": "DAY", "date": date, "session_ids": session_ids}, len(safe))
+    numeric_invalid = _has_nonfinite(report) or any(row.get("_source_numeric_invalid") for row in safe)
+    report = _finite_json(report)
+    metadata = {key: report[key] for key in _REPORT_METADATA}
+    metadata.update(report_events=safe, report_day=report["day"], report_status=report["status"],
+                    report_source_status=status)
+    warnings = {reason for reason in source_reasons if isinstance(reason, str)}
+    if source_errors or numeric_invalid:
+        warnings.add("INVALID_SOURCE_RECORDS")
+    if numeric_invalid:
+        warnings.add("NONFINITE_SOURCE_VALUES")
+    if safe and any(type(row.get("session_id")) is not int for row in safe):
+        warnings.add("SESSION_COVERAGE_UNCONFIRMED")
+    if warnings:
+        rec = metadata["reconciliation"]
+        rec["reasons"] = sorted(set(rec["reasons"]) | warnings)
+        if rec["status"] != "CONFLICT":
+            rec["status"] = "REQUIRED"
+        metadata["report_status"] = "RECOVERY_REQUIRED" if source_exists else "NO_SESSION"
+    # Include warnings and retained evidence in the metadata integrity digest.
+    metadata["report_digest"] = hashlib.sha256(json.dumps(
+        {k: v for k, v in metadata.items() if k != "report_digest"},
+        sort_keys=True, default=str).encode()).hexdigest()
+    return metadata
+
+
+def _iter_events(paths: Iterable[Path], errors=None, ledger=False):
     for p in paths:
         try:
             lines = p.read_text(encoding="utf-8").splitlines()
-        except OSError:
+        except (OSError, UnicodeError):
+            if errors is not None:
+                errors.append("UNREADABLE_SOURCE")
             continue
-        for line in lines:
+        for index, line in enumerate(lines):
             try:
                 e = json.loads(line)
             except (ValueError, TypeError):
+                if errors is not None:
+                    errors.append("INVALID_SOURCE_RECORD")
                 continue
+            if ledger and isinstance(e, dict) and e.get("type") in ("OPEN", "CLOSE", "SL_UPDATE"):
+                if e["type"] != "SL_UPDATE":
+                    continue  # companion fills never supply financial values
+                e.update(event="SUITE_AUDIT", action="SL_UPDATE")
             if isinstance(e, dict) and e.get("event"):
+                if _has_nonfinite(e) and errors is not None:
+                    errors.append("NONFINITE_SOURCE_VALUES")
+                # Distinguish directories and rewrites; publish digests only.
+                content = hashlib.sha256(line.encode()).hexdigest()
+                source = f"{p.resolve()}:{index}:{content}"
+                e["_source_id"] = "journal:" + hashlib.sha256(source.encode()).hexdigest()
                 yield e
+            elif errors is not None:
+                errors.append("INVALID_SOURCE_RECORD")
 
 
 def build(journal_dir: str | list[str], session_date: str | None = None,
-          public: bool = False, all_trade_history: bool = False) -> dict:
+          public: bool = False, all_trade_history: bool = False,
+          report_evidence_paths: Iterable[str | Path] | None = None) -> dict:
     # Accept a single dir (str) or multiple dirs (list of str).
     dirs = [journal_dir] if isinstance(journal_dir, str) else list(journal_dir)
     session_date = session_date or (dt.date.today().isoformat())
@@ -98,7 +206,14 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         for p in sorted(d.glob("*.jsonl")):
             if p.name.startswith(session_date):
                 paths.append(p)
-    events = list(_iter_events(paths))
+    source_errors = []
+    raw_events = list(_iter_events(paths, source_errors))
+    try:
+        events = reduce_events(raw_events)
+    except (ValueError, TypeError):
+        # Keep the legacy view available; canonical metadata quarantines conflicts.
+        events = raw_events
+        source_errors.append("CONFLICTING_SOURCE_RECORDS")
 
     components = []
     closed = []          # (time, strategy, symbol, entry, exit, reason, pnl)
@@ -125,6 +240,10 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         if name == "legacy":
             return "Legacy CE/PE worker"
         return name
+    def position_key(e, sess):
+        return (str(e.get("trade_id")),) if e.get("trade_id") else (
+            sess, str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?")),
+            e.get("symbol", ""))
     for e in events:
         ev = e.get("event")
         sess = e.get("session") or "default"
@@ -145,8 +264,8 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         if ev in OPEN_EVENTS:
             sym = e.get("symbol", "")
             strat = str(e.get("strategy") or last_signal_strat_by_session.get(sess, "?"))
-            open_positions[(sess, sym)] = {
-                "strategy": strat, "symbol": sym,
+            open_positions[position_key(e, sess)] = {
+                "strategy": strat, "symbol": sym, "trade_id": e.get("trade_id"),
                 "entry": _first(e, ENTRY_PX_FIELDS, ""),
                 "sl": _first(e, ("stop", "sl", "stop_price"), ""),
                 "tp": _first(e, ("target", "tp", "target_price"), ""),
@@ -157,21 +276,30 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         if ev == "SUITE_AUDIT" and e.get("action") == "OPEN":
             sym = e.get("symbol", "")
             strat = str(e.get("strategy", "?"))
-            open_positions[(sess, sym)] = {
-                "strategy": strat, "symbol": sym,
+            open_positions[position_key(e, sess)] = {
+                "strategy": strat, "symbol": sym, "trade_id": e.get("trade_id"),
                 "entry": _first(e, ENTRY_PX_FIELDS, ""),
                 "sl": _first(e, ("sl", "stop"), ""), "tp": _first(e, ("tp", "target"), ""),
                 "qty": _first(e, ("qty", "quantity"), ""),
                 "time": _short_time(_first(e, ("ts", "timestamp"), "")),
                 "status": "OPEN", "ltp": None, "unrealized_pnl": None,
             }
+        if ev == "SUITE_AUDIT" and e.get("action") == "SL_UPDATE":
+            position = open_positions.get(position_key(e, sess))
+            stop = e.get("new_sl")
+            if position is not None and type(stop) in (int, float) and math.isfinite(stop):
+                previous = position.get("sl")
+                if previous in (None, "") or stop >= float(previous):
+                    position["sl"] = stop
+                    position["trail_armed"] = True
+                    position["stop_updated_at"] = e.get("timestamp")
         # Remove from open when closed
         if ev in CLOSED_EVENTS:
             sym = e.get("symbol", "")
-            open_positions.pop((sess, sym), None)
+            open_positions.pop(position_key(e, sess), None)
         if ev == "SUITE_AUDIT" and e.get("action") == "CLOSE":
             sym = e.get("symbol", "")
-            open_positions.pop((sess, sym), None)
+            open_positions.pop(position_key(e, sess), None)
         # --- End open position tracking ---
         if ev in CLOSED_EVENTS or (ev == "SUITE_AUDIT" and e.get("action") == "CLOSE"):
             components.append(_pnl_components(e))
@@ -183,7 +311,7 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
             closed.append((_short_time(e.get("ts", "")), strat, e.get("symbol", ""),
                            _first(e, ENTRY_PX_FIELDS, ""), _first(e, EXIT_PX_FIELDS, ""),
                            e.get("exit_type", e.get("reason", "")), p,
-                           _short_time(_first(e, ("signal_time", "entry_time"), "")),
+                           _short_time(_first(e, ("entry_time", "buy_time", "signal_time"), "")),
                            _first(e, ("qty", "quantity"), "")))
             by_strat.setdefault(strat, []).append(p)
         elif ev in CLOSED_EVENTS:
@@ -206,7 +334,7 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         elif ev == "QUOTE_SNAPSHOT":
             sym = e.get("symbol", "")
             ltp = _first(e, ("last", "ltp", "bid"), None)
-            if sym and isinstance(ltp, (int, float)) and ltp > 0:
+            if sym and type(ltp) in (int, float) and math.isfinite(ltp) and ltp > 0:
                 quote_marks[sym] = ltp   # keep latest (events are chronological)
 
     # Merge the latest live mark into each open position -> live price + P&L.
@@ -224,78 +352,6 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         if isinstance(ltp, (int, float)) and isinstance(entry, (int, float)) and isinstance(qty, (int, float)):
             pos["ltp"] = round(ltp, 2)
             pos["unrealized_pnl"] = round((ltp - entry) * qty, 2)
-
-    # ── Merge REVERSE-chained trades ──────────────────────────────
-    # When a strategy CLOSEs with exit_type=REVERSE it immediately
-    # flips direction. The REVERSE close + the next close on the same
-    # (strategy, underlying) form one logical "trade group."  We chain
-    # consecutive REVERSE exits and merge them with the final non-REVERSE
-    # close so the history shows one consolidated row per position cycle:
-    #   entry = first leg's entry, exit = last leg's exit,
-    #   pnl = sum of all legs, exit_type = final leg's exit type.
-    # closed tuple: (exit_time, strat, symbol, entry_px, exit_px,
-    #                exit_type, pnl, entry_time, qty)
-    def _underlying(sym: str) -> str:
-        """NFO:NIFTY_25950_2026-12-15_CE → NIFTY, BFO:SENSEX_84500_... → SENSEX"""
-        s = sym.split(":")[-1] if ":" in sym else sym
-        return s.split("_")[0] if "_" in s else s
-
-    # Build a dict of pending REVERSE closes keyed by (strategy, underlying).
-    # Walk in order: when we see a REVERSE, stash it. When the next trade
-    # for that (strategy, underlying) closes, merge the chain.
-    pending_reverses: dict[tuple, list] = {}  # key → [legs]
-    merged_closed: list = []
-    for row in closed:
-        key = (row[1], _underlying(row[2]))
-        exit_type = str(row[5]).upper()
-        if exit_type == "REVERSE":
-            pending_reverses.setdefault(key, []).append(row)
-        else:
-            prev = pending_reverses.pop(key, None)
-            if prev:
-                # Merge: REVERSE leg(s) + this final close
-                chain = prev + [row]
-                first = chain[0]
-                last = chain[-1]
-                total_pnl = sum(c[6] for c in chain if c[6] is not None)
-                total_pnl = round(total_pnl, 2) if any(c[6] is not None for c in chain) else None
-                merged_closed.append((
-                    last[0], first[1], last[2], first[3], last[4],
-                    f"{last[5]}({len(chain)})",  # e.g. SL(2)
-                    total_pnl, first[7], first[8],
-                ))
-            else:
-                merged_closed.append(row)
-    # Flush any trailing REVERSE closes that never got a final close
-    for legs in pending_reverses.values():
-        merged_closed.extend(legs)
-    # Sort by exit_time for consistent ordering
-    merged_closed.sort(key=lambda r: r[0])
-    closed = merged_closed
-    # Rebuild by_strat from merged trades so strategy stats are consistent
-    by_strat.clear()
-    for c in closed:
-        strat = c[1]
-        by_strat.setdefault(strat, []).append(c[6])
-
-    # ── Deduplicate closed trades ──────────────────────────────────
-    # When journals are restored from overlapping phase archives
-    # (morning + full) or the trading engine writes duplicate events,
-    # exact-duplicate trade rows can appear. Remove them.
-    seen_trades: set[tuple] = set()
-    deduped: list = []
-    for row in closed:
-        key = tuple(str(x) for x in row)
-        if key not in seen_trades:
-            seen_trades.add(key)
-            deduped.append(row)
-    if len(deduped) < len(closed):
-        closed = deduped
-        # Rebuild by_strat after dedup
-        by_strat.clear()
-        for c in closed:
-            strat = c[1]
-            by_strat.setdefault(strat, []).append(c[6])
 
     pnls = [c[6] for c in closed if c[6] is not None]
     wins = [p for p in pnls if p > 0]
@@ -316,6 +372,9 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         status = "COMPLETE"
     elif events:
         status = "RUNNING"
+    if status == "COMPLETE" and (open_positions or
+            events[last_summary_idx].get("status") == "RECOVERY_REQUIRED"):
+        status = "RECOVERY_REQUIRED"
     # Diagnostic when a COMPLETE session produced zero trades. Honest short
     # reason the UI can show, so 0-trade days don't look like "app is broken".
     zero_reason = None
@@ -383,6 +442,19 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
             for s, r in sorted(order_counts.items())
         ],
     }
+    canonical_events = list(raw_events)
+    known_ids = {e["trade_id"] for e in report_events(raw_events)
+                 if isinstance(e.get("trade_id"), str) and e["trade_id"].strip()}
+    if report_evidence_paths is not None:
+        for evidence in _iter_events([Path(p) for p in report_evidence_paths], source_errors, ledger=True):
+            identity = evidence.get("trade_id")
+            if phase(evidence) == "SL_UPDATE" and isinstance(identity, str) and identity in known_ids:
+                canonical_events.append({key: value for key, value in evidence.items() if key in {
+                    "event", "action", "trade_id", "session", "session_id", "engine_instance_id",
+                    "strategy", "underlying", "market", "symbol", "mode", "side", "timestamp", "ts",
+                    "time", "event_sequence", "old_sl", "new_sl", "_source_id", "_conflict"}})
+    out.update(execution_metadata(canonical_events, session_date, status,
+                                  source_exists=bool(raw_events), source_errors=bool(source_errors)))
     if public:
         # Public feed: per-trade PAPER detail (history + open positions) is
         # published for the monitor app's Trades view, per owner decision
@@ -392,7 +464,7 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         # The raw per-signal log stays out (noise); strategy-level counts remain.
         out["signals"] = []
         out["detail_private"] = False
-    return out
+    return _finite_json(out)
 
 
 def _short_time(ts: str) -> str:

@@ -1,6 +1,8 @@
 """Overnight phone schedule tests: any start time, no duplicate same-day sessions."""
 import datetime as dt
 import unittest
+from unittest.mock import patch
+from deploy import termux_runner
 from india_trader.core import IST
 from deploy.termux_runner import next_session
 
@@ -45,6 +47,14 @@ class OvernightScheduleTests(unittest.TestCase):
         st,market=next_session(at(2026,11,12,15,10))
         self.assertEqual(st,at(2026,11,13,9,15))
         self.assertEqual(market,'NIFTY')
+
+
+    def test_windows_runtime_refuses_before_config_or_process_changes(self):
+        with patch.object(termux_runner.os, "name", "nt"), \
+             patch.object(termux_runner, "ensure_paper_config") as config:
+            with self.assertRaises(RuntimeError):
+                termux_runner.main()
+            config.assert_not_called()
 
 
 if __name__=='__main__':

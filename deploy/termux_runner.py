@@ -6,7 +6,6 @@ The phone must remain powered and Android must allow Termux in background.
 from __future__ import annotations
 
 import datetime as dt
-import fcntl
 import json
 import os
 import subprocess
@@ -138,6 +137,9 @@ def run_session(day: dt.date, market: str):
 
 
 def main():
+    if os.name == "nt":
+        raise RuntimeError("Termux scheduler requires POSIX; use the laptop session runner")
+    import fcntl
     os.chdir(ROOT)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     ensure_paper_config()

@@ -21,5 +21,5 @@ class ThreeCandleIntegrationTests(unittest.TestCase):
         self.assertEqual(status,"INCOMPLETE")
         self.assertIsNone(trade)
     def test_live_journal_isolated(self):
-        self.assertEqual(str(OUT),"trader/three_candle_live")
+        self.assertEqual(OUT.as_posix(),"trader/three_candle_live")
 if __name__=="__main__":unittest.main()

@@ -13,6 +13,7 @@ PAPER ONLY — reports what the journals contain, never invents trades or prices
 from __future__ import annotations
 
 import datetime as dt
+import json
 import os
 import signal
 import subprocess
@@ -22,6 +23,7 @@ import time
 from pathlib import Path
 
 from india_trader.core import IST
+from deploy.daily_history import validate_history
 
 STOP = False
 INTERVAL = 300  # 5 minutes
@@ -77,7 +79,7 @@ def _fetch_existing_history_from_kv() -> Optional[Path]:
             })
             resp = urllib.request.urlopen(req, timeout=15)
             data = resp.read()
-            if len(data) > 10:
+            if validate_history(json.loads(data)):
                 tmp = Path(tempfile.mktemp(suffix=".json", prefix="kv-hist-"))
                 tmp.write_bytes(data)
                 return tmp
@@ -93,7 +95,7 @@ def _fetch_existing_history_from_kv() -> Optional[Path]:
         })
         resp = urllib.request.urlopen(req, timeout=15)
         data = resp.read()
-        if len(data) > 10:
+        if validate_history(json.loads(data)):
             tmp = Path(tempfile.mktemp(suffix=".json", prefix="worker-hist-"))
             tmp.write_bytes(data)
             return tmp
@@ -120,15 +122,11 @@ def _merge_archive_into_existing(existing_path: Optional[Path],
             "User-Agent": "algobani-publisher",
         })
         resp = urllib.request.urlopen(req, timeout=15)
-        archive = json.loads(resp.read())
-        archive_days = {d["date"]: d for d in archive.get("days", [])
-                        if d.get("trades", 0) > 0}
+        archive = validate_history(json.loads(resp.read()))
+        archive_days = {d["date"]: d for d in archive["days"]}
         if not archive_days:
             return
-        try:
-            existing = json.loads(existing_path.read_text())
-        except Exception:
-            existing = {"days": []}
+        existing = validate_history(json.loads(existing_path.read_text(encoding="utf-8")))
         existing_dates = {d["date"] for d in existing.get("days", [])}
         for date, rec in sorted(archive_days.items()):
             if date not in existing_dates:
@@ -137,7 +135,7 @@ def _merge_archive_into_existing(existing_path: Optional[Path],
                                   key=lambda d: d.get("date", ""))
         existing_path.write_text(json.dumps(existing, indent=2))
     except Exception as exc:
-        print(f"[mid-session-publisher] archive merge: {exc}", flush=True)
+        raise ValueError("HISTORY_ARCHIVE_MERGE_FAILED: publication blocked") from exc
 
 
 def request_stop(*_args):
@@ -193,22 +191,13 @@ def publish_once(session_date: str, token: str, repo: str):
     # Single database: daily_history.json in KV is the one source of truth.
     # Fetch from KV first, merge archived_history for backward compat,
     # then merge today's journal data.
-    hist_data = None
-    try:
-        from deploy.daily_history import build_history
-        # Fetch existing daily_history from KV (primary) or Worker endpoint
-        existing_hist = _fetch_existing_history_from_kv()
-        # If KV had nothing, create a seed file
-        if existing_hist is None:
-            _tmp = Path(tempfile.mktemp(suffix=".json", prefix="seed-hist-"))
-            _tmp.write_text('{"days":[]}')
-            existing_hist = _tmp
-        # Merge archived_history days (backward compat — ensures old archive
-        # days are folded into the single database)
-        _merge_archive_into_existing(existing_hist, repo, token)
-        hist_data = build_history(journal_dirs, existing_path=existing_hist)
-    except Exception:
-        pass
+    from deploy.daily_history import build_history
+    existing_hist = _fetch_existing_history_from_kv()
+    if existing_hist is None:
+        raise RuntimeError("HISTORY_UNAVAILABLE: publication blocked; prior feeds retained")
+    validate_history(json.loads(existing_hist.read_text(encoding="utf-8")))
+    _merge_archive_into_existing(existing_hist, repo, token)
+    hist_data = build_history(journal_dirs, existing_path=existing_hist)
 
     # Write feeds to a temp dir
     feed_dir = Path(tempfile.mkdtemp(prefix="monitor-feed-"))
