@@ -3,13 +3,19 @@ main = "src/index.js"
 compatibility_date = "2024-09-23"
 account_id = "db56da96ef02ad9ad82c5922d98cee50"
 
-# KV namespace for storing monitor feed data (data.json, goal_check.json, etc.)
+# Existing nonfinancial control keys only; financial reads/writes use D1.
 [[kv_namespaces]]
 binding = "MONITOR_DATA"
 id = "8fa3d9bebdaa4d83b05ed53f6862d2be"
 
 [vars]
 ENVIRONMENT = "production"
+
+[[d1_databases]]
+binding = "PAPER_DB"
+database_name = "algobani-paper-staging"
+database_id = "e5ca82e2-500b-4808-973d-4c6e5ee3d5c0"
+migrations_dir = "migrations"
 
 # Custom domain — set after first deploy
 # route = { pattern = "api.algobani.com/*", zone_name = "algobani.com" }

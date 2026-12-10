@@ -1,17 +1,19 @@
 /**
  * Algobani Monitor API — Cloudflare Worker
  *
- * Serves the public-aggregate monitor feed data from KV storage.
+ * Serves recorded PAPER execution data exclusively from D1.
  * Endpoints:
  *   GET /feed/:name   — returns a feed file (data.json, goal_check.json, etc.)
- *   PUT /feed/:name   — upserts a feed file (requires AUTH_TOKEN header)
+ *   POST /api/engine/events — immutable authenticated PAPER event ingestion
  *   GET /health       — health check
  *
- * Data is written by the publish-monitor-data GitHub Actions workflow via
- * the Cloudflare API (KV put), and read by the monitor app.
+ * Imported inferred identities remain unqualified. KV is used only for
+ * existing nonfinancial control requests, never as a trade-data fallback.
  *
- * PAPER ONLY — this serves aggregate paper-trading data, never real orders.
+ * PAPER ONLY — recorded paper executions, never real orders.
  */
+
+import {ingest,feed as d1Feed,PaperError} from './paper.js';
 
 const ALLOWED_FEEDS = new Set([
   'data.json',
@@ -25,7 +27,7 @@ const ALLOWED_FEEDS = new Set([
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Auth-Token',
   'Access-Control-Max-Age': '86400',
 };
@@ -61,12 +63,20 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
+    if (path === '/api/engine/events') {
+      if(request.method!=='POST')return jsonResponse({error:'method not allowed'},405);
+      try{return jsonResponse(await ingest(request,env));}
+      catch(error){return jsonResponse({ok:false,persisted:false,error:error instanceof PaperError?error.message:'D1_UNAVAILABLE'},error instanceof PaperError?error.status:503);}
+    }
+
     // Health check
     if (path === '/health' || path === '/') {
       return jsonResponse({
         status: 'ok',
         service: 'algobani-monitor-api',
         paper_only: true,
+        trade_source: 'CLOUDFLARE_D1',
+        d1_binding_configured: Boolean(env.PAPER_DB),
         timestamp: new Date().toISOString(),
       });
     }
@@ -80,50 +90,25 @@ export default {
         return jsonResponse({ error: 'unknown feed', allowed: [...ALLOWED_FEEDS] }, 404);
       }
 
-      // GET — read feed from KV
+      // GET — consistent D1 read; no KV/GitHub fallback.
       if (request.method === 'GET') {
-        const value = await env.MONITOR_DATA.get(feedName);
-        if (value === null) {
-          return jsonResponse({ error: 'no data yet', feed: feedName }, 404);
-        }
-        const contentType = feedName.endsWith('.md') ? 'text/markdown' : 'application/json';
-        return textResponse(value, 200, contentType);
+        try{return jsonResponse(await d1Feed(feedName,url,env),200,{'Cache-Control':'no-store'});}
+        catch(error){return jsonResponse({error:error instanceof PaperError?error.message:'D1_UNAVAILABLE',source:'CLOUDFLARE_D1',paper_only:true},error instanceof PaperError?error.status:503,{'Cache-Control':'no-store'});}
       }
 
-      // PUT — write feed to KV (authenticated)
+      // Financial feed replacement is disabled; ingest immutable engine events.
       if (request.method === 'PUT') {
-        const authToken = request.headers.get('X-Auth-Token') || request.headers.get('Authorization');
-        if (!env.AUTH_TOKEN || authToken !== `Bearer ${env.AUTH_TOKEN}`) {
-          return jsonResponse({ error: 'unauthorized' }, 401);
-        }
-
-        const body = await request.text();
-        if (!body || body.length < 2) {
-          return jsonResponse({ error: 'empty body' }, 400);
-        }
-
-        // Store with metadata for cache-busting
-        await env.MONITOR_DATA.put(feedName, body, {
-          metadata: {
-            updated_at: new Date().toISOString(),
-            size: body.length,
-          },
-        });
-
-        return jsonResponse({
-          ok: true,
-          feed: feedName,
-          size: body.length,
-          updated_at: new Date().toISOString(),
-        });
+        return jsonResponse({error:'D1_AUTHORITATIVE_USE_ENGINE_EVENTS'},405);
       }
     }
 
     // ---- Per-trade manual exit requests ----
     // PUT /exit/:strategy/:symbol — monitor app requests a manual close
-    // No auth required: this is paper-only, and the running session validates.
+    // Separate control authorization; no credential belongs in a public APK.
     const exitPut = path.match(/^\/exit\/([^/]+)\/(.+)$/);
     if (exitPut && request.method === 'PUT') {
+      if(!env.AUTH_TOKEN)return jsonResponse({error:'CONTROL_AUTH_NOT_CONFIGURED'},503);
+      if(request.headers.get('Authorization')!==`Bearer ${env.AUTH_TOKEN}`)return jsonResponse({error:'unauthorized'},401);
       const strategy = decodeURIComponent(exitPut[1]);
       const symbol = decodeURIComponent(exitPut[2]);
       const key = `exit_request:${strategy}:${symbol}`;
@@ -156,6 +141,8 @@ export default {
     // DELETE /exit/:key — paper engine clears a processed exit request
     const exitDel = path.match(/^\/exit\/(.+)$/);
     if (exitDel && request.method === 'DELETE') {
+      if(!env.AUTH_TOKEN)return jsonResponse({error:'CONTROL_AUTH_NOT_CONFIGURED'},503);
+      if(request.headers.get('Authorization')!==`Bearer ${env.AUTH_TOKEN}`)return jsonResponse({error:'unauthorized'},401);
       const key = decodeURIComponent(exitDel[1]);
       if (!key.startsWith('exit_request:')) {
         return jsonResponse({ error: 'invalid key' }, 400);
