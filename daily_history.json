@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T08:37:55+00:00",
+  "generated_at": "2026-12-10T08:41:53+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,20 +260,20 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": -19687.66,
-      "trades": 125,
-      "wins": 52,
+      "net_pnl": 18731.39,
+      "trades": 134,
+      "wins": 61,
       "losses": 73,
-      "win_rate": "42%",
-      "gross_profit": 79011.83,
+      "win_rate": "46%",
+      "gross_profit": 117430.88,
       "gross_loss": 98699.49,
       "strategies": [
         {
           "name": "S10_st1_approx",
-          "trades": 16,
-          "wins": 2,
-          "pnl": -17289.04,
-          "win_rate": "12%"
+          "trades": 17,
+          "wins": 3,
+          "pnl": -13591.59,
+          "win_rate": "18%"
         },
         {
           "name": "S1_orb",
@@ -298,10 +298,10 @@
         },
         {
           "name": "S4_buffer_breakout",
-          "trades": 10,
-          "wins": 5,
-          "pnl": 1418.32,
-          "win_rate": "50%"
+          "trades": 18,
+          "wins": 13,
+          "pnl": 36139.92,
+          "win_rate": "72%"
         },
         {
           "name": "S5_sma_rsi",
@@ -1818,18 +1818,117 @@
           "",
           20,
           "CLOSED"
+        ],
+        [
+          "14:10",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_25900_2026-12-15_PE",
+          159.1,
+          227.65,
+          "TP",
+          4375.52,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "14:10",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_25900_2026-12-15_PE",
+          158.45,
+          227.65,
+          "TP",
+          4417.79,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "14:10",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_25900_2026-12-15_PE",
+          158.65,
+          227.65,
+          "TP",
+          4404.79,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "14:10",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_25900_2026-12-15_PE",
+          159.1,
+          227.65,
+          "TP",
+          4375.52,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "14:10",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_25900_2026-12-15_PE",
+          159.1,
+          227.65,
+          "TP",
+          4375.52,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "14:10",
+          "S10_st1_approx",
+          "NFO:NIFTY_25850_2026-12-15_PE",
+          139.2,
+          197.25,
+          "TP",
+          3697.45,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "14:10",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_25900_2026-12-15_PE",
+          159.1,
+          227.2,
+          "TP",
+          4346.28,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "14:10",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_25900_2026-12-15_PE",
+          159.1,
+          224.85,
+          "TP",
+          4193.6,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "14:10",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_25900_2026-12-15_PE",
+          159.1,
+          225.45,
+          "TP",
+          4232.58,
+          "",
+          65,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
-        {
-          "strategy": "S1_orb",
-          "symbol": "NFO:NIFTY_25850_2026-12-15_PE",
-          "entry": 152.25,
-          "time": "13:10",
-          "qty": 65,
-          "sl": 122.25,
-          "tp": 222.25
-        },
         {
           "strategy": "S4_buffer_breakout",
           "symbol": "BFO:SENSEX_84000_2026-12-17_PE",
@@ -1840,7 +1939,7 @@
           "tp": 660.6
         }
       ],
-      "opened_trades": 127
+      "opened_trades": 135
     }
   ]
 }
