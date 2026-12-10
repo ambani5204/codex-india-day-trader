@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T05:40:45+00:00",
+  "generated_at": "2026-12-10T05:45:03+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,15 +260,55 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": 0,
-      "trades": 0,
+      "net_pnl": -350.84,
+      "trades": 2,
       "wins": 0,
-      "losses": 0,
-      "win_rate": "\u2014",
+      "losses": 2,
+      "win_rate": "0%",
       "gross_profit": 0.0,
-      "gross_loss": 0.0,
-      "strategies": [],
-      "trades_detail": [],
+      "gross_loss": 350.84,
+      "strategies": [
+        {
+          "name": "S10_st1_approx",
+          "trades": 1,
+          "wins": 0,
+          "pnl": -193.55,
+          "win_rate": "0%"
+        },
+        {
+          "name": "S5_sma_rsi",
+          "trades": 1,
+          "wins": 0,
+          "pnl": -157.29,
+          "win_rate": "0%"
+        }
+      ],
+      "trades_detail": [
+        [
+          "11:15",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84400_2026-12-17_PE",
+          632.85,
+          628.8,
+          "TRAIL",
+          -157.29,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:15",
+          "S10_st1_approx",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          588.0,
+          582.0,
+          "TRAIL",
+          -193.55,
+          "",
+          20,
+          "CLOSED"
+        ]
+      ],
       "unresolved_positions": [
         {
           "strategy": "S5_sma_rsi",
@@ -278,24 +318,6 @@
           "qty": 65,
           "sl": 129.1,
           "tp": 209.1
-        },
-        {
-          "strategy": "S5_sma_rsi",
-          "symbol": "BFO:SENSEX_84400_2026-12-17_PE",
-          "entry": 645.0,
-          "time": "11:00",
-          "qty": 20,
-          "sl": 615.0,
-          "tp": 695.0
-        },
-        {
-          "strategy": "S10_st1_approx",
-          "symbol": "BFO:SENSEX_84300_2026-12-17_PE",
-          "entry": 599.5,
-          "time": "11:00",
-          "qty": 20,
-          "sl": 574.5,
-          "tp": 649.5
         }
       ],
       "opened_trades": 3
