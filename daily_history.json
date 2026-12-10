@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:25:09+00:00",
+  "generated_at": "2026-12-10T07:25:12+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -936,11 +936,11 @@
         {
           "strategy": "S7_reversal_v1",
           "symbol": "NFO:NIFTY_25850_2026-12-15_CE",
-          "entry": 173.15,
+          "entry": 173.05,
           "time": "12:55",
           "qty": 65,
-          "sl": 143.15,
-          "tp": 233.15
+          "sl": 143.05,
+          "tp": 233.05
         },
         {
           "strategy": "S3_utbot_macd",
