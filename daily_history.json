@@ -1,16 +1,23 @@
 {
-  "generated_at": "2026-12-10T04:18:44+00:00",
+  "generated_at": "2026-12-10T04:44:18+00:00",
   "days": [
     {
       "date": "2026-12-09",
-      "net_pnl": -2343.45,
-      "trades": 14,
+      "net_pnl": -4862.47,
+      "trades": 16,
       "wins": 6,
-      "losses": 8,
-      "win_rate": "43%",
+      "losses": 10,
+      "win_rate": "38%",
       "gross_profit": 8522.42,
-      "gross_loss": 10865.87,
+      "gross_loss": 13384.89,
       "strategies": [
+        {
+          "name": "S10_st1_approx",
+          "trades": 1,
+          "wins": 0,
+          "pnl": -1259.51,
+          "win_rate": "0%"
+        },
         {
           "name": "S1_orb",
           "trades": 2,
@@ -20,9 +27,9 @@
         },
         {
           "name": "S2_supertrend_sma",
-          "trades": 3,
+          "trades": 4,
           "wins": 0,
-          "pnl": -1590.36,
+          "pnl": -2849.87,
           "win_rate": "0%"
         },
         {
@@ -222,10 +229,34 @@
           "",
           65,
           "CLOSED"
+        ],
+        [
+          "15:05",
+          "S2_supertrend_sma",
+          "NFO:NIFTY_25950_2026-12-15_CE",
+          227.75,
+          209.6,
+          "EOD",
+          -1259.51,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S10_st1_approx",
+          "NFO:NIFTY_25950_2026-12-15_CE",
+          227.75,
+          209.6,
+          "EOD",
+          -1259.51,
+          "",
+          65,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [],
-      "opened_trades": 14
+      "opened_trades": 16
     }
   ]
 }
