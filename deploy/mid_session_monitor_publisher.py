@@ -56,6 +56,47 @@ def _push_to_cloudflare_kv(feed_dir: Path):
                   flush=True)
 
 
+def _merge_archive_into_existing(existing_path: Optional[Path],
+                                  repo: str, token: str):
+    """Merge archived_history.json days into existing daily_history.json so
+    old days appear in the calendar even when their journal files are gone.
+    Modifies the file at existing_path in-place. If existing_path is None,
+    creates a new temp file and returns its path (but we can't return here,
+    so caller must handle None)."""
+    import urllib.request
+    import urllib.error
+    if existing_path is None:
+        return
+    try:
+        url = (f"https://raw.githubusercontent.com/{repo}/"
+               f"monitor-data/archived_history.json")
+        req = urllib.request.Request(url, headers={
+            "Authorization": f"token {token}",
+            "User-Agent": "algobani-publisher",
+        })
+        resp = urllib.request.urlopen(req, timeout=15)
+        archive = json.loads(resp.read())
+        archive_days = {d["date"]: d for d in archive.get("days", [])
+                        if d.get("trades", 0) > 0}
+        if not archive_days:
+            return
+        # Read existing
+        try:
+            existing = json.loads(existing_path.read_text())
+        except Exception:
+            existing = {"days": []}
+        existing_dates = {d["date"] for d in existing.get("days", [])}
+        # Add archive days that aren't already in existing
+        for date, rec in sorted(archive_days.items()):
+            if date not in existing_dates:
+                existing.setdefault("days", []).append(rec)
+        existing["days"] = sorted(existing.get("days", []),
+                                  key=lambda d: d.get("date", ""))
+        existing_path.write_text(json.dumps(existing, indent=2))
+    except Exception as exc:
+        print(f"[mid-session-publisher] archive merge: {exc}", flush=True)
+
+
 def _fetch_existing_history(repo: str, token: str) -> Optional[Path]:
     """Download current daily_history.json from monitor-data branch to a temp file.
     Returns the temp path, or None on failure. Used by build_history() so old
@@ -151,12 +192,22 @@ def publish_once(session_date: str, token: str, repo: str):
         pass
 
     # Also build the per-day performance archive (date-range KPIs).
-    # Pass existing daily_history.json so old days are NEVER lost (append-only).
+    # Merge BOTH daily_history.json AND archived_history.json so old days
+    # are never lost — the archive has days that the daily_history may lack.
     hist_data = None
     try:
         from deploy.daily_history import build_history
-        # Try to fetch existing history from monitor-data branch first
+        # Fetch existing daily_history from monitor-data branch
         existing_hist = _fetch_existing_history(repo, token)
+        # If daily_history was empty/missing, create a temp file so the
+        # archive merge has somewhere to write
+        if existing_hist is None:
+            _tmp = Path(tempfile.mktemp(suffix=".json", prefix="seed-hist-"))
+            _tmp.write_text('{"days":[]}')
+            existing_hist = _tmp
+        # Merge archived_history days into existing so all past days
+        # appear in the calendar even when their journal files are gone
+        _merge_archive_into_existing(existing_hist, repo, token)
         hist_data = build_history(journal_dirs, existing_path=existing_hist)
     except Exception:
         pass
