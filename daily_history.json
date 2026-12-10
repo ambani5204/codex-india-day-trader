@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:51:13+00:00",
+  "generated_at": "2026-12-10T07:55:07+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,12 +260,12 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": -74227.62,
-      "trades": 73,
-      "wins": 9,
+      "net_pnl": -72687.07,
+      "trades": 77,
+      "wins": 13,
       "losses": 64,
-      "win_rate": "12%",
-      "gross_profit": 3992.38,
+      "win_rate": "17%",
+      "gross_profit": 5532.93,
       "gross_loss": 78220.0,
       "strategies": [
         {
@@ -298,10 +298,10 @@
         },
         {
           "name": "S5_sma_rsi",
-          "trades": 21,
-          "wins": 3,
-          "pnl": -7159.47,
-          "win_rate": "14%"
+          "trades": 25,
+          "wins": 7,
+          "pnl": -5618.92,
+          "win_rate": "28%"
         }
       ],
       "trades_detail": [
@@ -1180,6 +1180,54 @@
           "",
           65,
           "CLOSED"
+        ],
+        [
+          "13:25",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          593.0,
+          615.65,
+          "TRAIL",
+          378.15,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:25",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          594.3,
+          616.15,
+          "TRAIL",
+          362.13,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:25",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          592.75,
+          617.1,
+          "TRAIL",
+          411.14,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:25",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          593.85,
+          617.1,
+          "TRAIL",
+          389.13,
+          "",
+          20,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
@@ -1211,7 +1259,7 @@
           "tp": 655.9
         }
       ],
-      "opened_trades": 76
+      "opened_trades": 80
     }
   ]
 }

@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-10T07:51:12+00:00",
+  "generated_at": "2026-12-10T07:55:06+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -74227.62,
-    "gross_pnl": -68832.0,
-    "options_charges": 5395.62,
-    "pnl_coverage": 73,
-    "trades": 73,
-    "win_rate": "12%",
+    "net_pnl": -72687.07,
+    "gross_pnl": -66990.0,
+    "options_charges": 5697.07,
+    "pnl_coverage": 77,
+    "trades": 77,
+    "win_rate": "17%",
     "trades_zero_reason": null
   },
   "strategies": [
@@ -39,9 +39,9 @@
     },
     {
       "name": "S5_sma_rsi",
-      "pnl": -7159.47,
-      "trades": 21,
-      "win": "14%"
+      "pnl": -5618.92,
+      "trades": 25,
+      "win": "28%"
     }
   ],
   "signals": [],
@@ -84,54 +84,6 @@
     }
   ],
   "history": [
-    [
-      "11:30",
-      "S10_st1_approx",
-      "BFO:SENSEX_84300_2026-12-17_PE",
-      593.45,
-      601.4,
-      "TRAIL",
-      84.25,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:35",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84400_2026-12-17_PE",
-      638.8,
-      627.75,
-      "TRAIL",
-      -297.33,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:35",
-      "S5_sma_rsi",
-      "BFO:SENSEX_84400_2026-12-17_PE",
-      638.8,
-      627.75,
-      "TRAIL",
-      -297.33,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "11:35",
-      "S5_sma_rsi",
-      "BFO:SENSEX_84400_2026-12-17_PE",
-      645.0,
-      629.2,
-      "TRAIL",
-      -392.39,
-      "",
-      20,
-      "CLOSED"
-    ],
     [
       "11:35",
       "S5_sma_rsi",
@@ -803,6 +755,54 @@
       "",
       65,
       "CLOSED"
+    ],
+    [
+      "13:25",
+      "S5_sma_rsi",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      593.0,
+      615.65,
+      "TRAIL",
+      378.15,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "13:25",
+      "S5_sma_rsi",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      594.3,
+      616.15,
+      "TRAIL",
+      362.13,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "13:25",
+      "S5_sma_rsi",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      592.75,
+      617.1,
+      "TRAIL",
+      411.14,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "13:25",
+      "S5_sma_rsi",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      593.85,
+      617.1,
+      "TRAIL",
+      389.13,
+      "",
+      20,
+      "CLOSED"
     ]
   ],
   "signals_by_strategy": [],
@@ -834,7 +834,7 @@
     {
       "strategy": "S5_sma_rsi",
       "opens": 0,
-      "closes": 21,
+      "closes": 25,
       "blocked": 0
     }
   ],
