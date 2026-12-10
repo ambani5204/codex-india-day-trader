@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:25:12+00:00",
+  "generated_at": "2026-12-10T07:25:22+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
@@ -55,9 +55,9 @@
     {
       "strategy": "S7_reversal_v1",
       "symbol": "NFO:NIFTY_25850_2026-12-15_CE",
-      "entry": 173.15,
-      "sl": 143.15,
-      "tp": 233.15,
+      "entry": 173.4,
+      "sl": 143.4,
+      "tp": 233.4,
       "qty": 65,
       "time": "12:55",
       "status": "OPEN",
