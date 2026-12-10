@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T06:17:18+00:00",
+  "generated_at": "2026-12-10T06:21:06+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,13 +260,13 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": -5604.07,
-      "trades": 22,
+      "net_pnl": -8598.93,
+      "trades": 26,
       "wins": 6,
-      "losses": 16,
-      "win_rate": "27%",
+      "losses": 20,
+      "win_rate": "23%",
       "gross_profit": 1025.57,
-      "gross_loss": 6629.64,
+      "gross_loss": 9624.5,
       "strategies": [
         {
           "name": "S10_st1_approx",
@@ -277,10 +277,10 @@
         },
         {
           "name": "S4_buffer_breakout",
-          "trades": 5,
+          "trades": 9,
           "wins": 4,
-          "pnl": 536.77,
-          "win_rate": "80%"
+          "pnl": -2458.09,
+          "win_rate": "44%"
         },
         {
           "name": "S5_sma_rsi",
@@ -554,6 +554,54 @@
           "",
           20,
           "CLOSED"
+        ],
+        [
+          "11:50",
+          "S4_buffer_breakout",
+          "BFO:SENSEX_84400_2026-12-17_PE",
+          641.9,
+          609.0,
+          "SL",
+          -733.21,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:50",
+          "S4_buffer_breakout",
+          "BFO:SENSEX_84400_2026-12-17_PE",
+          641.9,
+          609.0,
+          "SL",
+          -733.21,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:50",
+          "S4_buffer_breakout",
+          "BFO:SENSEX_84400_2026-12-17_PE",
+          641.9,
+          609.0,
+          "SL",
+          -733.21,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:50",
+          "S4_buffer_breakout",
+          "BFO:SENSEX_84400_2026-12-17_PE",
+          645.0,
+          609.0,
+          "SL",
+          -795.23,
+          "",
+          20,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
@@ -583,9 +631,18 @@
           "qty": 20,
           "sl": 727.85,
           "tp": 807.85
+        },
+        {
+          "strategy": "S2_supertrend_sma",
+          "symbol": "NFO:NIFTY_25850_2026-12-15_CE",
+          "entry": 192.15,
+          "time": "11:50",
+          "qty": 65,
+          "sl": 162.15,
+          "tp": 242.15
         }
       ],
-      "opened_trades": 25
+      "opened_trades": 30
     }
   ]
 }

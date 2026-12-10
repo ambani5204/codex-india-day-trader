@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-10T06:17:18+00:00",
+  "generated_at": "2026-12-10T06:21:04+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -5604.07,
-    "gross_pnl": -3941.0,
-    "options_charges": 1663.07,
-    "pnl_coverage": 22,
-    "trades": 22,
-    "win_rate": "27%",
+    "net_pnl": -8598.93,
+    "gross_pnl": -6635.0,
+    "options_charges": 1963.93,
+    "pnl_coverage": 26,
+    "trades": 26,
+    "win_rate": "23%",
     "trades_zero_reason": null
   },
   "strategies": [
@@ -21,9 +21,9 @@
     },
     {
       "name": "S4_buffer_breakout",
-      "pnl": 536.77,
-      "trades": 5,
-      "win": "80%"
+      "pnl": -2458.09,
+      "trades": 9,
+      "win": "44%"
     },
     {
       "name": "S5_sma_rsi",
@@ -66,6 +66,18 @@
       "tp": 807.85,
       "qty": 20,
       "time": "11:45",
+      "status": "OPEN",
+      "ltp": null,
+      "unrealized_pnl": null
+    },
+    {
+      "strategy": "S2_supertrend_sma",
+      "symbol": "NFO:NIFTY_25850_2026-12-15_CE",
+      "entry": 192.15,
+      "sl": 162.15,
+      "tp": 242.15,
+      "qty": 65,
+      "time": "11:50",
       "status": "OPEN",
       "ltp": null,
       "unrealized_pnl": null
@@ -335,6 +347,54 @@
       "",
       20,
       "CLOSED"
+    ],
+    [
+      "11:50",
+      "S4_buffer_breakout",
+      "BFO:SENSEX_84400_2026-12-17_PE",
+      641.9,
+      609.0,
+      "SL",
+      -733.21,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "11:50",
+      "S4_buffer_breakout",
+      "BFO:SENSEX_84400_2026-12-17_PE",
+      641.9,
+      609.0,
+      "SL",
+      -733.21,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "11:50",
+      "S4_buffer_breakout",
+      "BFO:SENSEX_84400_2026-12-17_PE",
+      641.9,
+      609.0,
+      "SL",
+      -733.21,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "11:50",
+      "S4_buffer_breakout",
+      "BFO:SENSEX_84400_2026-12-17_PE",
+      645.0,
+      609.0,
+      "SL",
+      -795.23,
+      "",
+      20,
+      "CLOSED"
     ]
   ],
   "signals_by_strategy": [],
@@ -348,7 +408,7 @@
     {
       "strategy": "S4_buffer_breakout",
       "opens": 0,
-      "closes": 5,
+      "closes": 9,
       "blocked": 0
     },
     {
