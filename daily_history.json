@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T05:29:17+00:00",
+  "generated_at": "2026-12-10T05:30:21+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -257,6 +257,48 @@
       ],
       "unresolved_positions": [],
       "opened_trades": 16
+    },
+    {
+      "date": "2026-12-10",
+      "net_pnl": 0,
+      "trades": 0,
+      "wins": 0,
+      "losses": 0,
+      "win_rate": "\u2014",
+      "gross_profit": 0.0,
+      "gross_loss": 0.0,
+      "strategies": [],
+      "trades_detail": [],
+      "unresolved_positions": [
+        {
+          "strategy": "S5_sma_rsi",
+          "symbol": "NFO:NIFTY_25900_2026-12-15_PE",
+          "entry": 159.1,
+          "time": "11:00",
+          "qty": 65,
+          "sl": 129.1,
+          "tp": 209.1
+        },
+        {
+          "strategy": "S5_sma_rsi",
+          "symbol": "BFO:SENSEX_84400_2026-12-17_PE",
+          "entry": 645.0,
+          "time": "11:00",
+          "qty": 20,
+          "sl": 615.0,
+          "tp": 695.0
+        },
+        {
+          "strategy": "S10_st1_approx",
+          "symbol": "BFO:SENSEX_84300_2026-12-17_PE",
+          "entry": 599.5,
+          "time": "11:00",
+          "qty": 20,
+          "sl": 574.5,
+          "tp": 649.5
+        }
+      ],
+      "opened_trades": 3
     }
   ]
 }
