@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T08:43:09+00:00",
+  "generated_at": "2026-12-10T08:47:00+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
@@ -66,6 +66,18 @@
       "tp": 660.6,
       "qty": 20,
       "time": "14:00",
+      "status": "OPEN",
+      "ltp": null,
+      "unrealized_pnl": null
+    },
+    {
+      "strategy": "S8_ema9_ema15_v2",
+      "symbol": "NFO:NIFTY_25750_2026-12-15_PE",
+      "entry": 152.7,
+      "sl": 122.69999999999999,
+      "tp": 212.7,
+      "qty": 65,
+      "time": "14:15",
       "status": "OPEN",
       "ltp": null,
       "unrealized_pnl": null
