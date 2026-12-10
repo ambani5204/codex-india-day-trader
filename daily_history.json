@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T09:03:59+00:00",
+  "generated_at": "2026-12-10T09:07:39+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -2261,16 +2261,25 @@
       ],
       "unresolved_positions": [
         {
-          "strategy": "S8_ema9_ema15_v2",
+          "strategy": "S3_utbot_macd",
           "symbol": "NFO:NIFTY_25750_2026-12-15_PE",
-          "entry": 152.7,
-          "time": "14:15",
+          "entry": 142.85,
+          "time": "14:35",
           "qty": 65,
-          "sl": 122.69999999999999,
-          "tp": 212.7
+          "sl": 112.85,
+          "tp": 192.85
+        },
+        {
+          "strategy": "S3_utbot_macd",
+          "symbol": "BFO:SENSEX_83900_2026-12-17_PE",
+          "entry": 578.95,
+          "time": "14:35",
+          "qty": 20,
+          "sl": 548.95,
+          "tp": 628.95
         }
       ],
-      "opened_trades": 162
+      "opened_trades": 163
     }
   ]
 }
