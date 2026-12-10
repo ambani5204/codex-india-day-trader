@@ -278,6 +278,25 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
         strat = c[1]
         by_strat.setdefault(strat, []).append(c[6])
 
+    # ── Deduplicate closed trades ──────────────────────────────────
+    # When journals are restored from overlapping phase archives
+    # (morning + full) or the trading engine writes duplicate events,
+    # exact-duplicate trade rows can appear. Remove them.
+    seen_trades: set[tuple] = set()
+    deduped: list = []
+    for row in closed:
+        key = tuple(str(x) for x in row)
+        if key not in seen_trades:
+            seen_trades.add(key)
+            deduped.append(row)
+    if len(deduped) < len(closed):
+        closed = deduped
+        # Rebuild by_strat after dedup
+        by_strat.clear()
+        for c in closed:
+            strat = c[1]
+            by_strat.setdefault(strat, []).append(c[6])
+
     pnls = [c[6] for c in closed if c[6] is not None]
     wins = [p for p in pnls if p > 0]
     complete_components = bool(components) and all(c is not None for c in components)

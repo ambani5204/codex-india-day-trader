@@ -28,7 +28,7 @@ class DailyHistory(unittest.TestCase):
         return rows
 
     def test_full_trade_timeline_not_truncated_to_60(self):
-        rows=[("ORB",100.0,110.0,80.0,"TARGET") for _ in range(65)]
+        rows=[("ORB",100.0+i*0.01,110.0+i*0.01,80.0,"TARGET") for i in range(65)]
         d=self._journal("2026-12-03",self._session(rows))
         result=daily_history.day_record(d,"2026-12-03")
         self.assertEqual(result["trades"],65)
