@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T06:49:02+00:00",
+  "generated_at": "2026-12-10T06:52:25+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,13 +260,13 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": -29873.41,
-      "trades": 43,
+      "net_pnl": -36165.73,
+      "trades": 52,
       "wins": 6,
-      "losses": 37,
-      "win_rate": "14%",
+      "losses": 46,
+      "win_rate": "12%",
       "gross_profit": 1025.57,
-      "gross_loss": 30898.98,
+      "gross_loss": 37191.3,
       "strategies": [
         {
           "name": "S10_st1_approx",
@@ -274,6 +274,13 @@
           "wins": 2,
           "pnl": -17289.04,
           "win_rate": "12%"
+        },
+        {
+          "name": "S2_supertrend_sma",
+          "trades": 9,
+          "wins": 0,
+          "pnl": -6292.32,
+          "win_rate": "0%"
         },
         {
           "name": "S4_buffer_breakout",
@@ -806,6 +813,114 @@
           "",
           65,
           "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          755.0,
+          730.0,
+          "TRAIL",
+          -581.08,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          755.0,
+          726.85,
+          "TRAIL",
+          -644.05,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          754.95,
+          722.2,
+          "SL",
+          -736.02,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          754.95,
+          722.2,
+          "TRAIL",
+          -736.02,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          754.95,
+          722.2,
+          "TRAIL",
+          -736.02,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          755.0,
+          721.1,
+          "TRAIL",
+          -759.01,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          755.0,
+          727.15,
+          "TRAIL",
+          -638.06,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          757.85,
+          722.25,
+          "SL",
+          -793.04,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:20",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_84400_2026-12-17_CE",
+          753.75,
+          724.35,
+          "TRAIL",
+          -669.02,
+          "",
+          20,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
@@ -817,15 +932,6 @@
           "qty": 65,
           "sl": 129.1,
           "tp": 209.1
-        },
-        {
-          "strategy": "S2_supertrend_sma",
-          "symbol": "BFO:SENSEX_84400_2026-12-17_CE",
-          "entry": 757.85,
-          "time": "11:45",
-          "qty": 20,
-          "sl": 727.85,
-          "tp": 807.85
         },
         {
           "strategy": "S2_supertrend_sma",
@@ -844,9 +950,18 @@
           "qty": 65,
           "sl": 142.0,
           "tp": 222.0
+        },
+        {
+          "strategy": "S5_sma_rsi",
+          "symbol": "BFO:SENSEX_84300_2026-12-17_PE",
+          "entry": 572.95,
+          "time": "12:20",
+          "qty": 20,
+          "sl": 542.95,
+          "tp": 622.95
         }
       ],
-      "opened_trades": 47
+      "opened_trades": 56
     }
   ]
 }
