@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T06:54:10+00:00",
+  "generated_at": "2026-12-10T06:57:40+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
@@ -79,11 +79,11 @@
     {
       "strategy": "S5_sma_rsi",
       "symbol": "BFO:SENSEX_84300_2026-12-17_PE",
-      "entry": 572.95,
-      "sl": 542.95,
-      "tp": 622.95,
+      "entry": 569.3,
+      "sl": 539.3,
+      "tp": 619.3,
       "qty": 20,
-      "time": "12:20",
+      "time": "12:25",
       "status": "OPEN",
       "ltp": null,
       "unrealized_pnl": null
