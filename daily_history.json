@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T09:19:38+00:00",
+  "generated_at": "2026-12-10T09:23:12+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,13 +260,13 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": 26232.37,
-      "trades": 163,
+      "net_pnl": 25231.27,
+      "trades": 170,
       "wins": 70,
-      "losses": 93,
-      "win_rate": "43%",
+      "losses": 100,
+      "win_rate": "41%",
       "gross_profit": 138281.18,
-      "gross_loss": 112048.81,
+      "gross_loss": 113049.91,
       "strategies": [
         {
           "name": "S10_st1_approx",
@@ -291,9 +291,9 @@
         },
         {
           "name": "S3_utbot_macd",
-          "trades": 11,
+          "trades": 18,
           "wins": 0,
-          "pnl": -22789.71,
+          "pnl": -23790.81,
           "win_rate": "0%"
         },
         {
@@ -2281,6 +2281,90 @@
           "",
           20,
           "CLOSED"
+        ],
+        [
+          "14:50",
+          "S3_utbot_macd",
+          "BFO:SENSEX_83900_2026-12-17_PE",
+          581.4,
+          574.1,
+          "REVERSE",
+          -219.44,
+          "14:45",
+          20,
+          "CLOSED"
+        ],
+        [
+          "14:50",
+          "S3_utbot_macd",
+          "BFO:SENSEX_83900_2026-12-17_PE",
+          581.4,
+          577.3,
+          "REVERSE",
+          -155.46,
+          "14:45",
+          20,
+          "CLOSED"
+        ],
+        [
+          "14:50",
+          "S3_utbot_macd",
+          "BFO:SENSEX_83900_2026-12-17_PE",
+          578.95,
+          577.45,
+          "REVERSE",
+          -103.44,
+          "14:45",
+          20,
+          "CLOSED"
+        ],
+        [
+          "14:50",
+          "S3_utbot_macd",
+          "BFO:SENSEX_83900_2026-12-17_PE",
+          578.95,
+          577.45,
+          "REVERSE",
+          -103.44,
+          "14:45",
+          20,
+          "CLOSED"
+        ],
+        [
+          "14:50",
+          "S3_utbot_macd",
+          "BFO:SENSEX_83900_2026-12-17_PE",
+          578.95,
+          577.45,
+          "REVERSE",
+          -103.44,
+          "14:45",
+          20,
+          "CLOSED"
+        ],
+        [
+          "14:50",
+          "S3_utbot_macd",
+          "BFO:SENSEX_83900_2026-12-17_PE",
+          581.4,
+          575.8,
+          "REVERSE",
+          -185.45,
+          "14:45",
+          20,
+          "CLOSED"
+        ],
+        [
+          "14:50",
+          "S3_utbot_macd",
+          "BFO:SENSEX_83900_2026-12-17_PE",
+          578.95,
+          576.1,
+          "REVERSE",
+          -130.43,
+          "14:45",
+          20,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
@@ -2294,7 +2378,7 @@
           "tp": 192.85
         }
       ],
-      "opened_trades": 164
+      "opened_trades": 171
     }
   ]
 }
