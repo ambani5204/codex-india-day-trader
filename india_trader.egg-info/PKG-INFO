@@ -1,0 +1,12 @@
+Metadata-Version: 2.4
+Name: india-trader
+Version: 0.1.0
+Summary: Algobani — India options paper-trading engine with multi-strategy suite
+Requires-Python: >=3.10
+License-File: LICENSE
+Requires-Dist: google-auth
+Requires-Dist: requests
+Provides-Extra: dev
+Requires-Dist: pytest>=7; extra == "dev"
+Requires-Dist: pytest-cov; extra == "dev"
+Dynamic: license-file

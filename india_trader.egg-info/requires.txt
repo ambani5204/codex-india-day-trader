@@ -1,0 +1,6 @@
+google-auth
+requests
+
+[dev]
+pytest>=7
+pytest-cov
