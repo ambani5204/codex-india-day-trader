@@ -1,0 +1,61 @@
+name: Download 1-min candles (one-shot, read-only)
+# Fetches 1-minute NIFTY/SENSEX candles from Upstox V3 historical API
+# and commits them to the candle-data branch. PAPER/READ-ONLY — no orders.
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: "Start date (YYYY-MM-DD)"
+        required: true
+        default: "2026-12-03"
+      to_date:
+        description: "End date (YYYY-MM-DD)"
+        required: true
+        default: "2026-12-09"
+      index:
+        description: "NIFTY, SENSEX, or ALL"
+        required: false
+        default: "NIFTY"
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+
+      - name: Download 1-min candles
+        run: |
+          python -m india_trader.download_1min_candles \
+            --from-date "${{ github.event.inputs.from_date }}" \
+            --to-date "${{ github.event.inputs.to_date }}" \
+            --index "${{ github.event.inputs.index }}" \
+            --output candle-data
+
+      - name: Commit to candle-data branch
+        run: |
+          git config user.name "algobani-bot"
+          git config user.email "bot@algobani.local"
+
+          # Switch to candle-data branch (create if needed)
+          git fetch origin candle-data || true
+          git checkout candle-data 2>/dev/null || git checkout -b candle-data
+
+          # Copy downloaded data
+          cp -r candle-data/ .
+
+          git add -A candle-data/
+          git diff --cached --quiet && echo "No new data" && exit 0
+          git commit -m "data: 1-min candles ${{ github.event.inputs.from_date }} → ${{ github.event.inputs.to_date }} (${{ github.event.inputs.index }})"
+          git push origin candle-data
+          echo "✓ Pushed to candle-data branch"
