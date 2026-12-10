@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T05:45:59+00:00",
+  "generated_at": "2026-12-10T05:50:16+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -260,26 +260,26 @@
     },
     {
       "date": "2026-12-10",
-      "net_pnl": -350.84,
-      "trades": 2,
+      "net_pnl": -4198.84,
+      "trades": 8,
       "wins": 0,
-      "losses": 2,
+      "losses": 8,
       "win_rate": "0%",
       "gross_profit": 0.0,
-      "gross_loss": 350.84,
+      "gross_loss": 4198.84,
       "strategies": [
         {
           "name": "S10_st1_approx",
-          "trades": 1,
+          "trades": 6,
           "wins": 0,
-          "pnl": -193.55,
+          "pnl": -3289.3,
           "win_rate": "0%"
         },
         {
           "name": "S5_sma_rsi",
-          "trades": 1,
+          "trades": 2,
           "wins": 0,
-          "pnl": -157.29,
+          "pnl": -909.54,
           "win_rate": "0%"
         }
       ],
@@ -307,6 +307,78 @@
           "",
           20,
           "CLOSED"
+        ],
+        [
+          "11:20",
+          "S10_st1_approx",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          595.0,
+          569.4,
+          "SL",
+          -585.52,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:20",
+          "S10_st1_approx",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          595.0,
+          569.4,
+          "SL",
+          -585.52,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:20",
+          "S10_st1_approx",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          599.5,
+          571.1,
+          "SL",
+          -641.57,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:20",
+          "S10_st1_approx",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          599.5,
+          571.1,
+          "SL",
+          -641.57,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:20",
+          "S10_st1_approx",
+          "BFO:SENSEX_84300_2026-12-17_PE",
+          599.5,
+          571.1,
+          "SL",
+          -641.57,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "11:20",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84400_2026-12-17_PE",
+          645.0,
+          611.15,
+          "SL",
+          -752.25,
+          "",
+          20,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [
@@ -320,7 +392,7 @@
           "tp": 209.1
         }
       ],
-      "opened_trades": 3
+      "opened_trades": 9
     }
   ]
 }

@@ -1,28 +1,28 @@
 {
-  "generated_at": "2026-12-10T05:45:58+00:00",
+  "generated_at": "2026-12-10T05:50:15+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -350.84,
-    "gross_pnl": -201.0,
-    "options_charges": 149.84,
-    "pnl_coverage": 2,
-    "trades": 2,
+    "net_pnl": -4198.84,
+    "gross_pnl": -3606.0,
+    "options_charges": 592.84,
+    "pnl_coverage": 8,
+    "trades": 8,
     "win_rate": "0%",
     "trades_zero_reason": null
   },
   "strategies": [
     {
       "name": "S10_st1_approx",
-      "pnl": -193.55,
-      "trades": 1,
+      "pnl": -3289.3,
+      "trades": 6,
       "win": "0%"
     },
     {
       "name": "S5_sma_rsi",
-      "pnl": -157.29,
-      "trades": 1,
+      "pnl": -909.54,
+      "trades": 2,
       "win": "0%"
     }
   ],
@@ -65,6 +65,78 @@
       "",
       20,
       "CLOSED"
+    ],
+    [
+      "11:20",
+      "S10_st1_approx",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      595.0,
+      569.4,
+      "SL",
+      -585.52,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "11:20",
+      "S10_st1_approx",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      595.0,
+      569.4,
+      "SL",
+      -585.52,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "11:20",
+      "S10_st1_approx",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      599.5,
+      571.1,
+      "SL",
+      -641.57,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "11:20",
+      "S10_st1_approx",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      599.5,
+      571.1,
+      "SL",
+      -641.57,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "11:20",
+      "S10_st1_approx",
+      "BFO:SENSEX_84300_2026-12-17_PE",
+      599.5,
+      571.1,
+      "SL",
+      -641.57,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "11:20",
+      "S5_sma_rsi",
+      "BFO:SENSEX_84400_2026-12-17_PE",
+      645.0,
+      611.15,
+      "SL",
+      -752.25,
+      "",
+      20,
+      "CLOSED"
     ]
   ],
   "signals_by_strategy": [],
@@ -72,13 +144,13 @@
     {
       "strategy": "S10_st1_approx",
       "opens": 0,
-      "closes": 1,
+      "closes": 6,
       "blocked": 0
     },
     {
       "strategy": "S5_sma_rsi",
       "opens": 0,
-      "closes": 1,
+      "closes": 2,
       "blocked": 0
     }
   ],
