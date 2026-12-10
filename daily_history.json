@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:49:51+00:00",
+  "generated_at": "2026-12-10T07:50:42+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -1200,9 +1200,18 @@
           "qty": 65,
           "sl": 122.25,
           "tp": 222.25
+        },
+        {
+          "strategy": "S7_reversal_v1",
+          "symbol": "BFO:SENSEX_84200_2026-12-17_PE",
+          "entry": 595.9,
+          "time": "13:20",
+          "qty": 20,
+          "sl": 565.9,
+          "tp": 655.9
         }
       ],
-      "opened_trades": 75
+      "opened_trades": 76
     }
   ]
 }

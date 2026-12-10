@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:49:50+00:00",
+  "generated_at": "2026-12-10T07:50:41+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
@@ -66,6 +66,18 @@
       "tp": 222.25,
       "qty": 65,
       "time": "13:10",
+      "status": "OPEN",
+      "ltp": null,
+      "unrealized_pnl": null
+    },
+    {
+      "strategy": "S7_reversal_v1",
+      "symbol": "BFO:SENSEX_84200_2026-12-17_PE",
+      "entry": 595.9,
+      "sl": 565.9,
+      "tp": 655.9,
+      "qty": 20,
+      "time": "13:20",
       "status": "OPEN",
       "ltp": null,
       "unrealized_pnl": null
