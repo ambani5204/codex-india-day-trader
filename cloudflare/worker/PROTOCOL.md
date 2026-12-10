@@ -1,0 +1,42 @@
+# Authenticated PAPER ingestion and D1 reports (CHG-20261210-0186)
+
+No deployment is performed by this source change. The additive migration must be reviewed/applied by the deployment owner against a verified export before enabling writes. The target binding is `PAPER_DB`, database `algobani-paper-staging`, ID `e5ca82e2-500b-4808-973d-4c6e5ee3d5c0`. Imported and operational tables are unchanged. Existing closed-only `canonical_trades` cannot store OPENs: new native events use `paper_engine_events` plus trigger-maintained `paper_engine_trades`.
+
+## Engine contract
+
+`POST /api/engine/events`, `Authorization: Bearer <dedicated CF_ENGINE_INGEST_TOKEN>`; no generic `AUTH_TOKEN` fallback. Missing secret or D1 binding returns 503; wrong secret returns 401. The engine may use a client-side credential alias, but its value must be the same dedicated ingestion secret. Never place it in an APK or feed.
+
+Envelope: `{"schema_version":1,"events":[...]}`. One to 100 events, maximum 262144 UTF-8 bytes. Every event requires `event_id`, `trade_id`, `engine_instance_id`, `session_id` (string or positive integer, normalized to string), `event_sequence` (contiguous positive integer starting at 1 per trade), `action` (`OPEN`, `SL_UPDATE`, `CLOSE`), `at` (aware ISO timestamp; `ts` alias accepted), `paper_only:true`, `strategy`, `market`, `symbol`, `side` (+1/-1), and positive integer `qty`. IDs are explicit, never inferred. Unknown payload fields are rejected; no raw logs/credentials are retained.
+
+- OPEN: `entry_premium>0`, optional positive `sl`,`tp`.
+- SL_UPDATE: positive `new_sl`, optional `old_sl` (must match the persisted current stop).
+- CLOSE: `exit_premium>0`, optional `gross_pnl`,`fees`,`net_pnl`,`exit_type`; unknown financials stay null. `fees` accepts a finite numeric total or `{total:...}`. Known charges must be nonnegative; supplied gross/net/charges must agree. Supplied gross must agree with the persisted long-option premium difference times quantity (side is underlying direction, not a short-option multiplier).
+- Optional `entry_time` must equal the persisted OPEN timestamp if supplied. Optional `signal_id` cannot contradict a provided OPEN signal ID. Canonical price/quantity/P&L aliases are accepted only when equal.
+
+Timestamp normalization preserves up to nine fractional digits, normalizes UTC, validates calendar dates and offsets, and derives trade dates in IST. An event must not precede the prior event, even within one millisecond. A trade belongs to its OPEN date. No stops after CLOSE, repeated OPEN, changed contract/owner/quantity/side, regressive stop, changed replay, or skipped sequence is accepted. A native event cannot reuse an imported `order_id`.
+
+ACK after the atomic `PAPER_DB.batch` completes:
+
+```json
+{"ok":true,"persisted":true,"acknowledged_event_ids":["..."],"source":"CLOUDFLARE_D1","paper_only":true}
+```
+
+Exact retries return the same successful ACK with no ledger/projection duplication. Unknown ordering/conflicting replay returns 409 and ACKs none. Validation returns 422; oversized input 413; unavailable schema/storage 503. The entire batch rolls back if any event fails. Engine retries must retain original IDs, sequences and payloads. SQLite triggers enforce admission and projection in the same transaction; immutable ledger UPDATE/DELETE is rejected. This is PAPER data persistence, not an order API.
+
+## Read contract
+
+`GET /feed/data.json[?date=YYYY-MM-DD]`, `daily_history.json`, `archived_history.json`, and `first_goal_report.json` read D1 only. Missing D1/schema fails closed with 503: there is no KV, GitHub or local financial fallback. Legacy feed PUT returns 405. Other former derived feeds return 410 until explicitly implemented from D1. GETs use `Cache-Control: no-store`.
+
+Current canonical days contain `status`, `session_date`, `generated_at`, `day`, `report_day`, schema version 2, `report_revision`, DAY `report_scope`, `trade_records`, timelines and reconciliation metadata. `first_goal_report.json.sessions` contains the same daily views expected by the app. Imported `INFERRED_SESSION_SEQUENCE` identity is preserved; imported realized eligibility is always false, qualified net remains null, and recorded net is separately labeled. A TRAIL exit without actual persisted stop events does not synthesize SL updates. Historical aggregate-only snapshots do not invent closed rows. Historical snapshots remain explicitly legacy/unverified and source-coverage PENDING, retaining their amounts/counts; canonical rows replace snapshots for the same date, without count-based winners or double-counting.
+
+`generated_at` is report generation time, not a heartbeat. `engine_activity_verified` is always false: no heartbeat/lease proof exists. `last_event_at`, when available, comes only from persisted events. OPEN/RUNNING describes a recorded lifecycle, never proof that an engine is active. Audit quarantine is reported as coverage and only marks imported days as recovery; it does not block unrelated valid future native days.
+
+Reads currently scan the small persisted dataset in one eight-query transaction. Timeline grouping is not yet paginated/indexed in application memory; bound pagination and scalable aggregate materialization are required before substantially larger histories. Historical and imported coverage remains PENDING rather than independently reconciled.
+
+## Safety and rollback
+
+Existing operational tables are untouched. Separate `AUTH_TOKEN` now gates legacy manual-exit PUT/DELETE; absent control secret returns 503. Controls are not enabled by this change and no control secret belongs in the public app. Existing control KV data is nonfinancial; it is never read as execution history.
+
+Rollback is to stop ingestion/disable its secret and restore a reviewed D1-capable Worker version while retaining the append-only native tables and events. Do not delete native events or drop operational/import tables. Returning to an old KV-financial Worker would violate the authoritative-path requirement and needs a separate explicit cutover decision. The deployment owner holds export, version/settings snapshot, restore rehearsal, migration application and remote verification.
+
+Offline verification: `node --test tests/test_cloudflare_authoritative_backend.cjs`; `python -B -m unittest tests.test_cloudflare_authoritative_migration`. Setting `ALGOBANI_D1_EXPORT` to the private reviewed export additionally verifies every pre-existing table's row hash is unchanged, integrity is OK and foreign-key checks are empty. No private export/trade records are committed.

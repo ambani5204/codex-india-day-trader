@@ -9,8 +9,7 @@ Architecture:
     Main Thread     — orchestrates startup, shutdown, signal handling
     DataHub Thread  — single Upstox connection, fetches candles for all markets
     Strategy Loop   — runs in main thread: on each new bar set, runs all S1-S10
-    Publisher Thread — pushes to CF KV on every trade event (instant updates)
-    GitHub Thread   — backup push to monitor-data branch every 5 min
+    Publisher Thread — retries native transactional outbox -> authenticated D1
 
 Benefits over bash orchestration:
     - Single Upstox API connection (was 6+ duplicate connections)
@@ -33,6 +32,7 @@ import json
 import math
 import os
 import signal
+import sqlite3
 import sys
 import time
 import uuid
@@ -171,6 +171,7 @@ class SessionRunner:
         self.suite: Optional[SuiteRunner] = None
         self.session_id: Optional[int] = None
         self._journal_file = None
+        self.canonical_source_path = Path("trader/algobani.db")
 
     def run(self):
         """Main entry point."""
@@ -202,16 +203,34 @@ class SessionRunner:
         if self.db.startup_blockers():
             raise RuntimeError("RECONCILIATION_REQUIRED: prior sessions block paper startup")
 
+    def _check_original_source_admission(self):
+        """A fresh spool cannot bypass any original orphan/open/schema issue."""
+        source = self.canonical_source_path
+        if not source.exists() or source.resolve() == self.db.path.resolve():
+            return
+        try:
+            with AlgobaniDB(source, read_only=True) as prior:
+                prior._check_engine_schema()
+                if prior.startup_blockers():
+                    raise RuntimeError("RECONCILIATION_REQUIRED")
+        except (RuntimeError, sqlite3.DatabaseError):
+            raise RuntimeError("ENGINE_SOURCE_RECONCILIATION_REQUIRED: separate spool does not clear original sessions/schema") from None
+
     def _init_components(self, now: dt.datetime):
         """Initialize all components."""
         today = now.date()
         date_str = today.isoformat()
 
         # 1. Database
-        self.db = AlgobaniDB()
+        # An operator must explicitly name a separate admitted engine store.
+        # With no configuration, the original DB schema/admission guard remains.
+        engine_path = os.environ.get("ALGOBANI_ENGINE_DB_PATH")
+        self.db = AlgobaniDB(engine_path) if engine_path else AlgobaniDB()
         try:
             self._check_startup_admission()
+            self._check_original_source_admission()
             capital = paper_capital()
+            self.publisher = LivePublisher(outbox=self.db.engine_outbox, session_date=date_str)
         except Exception:
             self.db.close()
             raise
@@ -288,12 +307,6 @@ class SessionRunner:
         # 8. Data hub (single Upstox connection)
         self.hub = MarketDataHub(api, self.db, self.session_id, MARKETS, poll_interval=15.0)
 
-        # 9. Publisher (instant CF KV push)
-        self.publisher = LivePublisher(
-            build_feed=self._build_monitor_feed,
-            session_date=date_str,
-        )
-
         self._install_engine_audit()
 
     def _install_engine_audit(self):
@@ -319,7 +332,9 @@ class SessionRunner:
         """Keep stop changes in audit; persistence errors block entries, not exits."""
         action = row.get("action", "")
         try:
-            if action in ("OPEN", "CLOSE", "OPEN_BLOCKED", "OPEN_SKIPPED"):
+            if action in ("OPEN", "CLOSE", "SL_UPDATE"):
+                self.db.record_engine_observation(self.session_id, row)
+            elif action in ("OPEN_BLOCKED", "OPEN_SKIPPED"):
                 allowed = ("strategy", "action", "symbol", "exchange", "side",
                            "entry_premium", "exit_premium", "qty", "sl", "tp",
                            "exit_type", "gross_pnl", "fees", "net_pnl", "reason",
@@ -327,8 +342,6 @@ class SessionRunner:
                 self.db.record_trade(self.session_id,
                     **{k: v for k, v in row.items() if k in allowed and v is not None},
                     ts=row["ts"], market=row.get("underlying", ""))
-            elif action == "SL_UPDATE":
-                self.db.record_event(self.session_id, row["ts"], "SL_UPDATE", row)
             return True
         except Exception as exc:
             self.engine.persistence_unsafe = True

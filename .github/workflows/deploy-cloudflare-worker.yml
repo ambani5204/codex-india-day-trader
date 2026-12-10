@@ -1,7 +1,7 @@
 name: Deploy Cloudflare Monitor API Worker
 
 # Deploys the algobani-monitor-api worker to Cloudflare.
-# This worker serves monitor feed data from KV storage.
+# This worker serves trade reports from D1 and accepts authenticated engine events.
 # PAPER ONLY — serves aggregate paper-trading data, never real orders.
 
 on:
@@ -16,6 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify Cloudflare reporting contract
+        run: node --test tests/test_cloudflare_authoritative_backend.cjs tests/test_cloudflare_only.cjs tests/test_issue157_app_report.cjs tests/test_issue157_history_loading.cjs
 
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v3

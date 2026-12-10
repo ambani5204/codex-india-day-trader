@@ -2,7 +2,8 @@
   "name": "algobani-monitor-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Cloudflare Worker serving Algobani monitor feed data from KV",
+  "type": "module",
+  "description": "Cloudflare-authoritative recorded PAPER events and D1 reports",
   "main": "src/index.js",
   "scripts": {
     "deploy": "wrangler deploy",

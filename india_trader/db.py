@@ -12,13 +12,17 @@ Tables:
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import datetime as dt
 import json
 import sqlite3
 import threading
 from pathlib import Path
 from typing import Optional
+
+from india_trader.engine_outbox import (SCHEMA as OUTBOX_SCHEMA, EngineOutbox,
+                                       EngineObservationError, append_native,
+                                       prepare_native, quarantine)
 
 
 _DB_PATH = Path("trader/algobani.db")
@@ -119,6 +123,8 @@ class AlgobaniDB:
     def __init__(self, path: Optional[str | Path] = None, *, read_only: bool = False):
         self.path = Path(path) if path else _DB_PATH
         self.read_only = read_only
+        if not read_only and self.path.is_file():
+            self._check_engine_schema()
         if not read_only:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         self._write_lock = threading.Lock()
@@ -127,13 +133,27 @@ class AlgobaniDB:
         conn = self._conn()
         if read_only:
             return
-        conn.executescript(SCHEMA)
+        conn.executescript(SCHEMA + OUTBOX_SCHEMA)
         # Set schema version
         conn.execute(
             "INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)",
             ("schema_version", str(_SCHEMA_VERSION)),
         )
         conn.commit()
+        self.engine_outbox = EngineOutbox(self)
+
+    def _check_engine_schema(self):
+        """Read-only preflight before WAL/schema writes to a replacement report DB."""
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as probe:
+            for table, required in {
+                "trades": {"id", "session_id", "strategy", "market", "action", "ts", "symbol", "extra"},
+                "sessions": {"id", "date", "start_time", "status"},
+                "events": {"id", "session_id", "ts", "event", "data"},
+            }.items():
+                columns = probe.execute(f"PRAGMA table_info({table})").fetchall()
+                extra_required = any(row[3] and row[4] is None and not row[5] and row[1] not in required and row[1] not in {"qty", "side"} for row in columns)
+                if columns and (not required <= {row[1] for row in columns} or extra_required):
+                    raise RuntimeError("ENGINE_DB_SCHEMA_INCOMPATIBLE: preserve source DB; use an explicitly admitted separate engine store")
 
     def _conn(self) -> sqlite3.Connection:
         """Per-thread connection with WAL mode."""
@@ -144,7 +164,7 @@ class AlgobaniDB:
             else:
                 conn = sqlite3.connect(str(self.path), timeout=30)
                 conn.execute("PRAGMA journal_mode=WAL")
-                conn.execute("PRAGMA synchronous=NORMAL")
+                conn.execute("PRAGMA synchronous=FULL")
             conn.execute("PRAGMA busy_timeout=5000")
             conn.row_factory = sqlite3.Row
             self._local.conn = conn
@@ -273,6 +293,42 @@ class AlgobaniDB:
             return cur.lastrowid
 
     # ---------------------------------------------------------------- trades
+    def record_engine_observation(self, session_id: int, row: dict) -> str:
+        """Domain observation, identity/sequence, and outbox commit atomically.
+
+        Legacy record_trade/record_event remain local recovery APIs, never upload
+        sources. Only this strict native path creates engine outbox entries.
+        """
+        with self._write_lock:
+            conn = self._conn()
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                try:
+                    event, digest, duplicate = prepare_native(conn, session_id, row)
+                except EngineObservationError as exc:
+                    quarantine(conn, row, str(exc))
+                    conn.commit()
+                    raise
+                if not duplicate:
+                    if row["action"] in ("OPEN", "CLOSE"):
+                        fields = {k: row[k] for k in ("strategy", "symbol", "side", "entry_premium", "exit_premium", "qty", "sl", "tp", "exit_type", "gross_pnl", "fees", "net_pnl", "reason", "signal_time") if row.get(k) is not None}
+                        fields.update(strategy=event["strategy"], symbol=event["symbol"], qty=event["qty"], side=event["side"], market=event["market"], action=event["action"], ts=event["at"])
+                        if isinstance(fields.get("fees"), dict):
+                            fields["fees"] = fields["fees"].get("total")
+                        extra = {key: row.get(key) for key in ("trade_id", "engine_instance_id", "entry_time") if row.get(key) is not None}
+                        extra.update(event_id=event["event_id"], event_sequence=event["event_sequence"], provenance="NATIVE_ENGINE")
+                        columns = ["session_id", *fields, "extra"]
+                        conn.execute(f"INSERT INTO trades({','.join(columns)}) VALUES({','.join('?' for _ in columns)})", [session_id, *fields.values(), json.dumps(extra)])
+                    else:
+                        conn.execute("INSERT INTO events(session_id,ts,event,data) VALUES(?,?,?,?)", (session_id, event["at"], "SL_UPDATE", json.dumps({**row, "event_id": event["event_id"], "event_sequence": event["event_sequence"]})))
+                    append_native(conn, event, digest)
+                conn.commit()
+                return event["event_id"]
+            except BaseException:
+                if conn.in_transaction:
+                    conn.rollback()
+                raise
+
     def record_trade(self, session_id: int, **kwargs) -> int:
         """Record a trade event. Required: strategy, market, action, ts."""
         extra_keys = set(kwargs) - {

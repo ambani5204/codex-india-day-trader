@@ -18,13 +18,13 @@ class AuditPersistence(unittest.TestCase):
         row={"action":"SL_UPDATE","trade_id":"one","ts":T(10,1).isoformat(),"new_sl":110}
         self.assertTrue(runner._persist_engine_audit(row))
         runner.db.record_trade.assert_not_called()
-        runner.db.record_event.assert_called_once_with(1,row["ts"],"SL_UPDATE",row)
+        runner.db.record_engine_observation.assert_called_once_with(1,row)
 
     def test_failure_blocks_new_entries_but_existing_exit_runs(self):
         runner=self.runner()
         engine=runner.engine
         engine.on_signal(open_evt(),"NIFTY",RISK,T(10,0))
-        runner.db.record_trade.side_effect=OSError("simulated disk failure")
+        runner.db.record_engine_observation.side_effect=OSError("simulated disk failure")
         self.assertFalse(runner._persist_engine_audit({"action":"CLOSE","ts":T(10,1).isoformat()}))
         self.assertTrue(engine.persistence_unsafe)
         engine.on_tick(T(10,1),{KEY:RISK})
@@ -37,7 +37,7 @@ class AuditPersistence(unittest.TestCase):
         runner=self.runner()
         row={"action":"OPEN","strategy":"S1","underlying":"NIFTY","ts":T(10,0).isoformat(),"trade_id":"one"}
         self.assertTrue(runner._persist_engine_audit(row))
-        self.assertEqual(runner.db.record_trade.call_args.kwargs["trade_id"],"one")
+        self.assertEqual(runner.db.record_engine_observation.call_args.args[1]["trade_id"],"one")
 
     def test_shutdown_does_not_mark_open_positions_complete(self):
         runner=self.runner()
@@ -56,7 +56,7 @@ class AuditPersistence(unittest.TestCase):
             with self.subTest(method=method):
                 runner=self.runner()
                 runner.publisher=Mock()
-                runner.db.record_trade.side_effect=OSError("disk failure")
+                runner.db.record_engine_observation.side_effect=OSError("disk failure")
                 runner._install_engine_audit()
                 engine=runner.engine
                 engine.on_signal(open_evt(),"NIFTY",RISK,T(10,0))

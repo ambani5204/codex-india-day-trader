@@ -462,11 +462,8 @@ function compactSym(s){
 
 // ---- feed URLs ----
 // Cloudflare Worker serves feeds from KV (primary, fastest)
-const CF="https://algobani-monitor-api.ambani5204.workers.dev/feed/";
-// GitHub fallbacks
-const RAW="https://raw.githubusercontent.com/ambani5204/codex-india-day-trader/monitor-data/";
-const REL="https://github.com/ambani5204/codex-india-day-trader/releases/download/monitor-data/";
-const API="https://api.github.com/repos/ambani5204/codex-india-day-trader/contents/";
+const CF="https://algobani-monitor-api.ambanihimanshupatidar.workers.dev/feed/";
+// All report requests use the Cloudflare API. Device cache is an offline copy.
 
 // ---- state ----
 let _connected=false;
@@ -1008,6 +1005,7 @@ function effectiveSessionStatus(d, now=new Date()){
   const old=d.session_date!==day;
   const open=Array.isArray(d.open_positions)&&d.open_positions.length>0;
   if(open && (old||cutoff||d.status==="COMPLETE")) return "RECOVERY_REQUIRED";
+  if(d.status==="RUNNING" && d.source==="CLOUDFLARE_D1" && d.engine_activity_verified!==true) return "STATUS_UNCONFIRMED";
   if(d.status==="RUNNING" && (old||cutoff)) return "STATUS_UNCONFIRMED";
   return d.status;
 }
@@ -1042,7 +1040,7 @@ function renderSessionStatus(){
   const active=cov.filter(c=>c.scope==="MAIN_PAPER_BOOK").length;
   sg.textContent=active>0?active+" active":"—";
   // Data source
-  src.textContent=_connected?"Live feed":"Cached";
+  src.textContent=_connected?"Cloudflare D1":"Cached Cloudflare report";
 }
 function applyStatus(d){
   const st={RUNNING:["status-pill live","RUNNING"],COMPLETE:["status-pill closed","ENDED"],
@@ -1071,10 +1069,10 @@ async function fetchJson(urls){
   return null;
 }
 function fetchFeed(name){
-  return fetchJson([CF+name,RAW+name+"?v="+Math.floor(Date.now()/60000),API+name+"?ref=monitor-data",REL+name,name]);
+  return fetchJson([CF+name]);
 }
-function loadCache(key){try{return JSON.parse(LS.get("algobani.feed."+key,"null"));}catch(e){return null;}}
-function storeCache(key,value){if(value)LS.set("algobani.feed."+key,JSON.stringify(value));}
+function loadCache(key){try{return JSON.parse(LS.get("algobani.cloudflare.v1."+key,"null"));}catch(e){return null;}}
+function storeCache(key,value){if(value)LS.set("algobani.cloudflare.v1."+key,JSON.stringify(value));}
 function isMarketHours(){
   const ist=new Date(new Date().toLocaleString("en-US",{timeZone:IST}));
   const mins=ist.getHours()*60+ist.getMinutes();
@@ -1107,10 +1105,10 @@ async function loadData(){
     _connected=!!(d&&d.status&&d.day);
     if(_connected){_data=d;storeCache("today",d);applyStatus(d);}
     const age=feedAge(_data);
-    const fresh=_connected&&age>=-30&&age<600&&_data.session_date===todayIST();
+    const fresh=_connected&&_data.engine_activity_verified===true&&age>=-30&&age<600&&_data.session_date===todayIST();
     if(fresh){badge.textContent="LIVE · "+Math.max(0,Math.floor(age/60))+"m ago";badge.classList.add("on");}
     else{
-      badge.textContent=_data?"CACHED · "+(_data.session_date||""):"DATA UNAVAILABLE";badge.classList.remove("on");
+      badge.textContent=_data?(_connected?"CLOUD REPORT · ":"CACHED · ")+(_data.session_date||""):"DATA UNAVAILABLE";badge.classList.remove("on");
       if(document.getElementById("killBtn").dataset.k!=="1"){
         if(_data&&effectiveSessionStatus(_data)==="RECOVERY_REQUIRED"){applyStatus(_data);}
         else{pill.className="status-pill closed";label.textContent=_connected?"STALE DATA":"OFFLINE";}
