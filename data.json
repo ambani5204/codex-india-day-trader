@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T06:12:00+00:00",
+  "generated_at": "2026-12-10T06:15:53+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
@@ -54,6 +54,18 @@
       "tp": 189.2,
       "qty": 65,
       "time": "11:30",
+      "status": "OPEN",
+      "ltp": null,
+      "unrealized_pnl": null
+    },
+    {
+      "strategy": "S2_supertrend_sma",
+      "symbol": "BFO:SENSEX_84400_2026-12-17_CE",
+      "entry": 757.85,
+      "sl": 727.85,
+      "tp": 807.85,
+      "qty": 20,
+      "time": "11:45",
       "status": "OPEN",
       "ltp": null,
       "unrealized_pnl": null

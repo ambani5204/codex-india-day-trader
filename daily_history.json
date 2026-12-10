@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T06:12:01+00:00",
+  "generated_at": "2026-12-10T06:15:54+00:00",
   "days": [
     {
       "date": "2026-12-09",
@@ -574,9 +574,18 @@
           "qty": 65,
           "sl": 114.19999999999999,
           "tp": 189.2
+        },
+        {
+          "strategy": "S2_supertrend_sma",
+          "symbol": "BFO:SENSEX_84400_2026-12-17_CE",
+          "entry": 757.85,
+          "time": "11:45",
+          "qty": 20,
+          "sl": 727.85,
+          "tp": 807.85
         }
       ],
-      "opened_trades": 24
+      "opened_trades": 25
     }
   ]
 }
