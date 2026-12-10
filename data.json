@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-10T09:14:24+00:00",
+  "generated_at": "2026-12-10T09:17:59+00:00",
   "session_date": "2026-12-10",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": 27643.07,
-    "gross_pnl": 39713.5,
-    "options_charges": 12070.43,
-    "pnl_coverage": 161,
-    "trades": 161,
+    "net_pnl": 26232.37,
+    "gross_pnl": 38449.5,
+    "options_charges": 12217.13,
+    "pnl_coverage": 163,
+    "trades": 163,
     "win_rate": "43%",
     "trades_zero_reason": null
   },
@@ -33,8 +33,8 @@
     },
     {
       "name": "S3_utbot_macd",
-      "pnl": -21379.01,
-      "trades": 9,
+      "pnl": -22789.71,
+      "trades": 11,
       "win": "0%"
     },
     {
@@ -75,45 +75,9 @@
       "status": "OPEN",
       "ltp": null,
       "unrealized_pnl": null
-    },
-    {
-      "strategy": "S3_utbot_macd",
-      "symbol": "BFO:SENSEX_83900_2026-12-17_PE",
-      "entry": 578.95,
-      "sl": 548.95,
-      "tp": 628.95,
-      "qty": 20,
-      "time": "14:35",
-      "status": "OPEN",
-      "ltp": null,
-      "unrealized_pnl": null
     }
   ],
   "history": [
-    [
-      "13:55",
-      "S7_reversal_v1",
-      "BFO:SENSEX_84200_2026-12-17_PE",
-      595.9,
-      669.3,
-      "TP",
-      1390.71,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "13:55",
-      "S7_reversal_v1",
-      "BFO:SENSEX_84200_2026-12-17_PE",
-      596.25,
-      669.3,
-      "TP",
-      1383.71,
-      "",
-      20,
-      "CLOSED"
-    ],
     [
       "13:55",
       "S1_orb",
@@ -809,6 +773,30 @@
       "",
       20,
       "CLOSED"
+    ],
+    [
+      "14:45",
+      "S3_utbot_macd",
+      "BFO:SENSEX_83900_2026-12-17_PE",
+      587.45,
+      555.85,
+      "SL",
+      -705.35,
+      "",
+      20,
+      "CLOSED"
+    ],
+    [
+      "14:45",
+      "S3_utbot_macd",
+      "BFO:SENSEX_83900_2026-12-17_PE",
+      587.45,
+      555.85,
+      "SL",
+      -705.35,
+      "",
+      20,
+      "CLOSED"
     ]
   ],
   "signals_by_strategy": [],
@@ -834,7 +822,7 @@
     {
       "strategy": "S3_utbot_macd",
       "opens": 0,
-      "closes": 9,
+      "closes": 11,
       "blocked": 0
     },
     {
