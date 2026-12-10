@@ -120,6 +120,13 @@
   /* ---- empty state ---- */
   .empty{color:var(--faint);text-align:center;padding:30px 14px;font-size:11.5px;line-height:1.5}
   .note{color:var(--faint);font-size:10.5px;margin:8px 16px 0;line-height:1.4}
+  .session-status{background:var(--panel);border-radius:var(--radius-sm);margin:0 16px;padding:10px 14px;border:1px solid var(--line)}
+  .ss-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+  .ss-row:last-child{border-bottom:none}
+  .ss-label{color:var(--mut);font-size:11px;font-weight:600}
+  .ss-val{color:var(--txt);font-size:11px;font-weight:700;text-align:right;max-width:60%}
+  .ss-val.live{color:var(--green)} .ss-val.stale{color:var(--amber)} .ss-val.off{color:var(--mut)}
+  .app-version{text-align:center;color:var(--faint);font-size:10px;margin:24px 0 12px;letter-spacing:1px}
 
   /* ---- open position cards ---- */
   .pos-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
@@ -340,12 +347,25 @@
       </div>
     </section>
 
-    <!-- ===================== MORE (strategy toggles only) ===================== -->
+    <!-- ===================== MORE (strategy toggles + session status + version) ===================== -->
     <section class="view" id="v-more">
-      <div class="sec">Strategies · On / Off</div>
+      <!-- Session Runner Status -->
+      <div class="sec">Session Status</div>
+      <div class="session-status" id="sessionStatus">
+        <div class="ss-row"><span class="ss-label">Status</span><span class="ss-val" id="ssState">—</span></div>
+        <div class="ss-row"><span class="ss-label">Session date</span><span class="ss-val" id="ssDate">—</span></div>
+        <div class="ss-row"><span class="ss-label">Last update</span><span class="ss-val" id="ssHeartbeat">—</span></div>
+        <div class="ss-row"><span class="ss-label">Strategies</span><span class="ss-val" id="ssStrategies">—</span></div>
+        <div class="ss-row"><span class="ss-label">Data source</span><span class="ss-val" id="ssSource">—</span></div>
+      </div>
+
+      <div class="sec" style="margin-top:16px">Strategies · On / Off</div>
       <div class="strat-cfg" id="stratCfg"></div>
       <button class="kill-btn" id="killBtn">GLOBAL KILL SWITCH</button>
       <div class="note" style="margin-top:14px">Paper only — toggles are saved on this device. Unlimited capital; no per-day or per-trade loss cap. Each trade exits on its stop-loss / target.</div>
+
+      <!-- App Version -->
+      <div class="app-version" id="appVersion">Algobani Monitor v2.1.0</div>
     </section>
   </main>
 
@@ -450,8 +470,7 @@ const API="https://api.github.com/repos/ambani5204/codex-india-day-trader/conten
 let _connected=false;
 let _data = null;      // today's data.json
 let _fg = null;        // first_goal_report.json
-let _archive = null; // durable completed-day history, independent of current runner
-let _hist = null;      // daily_history.json (per-day performance archive)
+let _hist = null;      // daily_history.json — single source of truth for all history
 let _seg = "today";
 let _range = "today";  // active preset name, or "custom"
 let _openPos = [];     // current open positions (for Trade View)
@@ -639,7 +658,7 @@ function allDays(){
   const s = (_fg && Array.isArray(_fg.sessions)) ? _fg.sessions : [];
   const map=new Map(s.map(x=>[x.date,{date:x.date,net_pnl:x.net_pnl,trades:x.trades,_fallback:true}]));
   const complete=d=>Number.isInteger(d.trades)&&Array.isArray(d.trades_detail)&&d.trades_detail.length===d.trades&&Array.isArray(d.strategies)&&d.strategies.reduce((n,x)=>n+x.trades,0)===d.trades;
-  for(const d of [...(histDays()||[]),...((_archive&&Array.isArray(_archive.days))?_archive.days:[])]){
+  for(const d of (histDays()||[])){
     const prev=map.get(d.date);
     if(!prev || (d.trades>=prev.trades && (complete(d)||!complete(prev)))) map.set(d.date,d);
   }
@@ -1022,6 +1041,7 @@ document.querySelectorAll(".nav-btn").forEach(tb=>tb.onclick=()=>{
   document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("on")); tb.classList.add("on");
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
   document.getElementById("v-"+tb.dataset.v).classList.add("on");
+  if(tb.dataset.v==="more") renderSessionStatus();
   document.querySelector("main").scrollTop=0;
 });
 
@@ -1040,6 +1060,39 @@ function effectiveSessionStatus(d, now=new Date()){
   if(open && (old||cutoff||d.status==="COMPLETE")) return "RECOVERY_REQUIRED";
   if(d.status==="RUNNING" && (old||cutoff)) return "STATUS_UNCONFIRMED";
   return d.status;
+}
+function renderSessionStatus(){
+  const st=document.getElementById("ssState");
+  const dt=document.getElementById("ssDate");
+  const hb=document.getElementById("ssHeartbeat");
+  const sg=document.getElementById("ssStrategies");
+  const src=document.getElementById("ssSource");
+  if(!_data){
+    st.textContent="No data";st.className="ss-val off";
+    dt.textContent="—";hb.textContent="—";sg.textContent="—";src.textContent="—";
+    return;
+  }
+  // Status
+  const eff=effectiveSessionStatus(_data);
+  const statusMap={RUNNING:["RUNNING","live"],COMPLETE:["SESSION ENDED","off"],
+    NO_SESSION:["NOT STARTED","off"],RECOVERY_REQUIRED:["RECOVERY REQUIRED","stale"],
+    STATUS_UNCONFIRMED:["UNCONFIRMED","stale"]};
+  const [stTxt,stCls]=statusMap[eff]||[eff,"off"];
+  st.textContent=stTxt;st.className="ss-val "+stCls;
+  // Session date
+  dt.textContent=_data.session_date||"—";
+  // Heartbeat: how long ago was data generated
+  const age=feedAge(_data);
+  if(age<120)hb.textContent="Just now";
+  else if(age<3600)hb.textContent=Math.floor(age/60)+" min ago";
+  else if(age<86400)hb.textContent=Math.floor(age/3600)+"h "+Math.floor((age%3600)/60)+"m ago";
+  else hb.textContent=_data.generated_at?_data.generated_at.slice(0,16):"—";
+  // Active strategies count
+  const cov=Array.isArray(_data.strategy_coverage)?_data.strategy_coverage:[];
+  const active=cov.filter(c=>c.scope==="MAIN_PAPER_BOOK").length;
+  sg.textContent=active>0?active+" active":"—";
+  // Data source
+  src.textContent=_connected?"Live feed":"Cached";
 }
 function applyStatus(d){
   const st={RUNNING:["status-pill live","RUNNING"],COMPLETE:["status-pill closed","ENDED"],
@@ -1083,8 +1136,8 @@ async function loadData(){
   if(_loading)return;_loading=true;_n++;
   const refresh=document.getElementById("refreshFeed");refresh.disabled=true;
   try{
-    const loadHistory=(_n===1 || _n%5===0 || !_archive || !Array.isArray(_archive.days) || _archive.days.length===0);
-    const history=loadHistory?Promise.all([fetchFeed("archived_history.json"),fetchFeed("daily_history.json"),fetchFeed("first_goal_report.json")]):Promise.resolve([]);
+    const loadHistory=(_n===1 || _n%5===0 || !_hist || !Array.isArray(_hist.days) || _hist.days.length===0);
+    const history=loadHistory?Promise.all([fetchFeed("daily_history.json"),fetchFeed("first_goal_report.json")]):Promise.resolve([]);
     const d=await fetchFeed("data.json");
     const badge=document.getElementById("srcBadge"), pill=document.getElementById("statusPill"), label=document.getElementById("statusTxt");
     _connected=!!(d&&d.status&&d.day);
@@ -1101,8 +1154,7 @@ async function loadData(){
     }
     showSegRefresh();
     const histResult=await history;
-    const [archive,hist,fg]=Array.isArray(histResult)&&histResult.length===3?histResult:[null,null,null];
-    if(archive&&Array.isArray(archive.days)){_archive=archive;storeCache("archive",archive);}
+    const [hist,fg]=Array.isArray(histResult)&&histResult.length===2?histResult:[null,null];
     if(hist&&Array.isArray(hist.days)){_hist=hist;storeCache("daily",hist);}
     if(fg&&Array.isArray(fg.sessions)){_fg=fg;storeCache("goal",fg);}
     if(_seg==="perf")renderPerf();
@@ -1113,12 +1165,13 @@ async function loadData(){
   }
 }
 document.getElementById("refreshFeed").onclick=()=>{_n=0;loadData();};
-_data=loadCache("today");_archive=loadCache("archive");_hist=loadCache("daily");_fg=loadCache("goal");
+_data=loadCache("today");_hist=loadCache("daily");_fg=loadCache("goal");
 // Clear stale cached data when the date has changed (don't show yesterday as "today")
 if(_data && _data.session_date !== todayIST()){_data=null;storeCache("today",null);}
 function showSegRefresh(){
   if(_seg==="today"){ renderToday(); updateSummary(); }
   else renderPerf();
+  renderSessionStatus();
 }
 
 // init

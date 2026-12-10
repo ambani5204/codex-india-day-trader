@@ -56,13 +56,58 @@ def _push_to_cloudflare_kv(feed_dir: Path):
                   flush=True)
 
 
+def _fetch_existing_history_from_kv() -> Optional[Path]:
+    """Download current daily_history.json from Cloudflare KV (the single
+    source of truth for all historical day records).  Falls back to the
+    CF Worker HTTP endpoint so it works even without API credentials.
+    Returns a temp-file path, or None on failure."""
+    import urllib.request
+    import urllib.error
+
+    # 1) Try CF KV API (needs CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID)
+    cf_token = os.environ.get("CLOUDFLARE_API_TOKEN")
+    cf_account = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+    if cf_token and cf_account:
+        try:
+            url = (f"https://api.cloudflare.com/client/v4/accounts/{cf_account}"
+                   f"/storage/kv/namespaces/{CF_KV_NAMESPACE}/values/daily_history.json")
+            req = urllib.request.Request(url, headers={
+                "Authorization": f"Bearer {cf_token}",
+                "User-Agent": "algobani-publisher",
+            })
+            resp = urllib.request.urlopen(req, timeout=15)
+            data = resp.read()
+            if len(data) > 10:
+                tmp = Path(tempfile.mktemp(suffix=".json", prefix="kv-hist-"))
+                tmp.write_bytes(data)
+                return tmp
+        except Exception as exc:
+            print(f"[mid-session-publisher] KV API history fetch: {exc}",
+                  flush=True)
+
+    # 2) Fall back to the Worker HTTP endpoint (no auth needed)
+    try:
+        url = "https://algobani-monitor-api.ambani5204.workers.dev/feed/daily_history.json"
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "algobani-publisher",
+        })
+        resp = urllib.request.urlopen(req, timeout=15)
+        data = resp.read()
+        if len(data) > 10:
+            tmp = Path(tempfile.mktemp(suffix=".json", prefix="worker-hist-"))
+            tmp.write_bytes(data)
+            return tmp
+    except Exception as exc:
+        print(f"[mid-session-publisher] Worker history fetch: {exc}",
+              flush=True)
+    return None
+
+
 def _merge_archive_into_existing(existing_path: Optional[Path],
                                   repo: str, token: str):
     """Merge archived_history.json days into existing daily_history.json so
     old days appear in the calendar even when their journal files are gone.
-    Modifies the file at existing_path in-place. If existing_path is None,
-    creates a new temp file and returns its path (but we can't return here,
-    so caller must handle None)."""
+    Modifies the file at existing_path in-place."""
     import urllib.request
     import urllib.error
     if existing_path is None:
@@ -80,13 +125,11 @@ def _merge_archive_into_existing(existing_path: Optional[Path],
                         if d.get("trades", 0) > 0}
         if not archive_days:
             return
-        # Read existing
         try:
             existing = json.loads(existing_path.read_text())
         except Exception:
             existing = {"days": []}
         existing_dates = {d["date"] for d in existing.get("days", [])}
-        # Add archive days that aren't already in existing
         for date, rec in sorted(archive_days.items()):
             if date not in existing_dates:
                 existing.setdefault("days", []).append(rec)
@@ -95,51 +138,6 @@ def _merge_archive_into_existing(existing_path: Optional[Path],
         existing_path.write_text(json.dumps(existing, indent=2))
     except Exception as exc:
         print(f"[mid-session-publisher] archive merge: {exc}", flush=True)
-
-
-def _fetch_existing_history(repo: str, token: str) -> Optional[Path]:
-    """Download current daily_history.json from monitor-data branch to a temp file.
-    Returns the temp path, or None on failure. Used by build_history() so old
-    days are preserved (append-only)."""
-    import urllib.request
-    import urllib.error
-    try:
-        url = (f"https://raw.githubusercontent.com/{repo}/"
-               f"monitor-data/daily_history.json")
-        req = urllib.request.Request(url, headers={
-            "Authorization": f"token {token}",
-            "User-Agent": "algobani-publisher",
-        })
-        resp = urllib.request.urlopen(req, timeout=15)
-        data = resp.read()
-        if len(data) > 10:
-            tmp = Path(tempfile.mktemp(suffix=".json", prefix="existing-hist-"))
-            tmp.write_bytes(data)
-            return tmp
-    except Exception as exc:
-        print(f"[mid-session-publisher] existing history fetch: {exc}", flush=True)
-    return None
-
-
-def _fetch_and_cache_archived_history(feed_dir: Path, repo: str, token: str):
-    """Fetch archived_history.json from the monitor-data branch and include it
-    in the KV push so the monitor app's calendar view shows historical data.
-    The CI archive workflow maintains this file; we just relay it to KV."""
-    import urllib.request
-    import urllib.error
-    try:
-        url = (f"https://raw.githubusercontent.com/{repo}/"
-               f"monitor-data/archived_history.json")
-        req = urllib.request.Request(url, headers={
-            "Authorization": f"token {token}",
-            "User-Agent": "algobani-publisher",
-        })
-        resp = urllib.request.urlopen(req, timeout=15)
-        data = resp.read()
-        if len(data) > 10:   # sanity check — not empty
-            (feed_dir / "archived_history.json").write_bytes(data)
-    except Exception as exc:
-        print(f"[mid-session-publisher] archived_history fetch: {exc}", flush=True)
 
 
 def request_stop(*_args):
@@ -191,22 +189,22 @@ def publish_once(session_date: str, token: str, repo: str):
     except Exception:
         pass
 
-    # Also build the per-day performance archive (date-range KPIs).
-    # Merge BOTH daily_history.json AND archived_history.json so old days
-    # are never lost — the archive has days that the daily_history may lack.
+    # Build the per-day performance archive (date-range KPIs).
+    # Single database: daily_history.json in KV is the one source of truth.
+    # Fetch from KV first, merge archived_history for backward compat,
+    # then merge today's journal data.
     hist_data = None
     try:
         from deploy.daily_history import build_history
-        # Fetch existing daily_history from monitor-data branch
-        existing_hist = _fetch_existing_history(repo, token)
-        # If daily_history was empty/missing, create a temp file so the
-        # archive merge has somewhere to write
+        # Fetch existing daily_history from KV (primary) or Worker endpoint
+        existing_hist = _fetch_existing_history_from_kv()
+        # If KV had nothing, create a seed file
         if existing_hist is None:
             _tmp = Path(tempfile.mktemp(suffix=".json", prefix="seed-hist-"))
             _tmp.write_text('{"days":[]}')
             existing_hist = _tmp
-        # Merge archived_history days into existing so all past days
-        # appear in the calendar even when their journal files are gone
+        # Merge archived_history days (backward compat — ensures old archive
+        # days are folded into the single database)
         _merge_archive_into_existing(existing_hist, repo, token)
         hist_data = build_history(journal_dirs, existing_path=existing_hist)
     except Exception:
@@ -221,11 +219,6 @@ def publish_once(session_date: str, token: str, repo: str):
     # would overwrite the CI-built archive in KV and wipe the calendar view.
     if hist_data and hist_data.get("days"):
         (feed_dir / "daily_history.json").write_text(json.dumps(hist_data, indent=2))
-
-    # Fetch archived_history.json from KV or the monitor-data branch so the
-    # monitor app's calendar view keeps historical data even when only the
-    # laptop runner is publishing. Best-effort: failures are silent.
-    _fetch_and_cache_archived_history(feed_dir, repo, token)
 
     # Clone/fetch the monitor-data branch into a worktree
     wt = Path(tempfile.mkdtemp(prefix="monitor-wt-"))
