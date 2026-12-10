@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T14:41:05+00:00",
+  "generated_at": "2026-12-10T16:42:17+00:00",
   "days": [
     {
       "date": "2026-11-27",
@@ -13,7 +13,36 @@
       "strategies": [],
       "trades_detail": [],
       "unresolved_positions": [],
-      "opened_trades": 0
+      "opened_trades": 0,
+      "report_schema_version": 2,
+      "report_revision": 0,
+      "report_scope": {
+        "kind": "DAY",
+        "date": "2026-11-27",
+        "session_ids": []
+      },
+      "trade_records": [],
+      "reconciliation": {
+        "status": "RECORDED",
+        "reasons": [],
+        "duplicate_replays": 0,
+        "source_records": 0,
+        "known_pnl_records": 0,
+        "unknown_pnl_records": 0
+      },
+      "report_digest": "aafca802a7c5f4443efe6c5b2499f6fa60729aa512b12214af0986ca24e04270",
+      "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+      "report_events": [],
+      "report_day": {
+        "net_pnl": 0,
+        "gross_pnl": 0,
+        "options_charges": 0,
+        "recorded_net_pnl": 0,
+        "trades": 0,
+        "win_rate": "\u2014"
+      },
+      "report_status": "COMPLETE",
+      "report_source_status": "COMPLETE"
     },
     {
       "date": "2026-11-30",
@@ -48,7 +77,151 @@
         ]
       ],
       "unresolved_positions": [],
-      "opened_trades": 1
+      "opened_trades": 1,
+      "report_schema_version": 2,
+      "report_revision": 2,
+      "report_scope": {
+        "kind": "DAY",
+        "date": "2026-11-30",
+        "session_ids": []
+      },
+      "trade_records": [
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:9b22457220c66ffe96f2d6e88ca89b31fd871d0688c7b6141af83f96ae5602ca"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25900_2026-12-01_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 97.45,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-11-30T12:30:42.102000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 94.79,
+          "target": 118.09,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-11-30T12:30:42.102000+05:30",
+              "source_record_id": "journal:9b22457220c66ffe96f2d6e88ca89b31fd871d0688c7b6141af83f96ae5602ca"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:ea60184e860db1e29134eddac51da624c592c1a8119d1dc6116e52e769a8becb"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25900_2026-12-01_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 97.45,
+          "exit_price": 92.5,
+          "quantity": 65,
+          "entry_at": "2026-11-30T12:30:42.102000+05:30",
+          "exit_at": "2026-11-30T12:47:56.757000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "STOP",
+          "gross_pnl": -321.75,
+          "charges": 61.65,
+          "net_pnl": -383.4,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-11-30T12:47:56.757000+05:30",
+              "source_record_id": "journal:ea60184e860db1e29134eddac51da624c592c1a8119d1dc6116e52e769a8becb"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        }
+      ],
+      "reconciliation": {
+        "status": "REQUIRED",
+        "reasons": [
+          "MISSING_ENTRY_PROVENANCE",
+          "MISSING_TRADE_IDENTITY",
+          "SESSION_COVERAGE_UNCONFIRMED"
+        ],
+        "duplicate_replays": 0,
+        "source_records": 2,
+        "known_pnl_records": 1,
+        "unknown_pnl_records": 0
+      },
+      "report_digest": "f59f9b6ae06603d7dd27269cba942cecc3fd9c6d7310b17a4d8e31006bd1954e",
+      "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+      "report_events": [
+        {
+          "session": "2026-11-30_NIFTY_ADVANCED_122108370930",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-11-30T12:30:42.102000+05:30",
+          "price": 97.45,
+          "quantity": 65,
+          "stop": 94.79,
+          "target": 118.09,
+          "symbol": "NFO:NIFTY_25900_2026-12-01_PE",
+          "_source_id": "journal:9b22457220c66ffe96f2d6e88ca89b31fd871d0688c7b6141af83f96ae5602ca"
+        },
+        {
+          "session": "2026-11-30_NIFTY_ADVANCED_122108370930",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-11-30T12:47:56.757000+05:30",
+          "buy_time": "2026-11-30T12:30:42.102000+05:30",
+          "buy_price": 97.45,
+          "sell_price": 92.5,
+          "quantity": 65,
+          "reason": "STOP",
+          "gross_pnl": -321.75,
+          "net_pnl": -383.4,
+          "symbol": "NFO:NIFTY_25900_2026-12-01_PE",
+          "_source_id": "journal:ea60184e860db1e29134eddac51da624c592c1a8119d1dc6116e52e769a8becb",
+          "fees": {
+            "total": 61.65
+          }
+        }
+      ],
+      "report_day": {
+        "net_pnl": -383.4,
+        "gross_pnl": -321.75,
+        "options_charges": 61.65,
+        "recorded_net_pnl": -383.4,
+        "trades": 1,
+        "win_rate": "0%"
+      },
+      "report_status": "RECOVERY_REQUIRED",
+      "report_source_status": "COMPLETE"
     },
     {
       "date": "2026-12-01",
@@ -62,7 +235,36 @@
       "strategies": [],
       "trades_detail": [],
       "unresolved_positions": [],
-      "opened_trades": 0
+      "opened_trades": 0,
+      "report_schema_version": 2,
+      "report_revision": 0,
+      "report_scope": {
+        "kind": "DAY",
+        "date": "2026-12-01",
+        "session_ids": []
+      },
+      "trade_records": [],
+      "reconciliation": {
+        "status": "RECORDED",
+        "reasons": [],
+        "duplicate_replays": 0,
+        "source_records": 0,
+        "known_pnl_records": 0,
+        "unknown_pnl_records": 0
+      },
+      "report_digest": "8d8060f9384a4df2f05f9119fd7c6ac8c8184a16f1e97528175170c7e0ac86be",
+      "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+      "report_events": [],
+      "report_day": {
+        "net_pnl": 0,
+        "gross_pnl": 0,
+        "options_charges": 0,
+        "recorded_net_pnl": 0,
+        "trades": 0,
+        "win_rate": "\u2014"
+      },
+      "report_status": "COMPLETE",
+      "report_source_status": "COMPLETE"
     },
     {
       "date": "2026-12-02",
@@ -76,7 +278,36 @@
       "strategies": [],
       "trades_detail": [],
       "unresolved_positions": [],
-      "opened_trades": 0
+      "opened_trades": 0,
+      "report_schema_version": 2,
+      "report_revision": 0,
+      "report_scope": {
+        "kind": "DAY",
+        "date": "2026-12-02",
+        "session_ids": []
+      },
+      "trade_records": [],
+      "reconciliation": {
+        "status": "RECORDED",
+        "reasons": [],
+        "duplicate_replays": 0,
+        "source_records": 0,
+        "known_pnl_records": 0,
+        "unknown_pnl_records": 0
+      },
+      "report_digest": "741988de76d39323b87d630cdf1080b1b139b405bae41d74e429eb45f546200e",
+      "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+      "report_events": [],
+      "report_day": {
+        "net_pnl": 0,
+        "gross_pnl": 0,
+        "options_charges": 0,
+        "recorded_net_pnl": 0,
+        "trades": 0,
+        "win_rate": "\u2014"
+      },
+      "report_status": "COMPLETE",
+      "report_source_status": "COMPLETE"
     },
     {
       "date": "2026-12-03",
@@ -133,7 +364,311 @@
           "tp": 999.2
         }
       ],
-      "opened_trades": 3
+      "opened_trades": 3,
+      "report_schema_version": 2,
+      "report_revision": 5,
+      "report_scope": {
+        "kind": "DAY",
+        "date": "2026-12-03",
+        "session_ids": []
+      },
+      "trade_records": [
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:b534e4beeac46b2bc419cf2575b8a7a9628579d5bdaebff69e2be49c234ad04c"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83600_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 752.93,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-03T10:15:57.338000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 624.36,
+          "target": 1147.13,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-03T10:15:57.338000+05:30",
+              "source_record_id": "journal:b534e4beeac46b2bc419cf2575b8a7a9628579d5bdaebff69e2be49c234ad04c"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:013dbb0efedc6f53a2d4cb10355ebd2d49b57a3623bf9713e59c3c9e4fe6b8e4"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83600_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 752.93,
+          "exit_price": 620.14,
+          "quantity": 20,
+          "entry_at": "2026-12-03T10:15:57.338000+05:30",
+          "exit_at": "2026-12-03T11:25:10.899000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "STOP",
+          "gross_pnl": -2655.8,
+          "charges": 77.22,
+          "net_pnl": -2733.02,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-03T11:25:10.899000+05:30",
+              "source_record_id": "journal:013dbb0efedc6f53a2d4cb10355ebd2d49b57a3623bf9713e59c3c9e4fe6b8e4"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:1efcdb9217cfed4eb763cc8ca200c8371605eabfe7dc840da2597ca973015792"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83600_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 752.78,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-03T11:45:38.042000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 598.01,
+          "target": 1185.98,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-03T11:45:38.042000+05:30",
+              "source_record_id": "journal:1efcdb9217cfed4eb763cc8ca200c8371605eabfe7dc840da2597ca973015792"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:04e98728e7cbd3958ccb6a20a03f5922e49980e2172d68de2be4827c097df008"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83600_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 752.78,
+          "exit_price": 864.67,
+          "quantity": 20,
+          "entry_at": "2026-12-03T11:45:38.042000+05:30",
+          "exit_at": "2026-12-03T12:16:26.408000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "TIME_EXIT",
+          "gross_pnl": 2237.8,
+          "charges": 86.1,
+          "net_pnl": 2151.7,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-03T12:16:26.408000+05:30",
+              "source_record_id": "journal:04e98728e7cbd3958ccb6a20a03f5922e49980e2172d68de2be4827c097df008"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:4a7aac90f2e4c3340aa1fb5dad6533ed0a12bb4d8750f746428eecfb6199b091"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83600_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 815.41,
+          "exit_price": null,
+          "quantity": 80,
+          "entry_at": "2026-12-03T13:35:59.579000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 670.85,
+          "target": 999.2,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-03T13:35:59.579000+05:30",
+              "source_record_id": "journal:4a7aac90f2e4c3340aa1fb5dad6533ed0a12bb4d8750f746428eecfb6199b091"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        }
+      ],
+      "reconciliation": {
+        "status": "REQUIRED",
+        "reasons": [
+          "MISSING_ENTRY_PROVENANCE",
+          "MISSING_TRADE_IDENTITY",
+          "SESSION_COVERAGE_UNCONFIRMED"
+        ],
+        "duplicate_replays": 0,
+        "source_records": 5,
+        "known_pnl_records": 2,
+        "unknown_pnl_records": 0
+      },
+      "report_digest": "954df7b4d89e79d61d07605b0e08a23d6b43ddc5e7a757bcae8611139cb5dce6",
+      "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+      "report_events": [
+        {
+          "session": "2026-12-03_SENSEX_ADVANCED_095750414366",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-03T10:15:57.338000+05:30",
+          "price": 752.93,
+          "quantity": 20,
+          "stop": 624.36,
+          "target": 1147.13,
+          "symbol": "BFO:SENSEX_83600_2026-12-10_PE",
+          "_source_id": "journal:b534e4beeac46b2bc419cf2575b8a7a9628579d5bdaebff69e2be49c234ad04c"
+        },
+        {
+          "session": "2026-12-03_SENSEX_ADVANCED_095750414366",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-03T11:25:10.899000+05:30",
+          "buy_time": "2026-12-03T10:15:57.338000+05:30",
+          "buy_price": 752.93,
+          "sell_price": 620.14,
+          "quantity": 20,
+          "reason": "STOP",
+          "gross_pnl": -2655.8,
+          "net_pnl": -2733.02,
+          "symbol": "BFO:SENSEX_83600_2026-12-10_PE",
+          "_source_id": "journal:013dbb0efedc6f53a2d4cb10355ebd2d49b57a3623bf9713e59c3c9e4fe6b8e4",
+          "fees": {
+            "total": 77.22
+          }
+        },
+        {
+          "session": "2026-12-03_SENSEX_ADVANCED_095750414366",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-03T11:45:38.042000+05:30",
+          "price": 752.78,
+          "quantity": 20,
+          "stop": 598.01,
+          "target": 1185.98,
+          "symbol": "BFO:SENSEX_83600_2026-12-10_PE",
+          "_source_id": "journal:1efcdb9217cfed4eb763cc8ca200c8371605eabfe7dc840da2597ca973015792"
+        },
+        {
+          "session": "2026-12-03_SENSEX_ADVANCED_095750414366",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-03T12:16:26.408000+05:30",
+          "buy_time": "2026-12-03T11:45:38.042000+05:30",
+          "buy_price": 752.78,
+          "sell_price": 864.67,
+          "quantity": 20,
+          "reason": "TIME_EXIT",
+          "gross_pnl": 2237.8,
+          "net_pnl": 2151.7,
+          "symbol": "BFO:SENSEX_83600_2026-12-10_PE",
+          "_source_id": "journal:04e98728e7cbd3958ccb6a20a03f5922e49980e2172d68de2be4827c097df008",
+          "fees": {
+            "total": 86.1
+          }
+        },
+        {
+          "session": "2026-12-03_SENSEX_ADVANCED_122057607248",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-03T13:35:59.579000+05:30",
+          "price": 815.41,
+          "quantity": 80,
+          "stop": 670.85,
+          "target": 999.2,
+          "symbol": "BFO:SENSEX_83600_2026-12-10_CE",
+          "_source_id": "journal:4a7aac90f2e4c3340aa1fb5dad6533ed0a12bb4d8750f746428eecfb6199b091"
+        }
+      ],
+      "report_day": {
+        "net_pnl": -581.32,
+        "gross_pnl": -418.0,
+        "options_charges": 163.32,
+        "recorded_net_pnl": -581.32,
+        "trades": 2,
+        "win_rate": "50%"
+      },
+      "report_status": "RECOVERY_REQUIRED",
+      "report_source_status": "RUNNING"
     },
     {
       "date": "2026-12-04",
@@ -164,18 +699,6 @@
         [
           "12:15",
           "S1_orb",
-          "NFO:NIFTY_25700_2026-12-08_CE",
-          191.55,
-          177.46,
-          "MANDATORY_EOD_EXIT",
-          -4766.45,
-          "10:20",
-          325,
-          "CLOSED"
-        ],
-        [
-          "12:15",
-          "S1_orb",
           "BFO:SENSEX_83900_2026-12-10_CE",
           678.49,
           743.58,
@@ -183,6 +706,18 @@
           1221.25,
           "10:30",
           20,
+          "CLOSED"
+        ],
+        [
+          "12:15",
+          "S1_orb",
+          "NFO:NIFTY_25700_2026-12-08_CE",
+          191.55,
+          177.46,
+          "MANDATORY_EOD_EXIT",
+          -4766.45,
+          "10:20",
+          325,
           "CLOSED"
         ],
         [
@@ -235,7 +770,702 @@
         ]
       ],
       "unresolved_positions": [],
-      "opened_trades": 6
+      "opened_trades": 6,
+      "report_schema_version": 2,
+      "report_revision": 12,
+      "report_scope": {
+        "kind": "DAY",
+        "date": "2026-12-04",
+        "session_ids": []
+      },
+      "trade_records": [
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:311d3068306373997c000038efa7bd19e627a290d708914ea492af6fd9970323"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25700_2026-12-08_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 191.55,
+          "exit_price": null,
+          "quantity": 325,
+          "entry_at": "2026-12-04T10:20:44.227000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 129.89,
+          "target": 329.52,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-04T10:20:44.227000+05:30",
+              "source_record_id": "journal:311d3068306373997c000038efa7bd19e627a290d708914ea492af6fd9970323"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:ff8e8c349aa32091e6ba3eb5ae3b01c264ca8f94f6791790882cc486bc691497"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25700_2026-12-08_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 191.55,
+          "exit_price": 177.46,
+          "quantity": 325,
+          "entry_at": "2026-12-04T10:20:44.227000+05:30",
+          "exit_at": "2026-12-04T12:15:21.552000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "MANDATORY_EOD_EXIT",
+          "gross_pnl": -4579.25,
+          "charges": 187.2,
+          "net_pnl": -4766.45,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-04T12:15:21.552000+05:30",
+              "source_record_id": "journal:ff8e8c349aa32091e6ba3eb5ae3b01c264ca8f94f6791790882cc486bc691497"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:b0535bc5a6533aed1089e7d262ce2a21cdd7c7acd31d68029688e470a8f3a0bb"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25700_2026-12-08_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 137.37,
+          "exit_price": null,
+          "quantity": 325,
+          "entry_at": "2026-12-04T12:31:12.085000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 113.05,
+          "target": 191.53,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-04T12:31:12.085000+05:30",
+              "source_record_id": "journal:b0535bc5a6533aed1089e7d262ce2a21cdd7c7acd31d68029688e470a8f3a0bb"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:69c37b7089b82404cb828ed70af6ca900e30934e16a8f4f0b95901cc6bd8bdbe"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25700_2026-12-08_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 137.37,
+          "exit_price": 112.94,
+          "quantity": 325,
+          "entry_at": "2026-12-04T12:31:12.085000+05:30",
+          "exit_at": "2026-12-04T13:13:22.187000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "STOP",
+          "gross_pnl": -7939.75,
+          "charges": 138.22,
+          "net_pnl": -8077.97,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-04T13:13:22.187000+05:30",
+              "source_record_id": "journal:69c37b7089b82404cb828ed70af6ca900e30934e16a8f4f0b95901cc6bd8bdbe"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:90da265f3fc5095218a3f1d32206a56f41e785f4b802394f5381f23eb2229331"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25750_2026-12-08_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 169.78,
+          "exit_price": null,
+          "quantity": 130,
+          "entry_at": "2026-12-04T13:40:56.407000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 129.25,
+          "target": 217.65,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-04T13:40:56.407000+05:30",
+              "source_record_id": "journal:90da265f3fc5095218a3f1d32206a56f41e785f4b802394f5381f23eb2229331"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:be8f9c221aceb62f944cc72221907cdb508bd7478bd38287d9e35c2b41de3436"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25750_2026-12-08_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 169.78,
+          "exit_price": 132.98,
+          "quantity": 130,
+          "entry_at": "2026-12-04T13:40:56.407000+05:30",
+          "exit_at": "2026-12-04T14:29:16.216000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "STOP",
+          "gross_pnl": -4784.0,
+          "charges": 90.64,
+          "net_pnl": -4874.64,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-04T14:29:16.216000+05:30",
+              "source_record_id": "journal:be8f9c221aceb62f944cc72221907cdb508bd7478bd38287d9e35c2b41de3436"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:3a3ffeca1b2335ea8b41ded159ee84944a1019a7bd4c8b79a634d6ad5ff99204"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 678.49,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-04T10:30:36.520000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 594.3,
+          "target": 994.31,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-04T10:30:36.520000+05:30",
+              "source_record_id": "journal:3a3ffeca1b2335ea8b41ded159ee84944a1019a7bd4c8b79a634d6ad5ff99204"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:dacfe326b73311b3d070d5df60eaa69ab5560dd903a5591cb70e9df6c07c2885"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 678.49,
+          "exit_price": 743.58,
+          "quantity": 20,
+          "entry_at": "2026-12-04T10:30:36.520000+05:30",
+          "exit_at": "2026-12-04T12:15:09.192000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "MANDATORY_EOD_EXIT",
+          "gross_pnl": 1301.8,
+          "charges": 80.55,
+          "net_pnl": 1221.25,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-04T12:15:09.192000+05:30",
+              "source_record_id": "journal:dacfe326b73311b3d070d5df60eaa69ab5560dd903a5591cb70e9df6c07c2885"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:f6962a5008d540a78db4a3aa087dd8771d7f9eaa70a6618afec7218d135ca58b"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 642.82,
+          "exit_price": null,
+          "quantity": 40,
+          "entry_at": "2026-12-04T13:35:53.822000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 581.48,
+          "target": 768.58,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-04T13:35:53.822000+05:30",
+              "source_record_id": "journal:f6962a5008d540a78db4a3aa087dd8771d7f9eaa70a6618afec7218d135ca58b"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:c5868fd9746354d82c2cbaab7781225ac694acc19a179bb5dd29601bad1b5580"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 642.82,
+          "exit_price": 583.11,
+          "quantity": 40,
+          "entry_at": "2026-12-04T13:35:53.822000+05:30",
+          "exit_at": "2026-12-04T13:41:30.775000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "STOP",
+          "gross_pnl": -2388.4,
+          "charges": 101.84,
+          "net_pnl": -2490.24,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-04T13:41:30.775000+05:30",
+              "source_record_id": "journal:c5868fd9746354d82c2cbaab7781225ac694acc19a179bb5dd29601bad1b5580"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:23b4916556b0597adf3b3d63ea9cd02ef328aad4d34c855f155966fa31608ecf"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 621.43,
+          "exit_price": null,
+          "quantity": 60,
+          "entry_at": "2026-12-04T14:20:38.457000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 566.55,
+          "target": 731.1,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-04T14:20:38.457000+05:30",
+              "source_record_id": "journal:23b4916556b0597adf3b3d63ea9cd02ef328aad4d34c855f155966fa31608ecf"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:9671bb53ca8a3850bb6c5a16b578aa1a2fadf3c5e00b8e6f1e4f64b64de035d1"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 621.43,
+          "exit_price": 565.42,
+          "quantity": 60,
+          "entry_at": "2026-12-04T14:20:38.457000+05:30",
+          "exit_at": "2026-12-04T15:08:55.467000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "STOP",
+          "gross_pnl": -3360.6,
+          "charges": 126.71,
+          "net_pnl": -3487.31,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-04T15:08:55.467000+05:30",
+              "source_record_id": "journal:9671bb53ca8a3850bb6c5a16b578aa1a2fadf3c5e00b8e6f1e4f64b64de035d1"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        }
+      ],
+      "reconciliation": {
+        "status": "REQUIRED",
+        "reasons": [
+          "MISSING_ENTRY_PROVENANCE",
+          "MISSING_TRADE_IDENTITY",
+          "SESSION_COVERAGE_UNCONFIRMED"
+        ],
+        "duplicate_replays": 0,
+        "source_records": 12,
+        "known_pnl_records": 6,
+        "unknown_pnl_records": 0
+      },
+      "report_digest": "bb12610ce18e5adc1c8b8d6a2f7b6ffded80fa3deabb3df708bdd32bf5369b16",
+      "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+      "report_events": [
+        {
+          "session": "2026-12-04_NIFTY_ADVANCED_091500000206",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-04T10:20:44.227000+05:30",
+          "price": 191.55,
+          "quantity": 325,
+          "stop": 129.89,
+          "target": 329.52,
+          "symbol": "NFO:NIFTY_25700_2026-12-08_CE",
+          "_source_id": "journal:311d3068306373997c000038efa7bd19e627a290d708914ea492af6fd9970323"
+        },
+        {
+          "session": "2026-12-04_NIFTY_ADVANCED_091500000206",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-04T12:15:21.552000+05:30",
+          "buy_time": "2026-12-04T10:20:44.227000+05:30",
+          "buy_price": 191.55,
+          "sell_price": 177.46,
+          "quantity": 325,
+          "reason": "MANDATORY_EOD_EXIT",
+          "gross_pnl": -4579.25,
+          "options_charges": 187.2,
+          "net_pnl": -4766.45,
+          "symbol": "NFO:NIFTY_25700_2026-12-08_CE",
+          "_source_id": "journal:ff8e8c349aa32091e6ba3eb5ae3b01c264ca8f94f6791790882cc486bc691497",
+          "fees": {
+            "total": 187.2
+          }
+        },
+        {
+          "session": "2026-12-04_NIFTY_ADVANCED_122111205342",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-04T12:31:12.085000+05:30",
+          "price": 137.37,
+          "quantity": 325,
+          "stop": 113.05,
+          "target": 191.53,
+          "symbol": "NFO:NIFTY_25700_2026-12-08_PE",
+          "_source_id": "journal:b0535bc5a6533aed1089e7d262ce2a21cdd7c7acd31d68029688e470a8f3a0bb"
+        },
+        {
+          "session": "2026-12-04_NIFTY_ADVANCED_122111205342",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-04T13:13:22.187000+05:30",
+          "buy_time": "2026-12-04T12:31:12.085000+05:30",
+          "buy_price": 137.37,
+          "sell_price": 112.94,
+          "quantity": 325,
+          "reason": "STOP",
+          "gross_pnl": -7939.75,
+          "options_charges": 138.22,
+          "net_pnl": -8077.97,
+          "symbol": "NFO:NIFTY_25700_2026-12-08_PE",
+          "_source_id": "journal:69c37b7089b82404cb828ed70af6ca900e30934e16a8f4f0b95901cc6bd8bdbe",
+          "fees": {
+            "total": 138.22
+          }
+        },
+        {
+          "session": "2026-12-04_NIFTY_ADVANCED_122111205342",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-04T13:40:56.407000+05:30",
+          "price": 169.78,
+          "quantity": 130,
+          "stop": 129.25,
+          "target": 217.65,
+          "symbol": "NFO:NIFTY_25750_2026-12-08_CE",
+          "_source_id": "journal:90da265f3fc5095218a3f1d32206a56f41e785f4b802394f5381f23eb2229331"
+        },
+        {
+          "session": "2026-12-04_NIFTY_ADVANCED_122111205342",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-04T14:29:16.216000+05:30",
+          "buy_time": "2026-12-04T13:40:56.407000+05:30",
+          "buy_price": 169.78,
+          "sell_price": 132.98,
+          "quantity": 130,
+          "reason": "STOP",
+          "gross_pnl": -4784.0,
+          "options_charges": 90.64,
+          "net_pnl": -4874.64,
+          "symbol": "NFO:NIFTY_25750_2026-12-08_CE",
+          "_source_id": "journal:be8f9c221aceb62f944cc72221907cdb508bd7478bd38287d9e35c2b41de3436",
+          "fees": {
+            "total": 90.64
+          }
+        },
+        {
+          "session": "2026-12-04_SENSEX_ADVANCED_091500000206",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-04T10:30:36.520000+05:30",
+          "price": 678.49,
+          "quantity": 20,
+          "stop": 594.3,
+          "target": 994.31,
+          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+          "_source_id": "journal:3a3ffeca1b2335ea8b41ded159ee84944a1019a7bd4c8b79a634d6ad5ff99204"
+        },
+        {
+          "session": "2026-12-04_SENSEX_ADVANCED_091500000206",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-04T12:15:09.192000+05:30",
+          "buy_time": "2026-12-04T10:30:36.520000+05:30",
+          "buy_price": 678.49,
+          "sell_price": 743.58,
+          "quantity": 20,
+          "reason": "MANDATORY_EOD_EXIT",
+          "gross_pnl": 1301.8,
+          "options_charges": 80.55,
+          "net_pnl": 1221.25,
+          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+          "_source_id": "journal:dacfe326b73311b3d070d5df60eaa69ab5560dd903a5591cb70e9df6c07c2885",
+          "fees": {
+            "total": 80.55
+          }
+        },
+        {
+          "session": "2026-12-04_SENSEX_ADVANCED_122111204132",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-04T13:35:53.822000+05:30",
+          "price": 642.82,
+          "quantity": 40,
+          "stop": 581.48,
+          "target": 768.58,
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "_source_id": "journal:f6962a5008d540a78db4a3aa087dd8771d7f9eaa70a6618afec7218d135ca58b"
+        },
+        {
+          "session": "2026-12-04_SENSEX_ADVANCED_122111204132",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-04T13:41:30.775000+05:30",
+          "buy_time": "2026-12-04T13:35:53.822000+05:30",
+          "buy_price": 642.82,
+          "sell_price": 583.11,
+          "quantity": 40,
+          "reason": "STOP",
+          "gross_pnl": -2388.4,
+          "options_charges": 101.84,
+          "net_pnl": -2490.24,
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "_source_id": "journal:c5868fd9746354d82c2cbaab7781225ac694acc19a179bb5dd29601bad1b5580",
+          "fees": {
+            "total": 101.84
+          }
+        },
+        {
+          "session": "2026-12-04_SENSEX_ADVANCED_122111204132",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-04T14:20:38.457000+05:30",
+          "price": 621.43,
+          "quantity": 60,
+          "stop": 566.55,
+          "target": 731.1,
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "_source_id": "journal:23b4916556b0597adf3b3d63ea9cd02ef328aad4d34c855f155966fa31608ecf"
+        },
+        {
+          "session": "2026-12-04_SENSEX_ADVANCED_122111204132",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-04T15:08:55.467000+05:30",
+          "buy_time": "2026-12-04T14:20:38.457000+05:30",
+          "buy_price": 621.43,
+          "sell_price": 565.42,
+          "quantity": 60,
+          "reason": "STOP",
+          "gross_pnl": -3360.6,
+          "options_charges": 126.71,
+          "net_pnl": -3487.31,
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "_source_id": "journal:9671bb53ca8a3850bb6c5a16b578aa1a2fadf3c5e00b8e6f1e4f64b64de035d1",
+          "fees": {
+            "total": 126.71
+          }
+        }
+      ],
+      "report_day": {
+        "net_pnl": -22475.36,
+        "gross_pnl": -21750.2,
+        "options_charges": 725.16,
+        "recorded_net_pnl": -22475.36,
+        "trades": 6,
+        "win_rate": "17%"
+      },
+      "report_status": "RECOVERY_REQUIRED",
+      "report_source_status": "COMPLETE"
     },
     {
       "date": "2026-12-07",
@@ -313,51 +1543,533 @@
         ]
       ],
       "unresolved_positions": [],
-      "opened_trades": 4
+      "opened_trades": 4,
+      "report_schema_version": 2,
+      "report_revision": 8,
+      "report_scope": {
+        "kind": "DAY",
+        "date": "2026-12-07",
+        "session_ids": []
+      },
+      "trade_records": [
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:bc1bb1b20039444738a5efd190e49aa47710f11c77346c276992bd3a9a4c1973"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 90.75,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-07T11:55:40.528000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 72.59,
+          "target": 127.96,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-07T11:55:40.528000+05:30",
+              "source_record_id": "journal:bc1bb1b20039444738a5efd190e49aa47710f11c77346c276992bd3a9a4c1973"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:82035b1645545369eab6fd647a401339a8600996200fdf7512c004949ab9a324"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 90.75,
+          "exit_price": 96.1,
+          "quantity": 65,
+          "entry_at": "2026-12-07T11:55:40.528000+05:30",
+          "exit_at": "2026-12-07T12:15:30.223000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "MANDATORY_EOD_EXIT",
+          "gross_pnl": 347.75,
+          "charges": 61.55,
+          "net_pnl": 286.2,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-07T12:15:30.223000+05:30",
+              "source_record_id": "journal:82035b1645545369eab6fd647a401339a8600996200fdf7512c004949ab9a324"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:0f944713344025f2fd42cf2cf9b72e9f3b03fa1f39b2255861d31085653875f4"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 82.24,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-07T13:50:56.060000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 70.5,
+          "target": 104.7,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-07T13:50:56.060000+05:30",
+              "source_record_id": "journal:0f944713344025f2fd42cf2cf9b72e9f3b03fa1f39b2255861d31085653875f4"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:f79afeb12bfe07b978ccfe2705b3ccfd44ec618b81377c68fd0e8f389d515d99"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 82.24,
+          "exit_price": 65.97,
+          "quantity": 65,
+          "entry_at": "2026-12-07T13:50:56.060000+05:30",
+          "exit_at": "2026-12-07T14:49:20.227000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "STOP",
+          "gross_pnl": -1057.55,
+          "charges": 57.47,
+          "net_pnl": -1115.02,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-07T14:49:20.227000+05:30",
+              "source_record_id": "journal:f79afeb12bfe07b978ccfe2705b3ccfd44ec618b81377c68fd0e8f389d515d99"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:6e90abe62d8a5ba16c5b5258e1fb97451d507d7ba513f53318b33e75a7fb642e"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 543.52,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-07T12:25:58.687000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 470.05,
+          "target": 588.52,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-07T12:25:58.687000+05:30",
+              "source_record_id": "journal:6e90abe62d8a5ba16c5b5258e1fb97451d507d7ba513f53318b33e75a7fb642e"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:878c03d01329b6b01900ac0a99b93de635d96a5d44827f4f48140924bab7586e"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 543.52,
+          "exit_price": 599.55,
+          "quantity": 20,
+          "entry_at": "2026-12-07T12:25:58.687000+05:30",
+          "exit_at": "2026-12-07T12:33:06.139000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "TARGET",
+          "gross_pnl": 1120.6,
+          "charges": 74.32,
+          "net_pnl": 1046.28,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-07T12:33:06.139000+05:30",
+              "source_record_id": "journal:878c03d01329b6b01900ac0a99b93de635d96a5d44827f4f48140924bab7586e"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:8949ad3e3640896a24670fda8daf105ccb720786ca3c5e5a14c3f7e58badfbfa"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 503.9,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-07T14:25:34.577000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 444.41,
+          "target": 614.02,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-07T14:25:34.577000+05:30",
+              "source_record_id": "journal:8949ad3e3640896a24670fda8daf105ccb720786ca3c5e5a14c3f7e58badfbfa"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:5c3ef270780763d7feb41440682e56e105ae9a65f28e923e6f1afb2c0b193c01"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 503.9,
+          "exit_price": 436.58,
+          "quantity": 20,
+          "entry_at": "2026-12-07T14:25:34.577000+05:30",
+          "exit_at": "2026-12-07T14:49:30.499000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "STOP",
+          "gross_pnl": -1346.4,
+          "charges": 67.74,
+          "net_pnl": -1414.14,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-07T14:49:30.499000+05:30",
+              "source_record_id": "journal:5c3ef270780763d7feb41440682e56e105ae9a65f28e923e6f1afb2c0b193c01"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        }
+      ],
+      "reconciliation": {
+        "status": "REQUIRED",
+        "reasons": [
+          "MISSING_ENTRY_PROVENANCE",
+          "MISSING_TRADE_IDENTITY",
+          "SESSION_COVERAGE_UNCONFIRMED"
+        ],
+        "duplicate_replays": 0,
+        "source_records": 8,
+        "known_pnl_records": 4,
+        "unknown_pnl_records": 0
+      },
+      "report_digest": "86b2738b69002fbea425e61333cc01f3678289f91ac78338230b0291cfd2a941",
+      "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+      "report_events": [
+        {
+          "session": "2026-12-07_NIFTY_ADVANCED_102859942374",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-07T11:55:40.528000+05:30",
+          "price": 90.75,
+          "quantity": 65,
+          "stop": 72.59,
+          "target": 127.96,
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "_source_id": "journal:bc1bb1b20039444738a5efd190e49aa47710f11c77346c276992bd3a9a4c1973"
+        },
+        {
+          "session": "2026-12-07_NIFTY_ADVANCED_102859942374",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-07T12:15:30.223000+05:30",
+          "buy_time": "2026-12-07T11:55:40.528000+05:30",
+          "buy_price": 90.75,
+          "sell_price": 96.1,
+          "quantity": 65,
+          "reason": "MANDATORY_EOD_EXIT",
+          "gross_pnl": 347.75,
+          "options_charges": 61.55,
+          "net_pnl": 286.2,
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "_source_id": "journal:82035b1645545369eab6fd647a401339a8600996200fdf7512c004949ab9a324",
+          "fees": {
+            "total": 61.55
+          }
+        },
+        {
+          "session": "2026-12-07_NIFTY_ADVANCED_122056025746",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-07T13:50:56.060000+05:30",
+          "price": 82.24,
+          "quantity": 65,
+          "stop": 70.5,
+          "target": 104.7,
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "_source_id": "journal:0f944713344025f2fd42cf2cf9b72e9f3b03fa1f39b2255861d31085653875f4"
+        },
+        {
+          "session": "2026-12-07_NIFTY_ADVANCED_122056025746",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-07T14:49:20.227000+05:30",
+          "buy_time": "2026-12-07T13:50:56.060000+05:30",
+          "buy_price": 82.24,
+          "sell_price": 65.97,
+          "quantity": 65,
+          "reason": "STOP",
+          "gross_pnl": -1057.55,
+          "options_charges": 57.47,
+          "net_pnl": -1115.02,
+          "symbol": "NFO:NIFTY_25750_2026-12-08_PE",
+          "_source_id": "journal:f79afeb12bfe07b978ccfe2705b3ccfd44ec618b81377c68fd0e8f389d515d99",
+          "fees": {
+            "total": 57.47
+          }
+        },
+        {
+          "session": "2026-12-07_SENSEX_ADVANCED_122056025664",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-07T12:25:58.687000+05:30",
+          "price": 543.52,
+          "quantity": 20,
+          "stop": 470.05,
+          "target": 588.52,
+          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+          "_source_id": "journal:6e90abe62d8a5ba16c5b5258e1fb97451d507d7ba513f53318b33e75a7fb642e"
+        },
+        {
+          "session": "2026-12-07_SENSEX_ADVANCED_122056025664",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-07T12:33:06.139000+05:30",
+          "buy_time": "2026-12-07T12:25:58.687000+05:30",
+          "buy_price": 543.52,
+          "sell_price": 599.55,
+          "quantity": 20,
+          "reason": "TARGET",
+          "gross_pnl": 1120.6,
+          "options_charges": 74.32,
+          "net_pnl": 1046.28,
+          "symbol": "BFO:SENSEX_83900_2026-12-10_CE",
+          "_source_id": "journal:878c03d01329b6b01900ac0a99b93de635d96a5d44827f4f48140924bab7586e",
+          "fees": {
+            "total": 74.32
+          }
+        },
+        {
+          "session": "2026-12-07_SENSEX_ADVANCED_122056025664",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-07T14:25:34.577000+05:30",
+          "price": 503.9,
+          "quantity": 20,
+          "stop": 444.41,
+          "target": 614.02,
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "_source_id": "journal:8949ad3e3640896a24670fda8daf105ccb720786ca3c5e5a14c3f7e58badfbfa"
+        },
+        {
+          "session": "2026-12-07_SENSEX_ADVANCED_122056025664",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-07T14:49:30.499000+05:30",
+          "buy_time": "2026-12-07T14:25:34.577000+05:30",
+          "buy_price": 503.9,
+          "sell_price": 436.58,
+          "quantity": 20,
+          "reason": "STOP",
+          "gross_pnl": -1346.4,
+          "options_charges": 67.74,
+          "net_pnl": -1414.14,
+          "symbol": "BFO:SENSEX_84000_2026-12-10_PE",
+          "_source_id": "journal:5c3ef270780763d7feb41440682e56e105ae9a65f28e923e6f1afb2c0b193c01",
+          "fees": {
+            "total": 67.74
+          }
+        }
+      ],
+      "report_day": {
+        "net_pnl": -1196.68,
+        "gross_pnl": -935.6,
+        "options_charges": 261.08,
+        "recorded_net_pnl": -1196.68,
+        "trades": 4,
+        "win_rate": "50%"
+      },
+      "report_status": "RECOVERY_REQUIRED",
+      "report_source_status": "COMPLETE"
     },
     {
       "date": "2026-12-08",
-      "net_pnl": -2261.21,
-      "trades": 17,
-      "wins": 8,
-      "losses": 9,
-      "win_rate": "47%",
-      "gross_profit": 11815.48,
-      "gross_loss": 14076.69,
+      "net_pnl": -13799.14,
+      "trades": 30,
+      "wins": 10,
+      "losses": 20,
+      "win_rate": "33%",
+      "gross_profit": 14466.62,
+      "gross_loss": 28265.76,
       "strategies": [
         {
           "name": "S1_orb",
-          "trades": 5,
+          "trades": 7,
           "wins": 3,
-          "pnl": 1733.91,
-          "win_rate": "60%"
+          "pnl": -2110.92,
+          "win_rate": "43%"
         },
         {
           "name": "S2_supertrend_sma",
-          "trades": 3,
+          "trades": 5,
           "wins": 1,
-          "pnl": -1770.63,
-          "win_rate": "33%"
+          "pnl": -1971.65,
+          "win_rate": "20%"
         },
         {
-          "name": "S4_buffer_breakout",
-          "trades": 4,
-          "wins": 2,
-          "pnl": -432.5,
+          "name": "S3_utbot_macd",
+          "trades": 2,
+          "wins": 1,
+          "pnl": 396.8,
           "win_rate": "50%"
         },
         {
-          "name": "S5_sma_rsi",
-          "trades": 3,
-          "wins": 1,
-          "pnl": -1970.71,
+          "name": "S4_buffer_breakout",
+          "trades": 6,
+          "wins": 2,
+          "pnl": -3939.36,
           "win_rate": "33%"
         },
         {
-          "name": "S7_reversal_v1",
-          "trades": 2,
+          "name": "S5_sma_rsi",
+          "trades": 6,
           "wins": 1,
-          "pnl": 178.72,
+          "pnl": -6456.9,
+          "win_rate": "17%"
+        },
+        {
+          "name": "S7_reversal_v1",
+          "trades": 4,
+          "wins": 2,
+          "pnl": 282.89,
           "win_rate": "50%"
         }
       ],
@@ -436,6 +2148,18 @@
         ],
         [
           "12:05",
+          "S2_supertrend_sma",
+          "NFO:NIFTY_26100_2026-12-15_CE",
+          244.95,
+          208.05,
+          "REVERSE",
+          -2478.73,
+          "12:00",
+          65,
+          "CLOSED"
+        ],
+        [
+          "12:05",
           "S1_orb",
           "NFO:NIFTY_26000_2026-12-15_CE",
           306.95,
@@ -480,30 +2204,6 @@
           1624.55,
           "",
           20,
-          "CLOSED"
-        ],
-        [
-          "12:05",
-          "S2_supertrend_sma",
-          "NFO:NIFTY_26100_2026-12-15_CE",
-          244.95,
-          208.05,
-          "REVERSE",
-          -2478.73,
-          "12:00",
-          65,
-          "CLOSED"
-        ],
-        [
-          "12:15",
-          "S1_orb",
-          "NFO:NIFTY_26100_2026-12-15_CE",
-          207.1,
-          215.69,
-          "MANDATORY_EOD_EXIT",
-          478.03,
-          "10:21",
-          65,
           "CLOSED"
         ],
         [
@@ -555,6 +2255,102 @@
           "CLOSED"
         ],
         [
+          "12:15",
+          "S1_orb",
+          "NFO:NIFTY_26100_2026-12-15_CE",
+          207.1,
+          215.69,
+          "MANDATORY_EOD_EXIT",
+          478.03,
+          "10:21",
+          65,
+          "CLOSED"
+        ],
+        [
+          "12:21",
+          "S2_supertrend_sma",
+          "NFO:NIFTY_26100_2026-12-15_CE",
+          206.65,
+          206.1,
+          "REVERSE",
+          -114.79,
+          "12:00",
+          65,
+          "CLOSED"
+        ],
+        [
+          "12:21",
+          "S2_supertrend_sma",
+          "BFO:SENSEX_85100_2026-12-10_CE",
+          377.5,
+          376.4,
+          "REVERSE",
+          -86.23,
+          "12:00",
+          20,
+          "CLOSED"
+        ],
+        [
+          "12:30",
+          "S7_reversal_v1",
+          "BFO:SENSEX_84700_2026-12-10_PE",
+          368.85,
+          318.8,
+          "SL",
+          -1063.71,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:05",
+          "S4_buffer_breakout",
+          "BFO:SENSEX_84700_2026-12-10_CE",
+          584.45,
+          553.2,
+          "SL",
+          -698.3,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:10",
+          "S1_orb",
+          "BFO:SENSEX_84700_2026-12-10_CE",
+          582.55,
+          541.35,
+          "SL",
+          -896.2,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:10",
+          "S5_sma_rsi",
+          "BFO:SENSEX_85100_2026-12-10_CE",
+          377.5,
+          343.55,
+          "SL",
+          -741.97,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "13:15",
+          "S3_utbot_macd",
+          "BFO:SENSEX_84800_2026-12-10_PE",
+          416.3,
+          365.2,
+          "SL",
+          -1086.46,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
           "13:20",
           "S1_orb",
           "NFO:NIFTY_26100_2026-12-15_CE",
@@ -565,10 +2361,3363 @@
           "13:15",
           65,
           "CLOSED"
+        ],
+        [
+          "14:30",
+          "S5_sma_rsi",
+          "BFO:SENSEX_84800_2026-12-10_PE",
+          425.15,
+          376.5,
+          "SL",
+          -1037.62,
+          "",
+          20,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S1_orb",
+          "NFO:NIFTY_26000_2026-12-15_CE",
+          264.1,
+          220.0,
+          "EOD",
+          -2948.63,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S4_buffer_breakout",
+          "NFO:NIFTY_26050_2026-12-15_CE",
+          235.7,
+          193.7,
+          "EOD",
+          -2808.56,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S5_sma_rsi",
+          "NFO:NIFTY_26100_2026-12-15_CE",
+          209.5,
+          169.0,
+          "EOD",
+          -2706.6,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S7_reversal_v1",
+          "NFO:NIFTY_25950_2026-12-15_PE",
+          133.25,
+          152.3,
+          "EOD",
+          1167.88,
+          "",
+          65,
+          "CLOSED"
+        ],
+        [
+          "15:05",
+          "S3_utbot_macd",
+          "NFO:NIFTY_26000_2026-12-15_PE",
+          150.3,
+          174.25,
+          "EOD",
+          1483.26,
+          "",
+          65,
+          "CLOSED"
         ]
       ],
       "unresolved_positions": [],
-      "opened_trades": 17
+      "opened_trades": 30,
+      "report_schema_version": 2,
+      "report_revision": 60,
+      "report_scope": {
+        "kind": "DAY",
+        "date": "2026-12-08",
+        "session_ids": []
+      },
+      "trade_records": [
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:95f0fc6bb111999e57baec239499ab44bba2673b46e5b4d0707e0ef851ffe034"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 207.1,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T10:21:00.397000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 174.77,
+          "target": 300.89,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T10:21:00.397000+05:30",
+              "source_record_id": "journal:95f0fc6bb111999e57baec239499ab44bba2673b46e5b4d0707e0ef851ffe034"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:e48d712e168ebcd021f0c54f494f0cae381a987aed34548a6f9d36f8509093fa"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 207.1,
+          "exit_price": 215.69,
+          "quantity": 65,
+          "entry_at": "2026-12-08T10:21:00.397000+05:30",
+          "exit_at": "2026-12-08T12:15:15.034000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "MANDATORY_EOD_EXIT",
+          "gross_pnl": 558.35,
+          "charges": 80.32,
+          "net_pnl": 478.03,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:15:15.034000+05:30",
+              "source_record_id": "journal:e48d712e168ebcd021f0c54f494f0cae381a987aed34548a6f9d36f8509093fa"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:f82a93a9b409e63d4c2878c488f8b02e878239bf3e5d144dd2c8735ff23e114e"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 222.91,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T13:15:38.789000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 194.22,
+          "target": 298.54,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T13:15:38.789000+05:30",
+              "source_record_id": "journal:f82a93a9b409e63d4c2878c488f8b02e878239bf3e5d144dd2c8735ff23e114e"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:0644300b6a63a8d91aadb14b687bbb4ad9e2f73a81925f0dac2a46304920985b"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 222.91,
+          "exit_price": 203.4,
+          "quantity": 65,
+          "entry_at": "2026-12-08T13:15:38.789000+05:30",
+          "exit_at": "2026-12-08T13:20:42.507000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "INDEX_STOP",
+          "gross_pnl": -1268.15,
+          "charges": 79.45,
+          "net_pnl": -1347.6,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T13:20:42.507000+05:30",
+              "source_record_id": "journal:0644300b6a63a8d91aadb14b687bbb4ad9e2f73a81925f0dac2a46304920985b"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:c757f2d5bf0ec1fc0d7114c01686dd8a7442b55232f838fdd51539f9df73ebd8"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 513.26,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T10:15:34.309000+05:30",
+          "exit_at": null,
+          "current_stop_loss": 397.6,
+          "target": 719.99,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T10:15:34.309000+05:30",
+              "source_record_id": "journal:c757f2d5bf0ec1fc0d7114c01686dd8a7442b55232f838fdd51539f9df73ebd8"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:69fb7c17b30d322ed65068072df3e891c622881ebceeec6fe70f3601681cee8b"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": null,
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 513.26,
+          "exit_price": 717.29,
+          "quantity": 20,
+          "entry_at": "2026-12-08T10:15:34.309000+05:30",
+          "exit_at": "2026-12-08T10:27:20.829000+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "TARGET",
+          "gross_pnl": 4080.6,
+          "charges": 78.98,
+          "net_pnl": 4001.62,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T10:27:20.829000+05:30",
+              "source_record_id": "journal:69fb7c17b30d322ed65068072df3e891c622881ebceeec6fe70f3601681cee8b"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:2f65297e3da22c52759d760483bfe91c788141bc6ab72393b1275e7296c60e65"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S1_orb",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 306.95,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 276.95,
+          "target": 376.95,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:2f65297e3da22c52759d760483bfe91c788141bc6ab72393b1275e7296c60e65"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:b5a66c589db4caf07b2be9d1ef9b747173bfe8749850b80aa09ccbf1fd5e3cca"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 244.95,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 214.95,
+          "target": 294.95,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:b5a66c589db4caf07b2be9d1ef9b747173bfe8749850b80aa09ccbf1fd5e3cca"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:637a81dc51775deecbab5b6ee694fb8d4f60fec3e6c9d8950e137fbab8454fb6"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 274.3,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 244.3,
+          "target": 334.3,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:637a81dc51775deecbab5b6ee694fb8d4f60fec3e6c9d8950e137fbab8454fb6"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:9f5c06f14cd44a4964e4a4c187041936ea18df1bd213ab1e59b5263bb7fb0a94"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 244.95,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 214.95,
+          "target": 294.95,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:9f5c06f14cd44a4964e4a4c187041936ea18df1bd213ab1e59b5263bb7fb0a94"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:a18b7402feb40d04239cbdc9f8032fc283b2900acf8aa30671e8c95c3ac64f8c"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S7_reversal_v1",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25950_2026-12-15_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 111.75,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 81.75,
+          "target": 171.75,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:a18b7402feb40d04239cbdc9f8032fc283b2900acf8aa30671e8c95c3ac64f8c"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:e9ed196a59de1698ad37f44267129e6da234f32d395fdfe91bd946cd5029ad59"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S1_orb",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 747.9,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 717.9,
+          "target": 817.9,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:e9ed196a59de1698ad37f44267129e6da234f32d395fdfe91bd946cd5029ad59"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:b49edda239a11afa8bb4129e82a4ec1995695fc736aa661a44c4354efa728db6"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 501.1,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 471.1,
+          "target": 551.1,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:b49edda239a11afa8bb4129e82a4ec1995695fc736aa661a44c4354efa728db6"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:600e3dcc1eab352b81c7b007366b478e7a47f0d1b6c2ad68246888a915f82a24"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 747.5,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 717.5,
+          "target": 807.5,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:600e3dcc1eab352b81c7b007366b478e7a47f0d1b6c2ad68246888a915f82a24"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:e6093312257aae8c2882e6d9065029faa708c15777cbbdb515f18b01ce3e2295"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 501.1,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 471.1,
+          "target": 551.1,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:e6093312257aae8c2882e6d9065029faa708c15777cbbdb515f18b01ce3e2295"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:5a461cb1d4c73cd4995d4f52050fe6b4bb69b289d0572a8d110577abaaf172f3"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S7_reversal_v1",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 269.55,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T11:00:11.552840+05:30",
+          "exit_at": null,
+          "current_stop_loss": 239.55,
+          "target": 329.55,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T11:00:11.552840+05:30",
+              "source_record_id": "journal:5a461cb1d4c73cd4995d4f52050fe6b4bb69b289d0572a8d110577abaaf172f3"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:264933346e1e1590173bacb9ec1eeea177f898868729d1d32e50a1fa85e09c66"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 747.5,
+          "exit_price": 810.45,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T11:30:12.691310+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "TP",
+          "gross_pnl": 1259.0,
+          "charges": 83.63,
+          "net_pnl": 1175.37,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T11:30:12.691310+05:30",
+              "source_record_id": "journal:264933346e1e1590173bacb9ec1eeea177f898868729d1d32e50a1fa85e09c66"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:e6288c5ea16293bd07e53eafb9cfd714c1034313e19f5cba250e6defab3db6bd"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S7_reversal_v1",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 269.55,
+          "exit_price": 235.95,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T11:30:12.691310+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -672.0,
+          "charges": 58.25,
+          "net_pnl": -730.25,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T11:30:12.691310+05:30",
+              "source_record_id": "journal:e6288c5ea16293bd07e53eafb9cfd714c1034313e19f5cba250e6defab3db6bd"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:808c8e232cdba6eb071314a9e2c7b2ad56d9cd90dd8805c7165ef777a115a5f1"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S1_orb",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 747.9,
+          "exit_price": 823.05,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T11:35:18.808071+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "TP",
+          "gross_pnl": 1503.0,
+          "charges": 84.74,
+          "net_pnl": 1418.26,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T11:35:18.808071+05:30",
+              "source_record_id": "journal:808c8e232cdba6eb071314a9e2c7b2ad56d9cd90dd8805c7165ef777a115a5f1"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:c23d6a0300b04c7a555bc83a935d7a6bf94e00bd439dd574671b764a33dc48c7"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 501.1,
+          "exit_price": 559.95,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T11:35:18.808071+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "TP",
+          "gross_pnl": 1177.0,
+          "charges": 72.66,
+          "net_pnl": 1104.34,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T11:35:18.808071+05:30",
+              "source_record_id": "journal:c23d6a0300b04c7a555bc83a935d7a6bf94e00bd439dd574671b764a33dc48c7"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:597e422ab849e90db6d1fddd7fdf7b396be0cfdcf951a57e6c3c262c17090d18"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 501.1,
+          "exit_price": 559.95,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T11:35:18.808071+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "TP",
+          "gross_pnl": 1177.0,
+          "charges": 72.66,
+          "net_pnl": 1104.34,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T11:35:18.808071+05:30",
+              "source_record_id": "journal:597e422ab849e90db6d1fddd7fdf7b396be0cfdcf951a57e6c3c262c17090d18"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:0a2733651db72dcf0c135da1154d24791caa26c8a709f5c7300a7e7b182690f4"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85000_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 412.95,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:00:00.104059+05:30",
+          "exit_at": null,
+          "current_stop_loss": 382.95,
+          "target": 472.95,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:00:00.104059+05:30",
+              "source_record_id": "journal:0a2733651db72dcf0c135da1154d24791caa26c8a709f5c7300a7e7b182690f4"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:7b13615a41179905e56114949ef44cb80ec6caaaaae7f49633f9ae292a4bb58a"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 244.95,
+          "exit_price": 208.05,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:05:04.972549+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "REVERSE",
+          "gross_pnl": -2398.5,
+          "charges": 80.23,
+          "net_pnl": -2478.73,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:05:04.972549+05:30",
+              "source_record_id": "journal:7b13615a41179905e56114949ef44cb80ec6caaaaae7f49633f9ae292a4bb58a"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:05bd555b3c8eb8c589578c31f3de6adc797e84a9cc74828a21799da5ee41ee27"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S1_orb",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 306.95,
+          "exit_price": 265.0,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:05:04.972549+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -2726.75,
+          "charges": 89.65,
+          "net_pnl": -2816.4,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:05:04.972549+05:30",
+              "source_record_id": "journal:05bd555b3c8eb8c589578c31f3de6adc797e84a9cc74828a21799da5ee41ee27"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:d178e8bffd96ba3777897bd283a2b8e2a4171d347d43a179d018fbb9576065cb"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 274.3,
+          "exit_price": 235.05,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:05:04.972549+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -2551.25,
+          "charges": 84.85,
+          "net_pnl": -2636.1,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:05:04.972549+05:30",
+              "source_record_id": "journal:d178e8bffd96ba3777897bd283a2b8e2a4171d347d43a179d018fbb9576065cb"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:0d4723efde0ff5c1f0ea6bb79c069f01bc50e91a8e6c778cce9b0baf66729930"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 244.95,
+          "exit_price": 208.05,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:05:04.972549+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -2398.5,
+          "charges": 80.23,
+          "net_pnl": -2478.73,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:05:04.972549+05:30",
+              "source_record_id": "journal:0d4723efde0ff5c1f0ea6bb79c069f01bc50e91a8e6c778cce9b0baf66729930"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:6e9d0f9eb7e627256eb752e07f672c3b8c22e1747bd5a612212069b51861efbf"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85000_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 412.95,
+          "exit_price": 497.65,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:05:04.972549+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "TP",
+          "gross_pnl": 1694.0,
+          "charges": 69.45,
+          "net_pnl": 1624.55,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:05:04.972549+05:30",
+              "source_record_id": "journal:6e9d0f9eb7e627256eb752e07f672c3b8c22e1747bd5a612212069b51861efbf"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:4fb5b6b156df2148ef0850b889c6035a11078ebd4d8c99fd9b4d2a634a2a4b04"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 448.0,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:05:04.972549+05:30",
+          "exit_at": null,
+          "current_stop_loss": 418.0,
+          "target": 498.0,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:05:04.972549+05:30",
+              "source_record_id": "journal:4fb5b6b156df2148ef0850b889c6035a11078ebd4d8c99fd9b4d2a634a2a4b04"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:b04fe51ab97846510aad00593a21ea7ad65e34e83853b1323ba606d2b893379a"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 458.0,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:10:09.285028+05:30",
+          "exit_at": null,
+          "current_stop_loss": 428.0,
+          "target": 518.0,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:10:09.285028+05:30",
+              "source_record_id": "journal:b04fe51ab97846510aad00593a21ea7ad65e34e83853b1323ba606d2b893379a"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:47a3e8cfcdae628ec8c7763745ec1ccc90e62e490de2bcbc34dce26e6367bba3"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 458.0,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:10:09.285028+05:30",
+          "exit_at": null,
+          "current_stop_loss": 428.0,
+          "target": 508.0,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:10:09.285028+05:30",
+              "source_record_id": "journal:47a3e8cfcdae628ec8c7763745ec1ccc90e62e490de2bcbc34dce26e6367bba3"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:2d28b92e1bd2eb198a792569b9d83c6c1dd799b353338c1a99ef93b723fb9e55"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S7_reversal_v1",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25950_2026-12-15_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 111.75,
+          "exit_price": 126.75,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:15:12.675311+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": 975.0,
+          "charges": 66.03,
+          "net_pnl": 908.97,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:15:12.675311+05:30",
+              "source_record_id": "journal:2d28b92e1bd2eb198a792569b9d83c6c1dd799b353338c1a99ef93b723fb9e55"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:42566f4d96e994ab7c425c8cfa253437eb278d430636c02e50fc1b5dc61e597e"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 448.0,
+          "exit_price": 431.55,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:15:12.675311+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": -329.0,
+          "charges": 67.24,
+          "net_pnl": -396.24,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:15:12.675311+05:30",
+              "source_record_id": "journal:42566f4d96e994ab7c425c8cfa253437eb278d430636c02e50fc1b5dc61e597e"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:d92ecb4c4e4cdd29a825d727efefaa6661f34d2c2717496cea12d0f49ec46277"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 458.0,
+          "exit_price": 431.55,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:15:12.675311+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": -529.0,
+          "charges": 67.32,
+          "net_pnl": -596.32,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:15:12.675311+05:30",
+              "source_record_id": "journal:d92ecb4c4e4cdd29a825d727efefaa6661f34d2c2717496cea12d0f49ec46277"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:f205662829b8c910a7465cbb1f2f23a99ccce0682f115ec317245706002281c4"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 458.0,
+          "exit_price": 431.55,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:15:12.675311+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": -529.0,
+          "charges": 67.32,
+          "net_pnl": -596.32,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:15:12.675311+05:30",
+              "source_record_id": "journal:f205662829b8c910a7465cbb1f2f23a99ccce0682f115ec317245706002281c4"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:5d155cff409417d64c38c47952e39aba63188bd23c88a0d9d3972f0dc42db737"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S1_orb",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 264.1,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 234.10000000000002,
+          "target": 334.1,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:5d155cff409417d64c38c47952e39aba63188bd23c88a0d9d3972f0dc42db737"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:454471058aad2ee9a39d3615e02dc0d62cc7e1a5beecaf23c0cc42afcd26597c"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 206.65,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 176.65,
+          "target": 256.65,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:454471058aad2ee9a39d3615e02dc0d62cc7e1a5beecaf23c0cc42afcd26597c"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:199eb3ad6ac8b563d7a116d8152636d5dc94ae88fa351dd8f21670d3f73c2db4"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 206.65,
+          "exit_price": 206.1,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:21:21.940942+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "REVERSE",
+          "gross_pnl": -35.75,
+          "charges": 79.04,
+          "net_pnl": -114.79,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:199eb3ad6ac8b563d7a116d8152636d5dc94ae88fa351dd8f21670d3f73c2db4"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:daba7d16fa1806bf2646d40b763ce487d0a4aa8668f6c4ba43c9074a34a838cd"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 235.7,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 205.7,
+          "target": 295.7,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:daba7d16fa1806bf2646d40b763ce487d0a4aa8668f6c4ba43c9074a34a838cd"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:dcabb0654f187b92e16cc01b8909870b9b4480de8bfc9eb6822d64b002608ecb"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 209.5,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 179.5,
+          "target": 259.5,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:dcabb0654f187b92e16cc01b8909870b9b4480de8bfc9eb6822d64b002608ecb"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:6d4af72d514b3981fa364ebddcff66291cc131cc71fede9c0a0c036e6d01a30f"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S7_reversal_v1",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25950_2026-12-15_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 133.25,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 103.25,
+          "target": 193.25,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:6d4af72d514b3981fa364ebddcff66291cc131cc71fede9c0a0c036e6d01a30f"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:14b9fe5811a40705031677f86f3b23d374d9ec25b7fd0880bb041d654d66c959"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S1_orb",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 582.55,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 552.55,
+          "target": 652.55,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:14b9fe5811a40705031677f86f3b23d374d9ec25b7fd0880bb041d654d66c959"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:c5b496eca7506e15401f2cefe2490fd66589ea3b34a8468342c73bfacaeb9e53"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 377.5,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 347.5,
+          "target": 427.5,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:c5b496eca7506e15401f2cefe2490fd66589ea3b34a8468342c73bfacaeb9e53"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:f18b72e3fac5abf42461b97bbdf5f02e5759c7af3fd5ff727d75cf296fd30ae5"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S2_supertrend_sma",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 377.5,
+          "exit_price": 376.4,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:21:21.940942+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "REVERSE",
+          "gross_pnl": -22.0,
+          "charges": 64.23,
+          "net_pnl": -86.23,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:f18b72e3fac5abf42461b97bbdf5f02e5759c7af3fd5ff727d75cf296fd30ae5"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:29c8100370a7d116ceb452fd4e4bfc6b9afa24606e81d9e4ab2d47c249ab00a9"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 584.45,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 554.45,
+          "target": 644.45,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:29c8100370a7d116ceb452fd4e4bfc6b9afa24606e81d9e4ab2d47c249ab00a9"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:5df0e7ace6c5e117ca14dbdf461b03dac229666de3a5a8339c6bf41575eef62f"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 377.5,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 347.5,
+          "target": 427.5,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:5df0e7ace6c5e117ca14dbdf461b03dac229666de3a5a8339c6bf41575eef62f"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:9b1884d0e4435070c232efac22c9348d69fd652a8b9950434788ea3ecdd186b8"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S7_reversal_v1",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 368.85,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T12:21:21.940942+05:30",
+          "exit_at": null,
+          "current_stop_loss": 338.85,
+          "target": 428.85,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T12:21:21.940942+05:30",
+              "source_record_id": "journal:9b1884d0e4435070c232efac22c9348d69fd652a8b9950434788ea3ecdd186b8"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:c25c74c99e51be9262245c30d662cc0d3bb9ba48563df42109f9f1a0416e3742"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S7_reversal_v1",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 368.85,
+          "exit_price": 318.8,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T12:30:15.434995+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -1001.0,
+          "charges": 62.71,
+          "net_pnl": -1063.71,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T12:30:15.434995+05:30",
+              "source_record_id": "journal:c25c74c99e51be9262245c30d662cc0d3bb9ba48563df42109f9f1a0416e3742"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:d32ab26a759c3ed43d71e088ce21b29b31a92bffd2805a76d2ca0c10c724f70b"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S3_utbot_macd",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 416.3,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T13:05:10.290756+05:30",
+          "exit_at": null,
+          "current_stop_loss": 386.3,
+          "target": 466.3,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T13:05:10.290756+05:30",
+              "source_record_id": "journal:d32ab26a759c3ed43d71e088ce21b29b31a92bffd2805a76d2ca0c10c724f70b"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:101c3bcda9a2790f957dcab64a4d7678044bf20135f9a79db43a20dd5b772985"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 584.45,
+          "exit_price": 553.2,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T13:05:10.290756+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -625.0,
+          "charges": 73.3,
+          "net_pnl": -698.3,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T13:05:10.290756+05:30",
+              "source_record_id": "journal:101c3bcda9a2790f957dcab64a4d7678044bf20135f9a79db43a20dd5b772985"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:88ae99eb74f2327c29b92279a6d79fc21c4fa27da3691f9d9d4ef5569831b119"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S1_orb",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 582.55,
+          "exit_price": 541.35,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T13:10:15.464303+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -824.0,
+          "charges": 72.2,
+          "net_pnl": -896.2,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T13:10:15.464303+05:30",
+              "source_record_id": "journal:88ae99eb74f2327c29b92279a6d79fc21c4fa27da3691f9d9d4ef5569831b119"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:45b8b02971c9c5b7e8c9c31c23e44475cbd0f73667338b2e0e01091f27172612"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 377.5,
+          "exit_price": 343.55,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T13:10:15.464303+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -679.0,
+          "charges": 62.97,
+          "net_pnl": -741.97,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T13:10:15.464303+05:30",
+              "source_record_id": "journal:45b8b02971c9c5b7e8c9c31c23e44475cbd0f73667338b2e0e01091f27172612"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:d9d3832640d4b98ec594473739e747406e5d75e4415e68a02a36d550278c96dd"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S3_utbot_macd",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 416.3,
+          "exit_price": 365.2,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T13:15:19.679680+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -1022.0,
+          "charges": 64.46,
+          "net_pnl": -1086.46,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T13:15:19.679680+05:30",
+              "source_record_id": "journal:d9d3832640d4b98ec594473739e747406e5d75e4415e68a02a36d550278c96dd"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:c97368b784466999bacc90aca508a8ce808621fa43a86291a9632553cd54394a"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S3_utbot_macd",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 150.3,
+          "exit_price": null,
+          "quantity": 65,
+          "entry_at": "2026-12-08T13:25:06.736270+05:30",
+          "exit_at": null,
+          "current_stop_loss": 120.30000000000001,
+          "target": 200.3,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T13:25:06.736270+05:30",
+              "source_record_id": "journal:c97368b784466999bacc90aca508a8ce808621fa43a86291a9632553cd54394a"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:743cd9fc66a75e4fec44260c755f9509560c38f5eccede9a45a57a75c2b503fe"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 425.15,
+          "exit_price": null,
+          "quantity": 20,
+          "entry_at": "2026-12-08T13:30:11.244903+05:30",
+          "exit_at": null,
+          "current_stop_loss": 395.15,
+          "target": 475.15,
+          "exit_reason": null,
+          "gross_pnl": null,
+          "charges": null,
+          "net_pnl": null,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "OPEN",
+              "at": "2026-12-08T13:30:11.244903+05:30",
+              "source_record_id": "journal:743cd9fc66a75e4fec44260c755f9509560c38f5eccede9a45a57a75c2b503fe"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": false,
+          "reconciliation_reasons": [
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:97ae819bf898f58eec475ce28a687a7fe3a78bf4f71cfb7cc3ee0727767d97ff"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "SENSEX",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 425.15,
+          "exit_price": 376.5,
+          "quantity": 20,
+          "entry_at": null,
+          "exit_at": "2026-12-08T14:30:03.486315+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "SL",
+          "gross_pnl": -973.0,
+          "charges": 64.62,
+          "net_pnl": -1037.62,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T14:30:03.486315+05:30",
+              "source_record_id": "journal:97ae819bf898f58eec475ce28a687a7fe3a78bf4f71cfb7cc3ee0727767d97ff"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:19f0c67002bc1606dc647718cead88fbbac45e1416d0ea13f79bc52a4c32d161"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S1_orb",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 264.1,
+          "exit_price": 220.0,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T15:05:11.108647+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": -2866.5,
+          "charges": 82.13,
+          "net_pnl": -2948.63,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T15:05:11.108647+05:30",
+              "source_record_id": "journal:19f0c67002bc1606dc647718cead88fbbac45e1416d0ea13f79bc52a4c32d161"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:7461f6a57f113eb8526f2387e4ceb695bc3d8187a6b901767dc92f5c2e9c1172"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S4_buffer_breakout",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 235.7,
+          "exit_price": 193.7,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T15:05:11.108647+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": -2730.0,
+          "charges": 78.56,
+          "net_pnl": -2808.56,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T15:05:11.108647+05:30",
+              "source_record_id": "journal:7461f6a57f113eb8526f2387e4ceb695bc3d8187a6b901767dc92f5c2e9c1172"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:b144e2db6812b301d6f48414174c0b27631e33a35bc3c286a047f65cad3fba34"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S5_sma_rsi",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 209.5,
+          "exit_price": 169.0,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T15:05:11.108647+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": -2632.5,
+          "charges": 74.1,
+          "net_pnl": -2706.6,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T15:05:11.108647+05:30",
+              "source_record_id": "journal:b144e2db6812b301d6f48414174c0b27631e33a35bc3c286a047f65cad3fba34"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:2a4f316452610e4c3db026a46a3a4772340712047760a2c181feb14046ea4b1a"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S7_reversal_v1",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_25950_2026-12-15_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 133.25,
+          "exit_price": 152.3,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T15:05:11.108647+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": 1238.25,
+          "charges": 70.37,
+          "net_pnl": 1167.88,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T15:05:11.108647+05:30",
+              "source_record_id": "journal:2a4f316452610e4c3db026a46a3a4772340712047760a2c181feb14046ea4b1a"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        },
+        {
+          "trade_id": null,
+          "source_record_ids": [
+            "journal:120fa4f631a54b2324be20bf7fb8eaf4d8203f5cf04cb9d05bdc3eeccbfb3d66"
+          ],
+          "identity_source": null,
+          "session_id": null,
+          "engine_instance_id": null,
+          "strategy": "S3_utbot_macd",
+          "market": "NIFTY",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_PE",
+          "status": "RECOVERY_REQUIRED",
+          "identity_status": "MISSING",
+          "entry_price": 150.3,
+          "exit_price": 174.25,
+          "quantity": 65,
+          "entry_at": null,
+          "exit_at": "2026-12-08T15:05:11.108647+05:30",
+          "current_stop_loss": null,
+          "target": null,
+          "exit_reason": "EOD",
+          "gross_pnl": 1556.75,
+          "charges": 73.49,
+          "net_pnl": 1483.26,
+          "realized_pnl_eligible": false,
+          "event_timeline": [
+            {
+              "action": "CLOSE",
+              "at": "2026-12-08T15:05:11.108647+05:30",
+              "source_record_id": "journal:120fa4f631a54b2324be20bf7fb8eaf4d8203f5cf04cb9d05bdc3eeccbfb3d66"
+            }
+          ],
+          "stop_updates": [],
+          "recorded_close": true,
+          "reconciliation_reasons": [
+            "MISSING_ENTRY_PROVENANCE",
+            "MISSING_TRADE_IDENTITY"
+          ]
+        }
+      ],
+      "reconciliation": {
+        "status": "REQUIRED",
+        "reasons": [
+          "MISSING_ENTRY_PROVENANCE",
+          "MISSING_TRADE_IDENTITY",
+          "SESSION_COVERAGE_UNCONFIRMED"
+        ],
+        "duplicate_replays": 0,
+        "source_records": 60,
+        "known_pnl_records": 30,
+        "unknown_pnl_records": 0
+      },
+      "report_digest": "f4476ff26ac4903b365e8bb904f45a36171615233be11a6f6540e5f1e27fddf7",
+      "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+      "report_events": [
+        {
+          "session": "2026-12-08_NIFTY_ADVANCED_091500000122",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-08T10:21:00.397000+05:30",
+          "price": 207.1,
+          "quantity": 65,
+          "stop": 174.77,
+          "target": 300.89,
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "_source_id": "journal:95f0fc6bb111999e57baec239499ab44bba2673b46e5b4d0707e0ef851ffe034"
+        },
+        {
+          "session": "2026-12-08_NIFTY_ADVANCED_091500000122",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-08T12:15:15.034000+05:30",
+          "buy_time": "2026-12-08T10:21:00.397000+05:30",
+          "buy_price": 207.1,
+          "sell_price": 215.69,
+          "quantity": 65,
+          "reason": "MANDATORY_EOD_EXIT",
+          "gross_pnl": 558.35,
+          "options_charges": 80.32,
+          "net_pnl": 478.03,
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "_source_id": "journal:e48d712e168ebcd021f0c54f494f0cae381a987aed34548a6f9d36f8509093fa",
+          "fees": {
+            "total": 80.32
+          }
+        },
+        {
+          "session": "2026-12-08_NIFTY_ADVANCED_122123140462",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-08T13:15:38.789000+05:30",
+          "price": 222.91,
+          "quantity": 65,
+          "stop": 194.22,
+          "target": 298.54,
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "_source_id": "journal:f82a93a9b409e63d4c2878c488f8b02e878239bf3e5d144dd2c8735ff23e114e"
+        },
+        {
+          "session": "2026-12-08_NIFTY_ADVANCED_122123140462",
+          "market": "NIFTY",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-08T13:20:42.507000+05:30",
+          "buy_time": "2026-12-08T13:15:38.789000+05:30",
+          "buy_price": 222.91,
+          "sell_price": 203.4,
+          "quantity": 65,
+          "reason": "INDEX_STOP",
+          "gross_pnl": -1268.15,
+          "options_charges": 79.45,
+          "net_pnl": -1347.6,
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "_source_id": "journal:0644300b6a63a8d91aadb14b687bbb4ad9e2f73a81925f0dac2a46304920985b",
+          "fees": {
+            "total": 79.45
+          }
+        },
+        {
+          "session": "2026-12-08_SENSEX_ADVANCED_091500000135",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_BUY_FILLED",
+          "timestamp": "2026-12-08T10:15:34.309000+05:30",
+          "price": 513.26,
+          "quantity": 20,
+          "stop": 397.6,
+          "target": 719.99,
+          "symbol": "BFO:SENSEX_84800_2026-12-10_CE",
+          "_source_id": "journal:c757f2d5bf0ec1fc0d7114c01686dd8a7442b55232f838fdd51539f9df73ebd8"
+        },
+        {
+          "session": "2026-12-08_SENSEX_ADVANCED_091500000135",
+          "market": "SENSEX",
+          "mode": "EXPERIMENTAL_ALL_DAY_PAPER_NO_EXCHANGE_FILLS",
+          "event": "PAPER_TRADE_CLOSED",
+          "timestamp": "2026-12-08T10:27:20.829000+05:30",
+          "buy_time": "2026-12-08T10:15:34.309000+05:30",
+          "buy_price": 513.26,
+          "sell_price": 717.29,
+          "quantity": 20,
+          "reason": "TARGET",
+          "gross_pnl": 4080.6,
+          "options_charges": 78.98,
+          "net_pnl": 4001.62,
+          "symbol": "BFO:SENSEX_84800_2026-12-10_CE",
+          "_source_id": "journal:69fb7c17b30d322ed65068072df3e891c622881ebceeec6fe70f3601681cee8b",
+          "fees": {
+            "total": 78.98
+          }
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S1_orb",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "NFO:NIFTY_26000_2026-12-15_CE",
+          "entry_premium": 306.95,
+          "qty": 65,
+          "sl": 276.95,
+          "tp": 376.95,
+          "_source_id": "journal:2f65297e3da22c52759d760483bfe91c788141bc6ab72393b1275e7296c60e65"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry_premium": 244.95,
+          "qty": 65,
+          "sl": 214.95,
+          "tp": 294.95,
+          "_source_id": "journal:b5a66c589db4caf07b2be9d1ef9b747173bfe8749850b80aa09ccbf1fd5e3cca"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
+          "entry_premium": 274.3,
+          "qty": 65,
+          "sl": 244.3,
+          "tp": 334.3,
+          "_source_id": "journal:637a81dc51775deecbab5b6ee694fb8d4f60fec3e6c9d8950e137fbab8454fb6"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry_premium": 244.95,
+          "qty": 65,
+          "sl": 214.95,
+          "tp": 294.95,
+          "_source_id": "journal:9f5c06f14cd44a4964e4a4c187041936ea18df1bd213ab1e59b5263bb7fb0a94"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S7_reversal_v1",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "NFO:NIFTY_25950_2026-12-15_PE",
+          "entry_premium": 111.75,
+          "qty": 65,
+          "sl": 81.75,
+          "tp": 171.75,
+          "_source_id": "journal:a18b7402feb40d04239cbdc9f8032fc283b2900acf8aa30671e8c95c3ac64f8c"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S1_orb",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "entry_premium": 747.9,
+          "qty": 20,
+          "sl": 717.9,
+          "tp": 817.9,
+          "_source_id": "journal:e9ed196a59de1698ad37f44267129e6da234f32d395fdfe91bd946cd5029ad59"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "entry_premium": 501.1,
+          "qty": 20,
+          "sl": 471.1,
+          "tp": 551.1,
+          "_source_id": "journal:b49edda239a11afa8bb4129e82a4ec1995695fc736aa661a44c4354efa728db6"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "entry_premium": 747.5,
+          "qty": 20,
+          "sl": 717.5,
+          "tp": 807.5,
+          "_source_id": "journal:600e3dcc1eab352b81c7b007366b478e7a47f0d1b6c2ad68246888a915f82a24"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "entry_premium": 501.1,
+          "qty": 20,
+          "sl": 471.1,
+          "tp": 551.1,
+          "_source_id": "journal:e6093312257aae8c2882e6d9065029faa708c15777cbbdb515f18b01ce3e2295"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:00:11.552840+05:30",
+          "strategy": "S7_reversal_v1",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "BFO:SENSEX_84700_2026-12-10_PE",
+          "entry_premium": 269.55,
+          "qty": 20,
+          "sl": 239.55,
+          "tp": 329.55,
+          "_source_id": "journal:5a461cb1d4c73cd4995d4f52050fe6b4bb69b289d0572a8d110577abaaf172f3"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:30:12.691310+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "TP",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "entry_premium": 747.5,
+          "exit_premium": 810.45,
+          "qty": 20,
+          "gross_pnl": 1259.0,
+          "options_charges": 83.63,
+          "net_pnl": 1175.37,
+          "_source_id": "journal:264933346e1e1590173bacb9ec1eeea177f898868729d1d32e50a1fa85e09c66",
+          "fees": 83.63
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:30:12.691310+05:30",
+          "strategy": "S7_reversal_v1",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_PE",
+          "entry_premium": 269.55,
+          "exit_premium": 235.95,
+          "qty": 20,
+          "gross_pnl": -672.0,
+          "options_charges": 58.25,
+          "net_pnl": -730.25,
+          "_source_id": "journal:e6288c5ea16293bd07e53eafb9cfd714c1034313e19f5cba250e6defab3db6bd",
+          "fees": 58.25
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:35:18.808071+05:30",
+          "strategy": "S1_orb",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "TP",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "entry_premium": 747.9,
+          "exit_premium": 823.05,
+          "qty": 20,
+          "gross_pnl": 1503.0,
+          "options_charges": 84.74,
+          "net_pnl": 1418.26,
+          "_source_id": "journal:808c8e232cdba6eb071314a9e2c7b2ad56d9cd90dd8805c7165ef777a115a5f1",
+          "fees": 84.74
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:35:18.808071+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "TP",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "entry_premium": 501.1,
+          "exit_premium": 559.95,
+          "qty": 20,
+          "gross_pnl": 1177.0,
+          "options_charges": 72.66,
+          "net_pnl": 1104.34,
+          "_source_id": "journal:c23d6a0300b04c7a555bc83a935d7a6bf94e00bd439dd574671b764a33dc48c7",
+          "fees": 72.66
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T11:35:18.808071+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "TP",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "entry_premium": 501.1,
+          "exit_premium": 559.95,
+          "qty": 20,
+          "gross_pnl": 1177.0,
+          "options_charges": 72.66,
+          "net_pnl": 1104.34,
+          "_source_id": "journal:597e422ab849e90db6d1fddd7fdf7b396be0cfdcf951a57e6c3c262c17090d18",
+          "fees": 72.66
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:00:00.104059+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "BFO:SENSEX_85000_2026-12-10_PE",
+          "entry_premium": 412.95,
+          "qty": 20,
+          "sl": 382.95,
+          "tp": 472.95,
+          "_source_id": "journal:0a2733651db72dcf0c135da1154d24791caa26c8a709f5c7300a7e7b182690f4"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:05:04.972549+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "REVERSE",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry_premium": 244.95,
+          "exit_premium": 208.05,
+          "qty": 65,
+          "gross_pnl": -2398.5,
+          "options_charges": 80.23,
+          "net_pnl": -2478.73,
+          "_source_id": "journal:7b13615a41179905e56114949ef44cb80ec6caaaaae7f49633f9ae292a4bb58a",
+          "fees": 80.23
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:05:04.972549+05:30",
+          "strategy": "S1_orb",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_CE",
+          "entry_premium": 306.95,
+          "exit_premium": 265.0,
+          "qty": 65,
+          "gross_pnl": -2726.75,
+          "options_charges": 89.65,
+          "net_pnl": -2816.4,
+          "_source_id": "journal:05bd555b3c8eb8c589578c31f3de6adc797e84a9cc74828a21799da5ee41ee27",
+          "fees": 89.65
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:05:04.972549+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
+          "entry_premium": 274.3,
+          "exit_premium": 235.05,
+          "qty": 65,
+          "gross_pnl": -2551.25,
+          "options_charges": 84.85,
+          "net_pnl": -2636.1,
+          "_source_id": "journal:d178e8bffd96ba3777897bd283a2b8e2a4171d347d43a179d018fbb9576065cb",
+          "fees": 84.85
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:05:04.972549+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry_premium": 244.95,
+          "exit_premium": 208.05,
+          "qty": 65,
+          "gross_pnl": -2398.5,
+          "options_charges": 80.23,
+          "net_pnl": -2478.73,
+          "_source_id": "journal:0d4723efde0ff5c1f0ea6bb79c069f01bc50e91a8e6c778cce9b0baf66729930",
+          "fees": 80.23
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:05:04.972549+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "TP",
+          "symbol": "BFO:SENSEX_85000_2026-12-10_PE",
+          "entry_premium": 412.95,
+          "exit_premium": 497.65,
+          "qty": 20,
+          "gross_pnl": 1694.0,
+          "options_charges": 69.45,
+          "net_pnl": 1624.55,
+          "_source_id": "journal:6e9d0f9eb7e627256eb752e07f672c3b8c22e1747bd5a612212069b51861efbf",
+          "fees": 69.45
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:05:04.972549+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "entry_premium": 448.0,
+          "qty": 20,
+          "sl": 418.0,
+          "tp": 498.0,
+          "_source_id": "journal:4fb5b6b156df2148ef0850b889c6035a11078ebd4d8c99fd9b4d2a634a2a4b04"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:10:09.285028+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "entry_premium": 458.0,
+          "qty": 20,
+          "sl": 428.0,
+          "tp": 518.0,
+          "_source_id": "journal:b04fe51ab97846510aad00593a21ea7ad65e34e83853b1323ba606d2b893379a"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:10:09.285028+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "entry_premium": 458.0,
+          "qty": 20,
+          "sl": 428.0,
+          "tp": 508.0,
+          "_source_id": "journal:47a3e8cfcdae628ec8c7763745ec1ccc90e62e490de2bcbc34dce26e6367bba3"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:15:12.675311+05:30",
+          "strategy": "S7_reversal_v1",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "NFO:NIFTY_25950_2026-12-15_PE",
+          "entry_premium": 111.75,
+          "exit_premium": 126.75,
+          "qty": 65,
+          "gross_pnl": 975.0,
+          "options_charges": 66.03,
+          "net_pnl": 908.97,
+          "_source_id": "journal:2d28b92e1bd2eb198a792569b9d83c6c1dd799b353338c1a99ef93b723fb9e55",
+          "fees": 66.03
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:15:12.675311+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "entry_premium": 448.0,
+          "exit_premium": 431.55,
+          "qty": 20,
+          "gross_pnl": -329.0,
+          "options_charges": 67.24,
+          "net_pnl": -396.24,
+          "_source_id": "journal:42566f4d96e994ab7c425c8cfa253437eb278d430636c02e50fc1b5dc61e597e",
+          "fees": 67.24
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:15:12.675311+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "entry_premium": 458.0,
+          "exit_premium": 431.55,
+          "qty": 20,
+          "gross_pnl": -529.0,
+          "options_charges": 67.32,
+          "net_pnl": -596.32,
+          "_source_id": "journal:d92ecb4c4e4cdd29a825d727efefaa6661f34d2c2717496cea12d0f49ec46277",
+          "fees": 67.32
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:15:12.675311+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "BFO:SENSEX_84900_2026-12-10_PE",
+          "entry_premium": 458.0,
+          "exit_premium": 431.55,
+          "qty": 20,
+          "gross_pnl": -529.0,
+          "options_charges": 67.32,
+          "net_pnl": -596.32,
+          "_source_id": "journal:f205662829b8c910a7465cbb1f2f23a99ccce0682f115ec317245706002281c4",
+          "fees": 67.32
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S1_orb",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "NFO:NIFTY_26000_2026-12-15_CE",
+          "entry_premium": 264.1,
+          "qty": 65,
+          "sl": 234.10000000000002,
+          "tp": 334.1,
+          "_source_id": "journal:5d155cff409417d64c38c47952e39aba63188bd23c88a0d9d3972f0dc42db737"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry_premium": 206.65,
+          "qty": 65,
+          "sl": 176.65,
+          "tp": 256.65,
+          "_source_id": "journal:454471058aad2ee9a39d3615e02dc0d62cc7e1a5beecaf23c0cc42afcd26597c"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "REVERSE",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry_premium": 206.65,
+          "exit_premium": 206.1,
+          "qty": 65,
+          "gross_pnl": -35.75,
+          "options_charges": 79.04,
+          "net_pnl": -114.79,
+          "_source_id": "journal:199eb3ad6ac8b563d7a116d8152636d5dc94ae88fa351dd8f21670d3f73c2db4",
+          "fees": 79.04
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
+          "entry_premium": 235.7,
+          "qty": 65,
+          "sl": 205.7,
+          "tp": 295.7,
+          "_source_id": "journal:daba7d16fa1806bf2646d40b763ce487d0a4aa8668f6c4ba43c9074a34a838cd"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry_premium": 209.5,
+          "qty": 65,
+          "sl": 179.5,
+          "tp": 259.5,
+          "_source_id": "journal:dcabb0654f187b92e16cc01b8909870b9b4480de8bfc9eb6822d64b002608ecb"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S7_reversal_v1",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "NFO:NIFTY_25950_2026-12-15_PE",
+          "entry_premium": 133.25,
+          "qty": 65,
+          "sl": 103.25,
+          "tp": 193.25,
+          "_source_id": "journal:6d4af72d514b3981fa364ebddcff66291cc131cc71fede9c0a0c036e6d01a30f"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S1_orb",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "entry_premium": 582.55,
+          "qty": 20,
+          "sl": 552.55,
+          "tp": 652.55,
+          "_source_id": "journal:14b9fe5811a40705031677f86f3b23d374d9ec25b7fd0880bb041d654d66c959"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "entry_premium": 377.5,
+          "qty": 20,
+          "sl": 347.5,
+          "tp": 427.5,
+          "_source_id": "journal:c5b496eca7506e15401f2cefe2490fd66589ea3b34a8468342c73bfacaeb9e53"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S2_supertrend_sma",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "REVERSE",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "entry_premium": 377.5,
+          "exit_premium": 376.4,
+          "qty": 20,
+          "gross_pnl": -22.0,
+          "options_charges": 64.23,
+          "net_pnl": -86.23,
+          "_source_id": "journal:f18b72e3fac5abf42461b97bbdf5f02e5759c7af3fd5ff727d75cf296fd30ae5",
+          "fees": 64.23
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "entry_premium": 584.45,
+          "qty": 20,
+          "sl": 554.45,
+          "tp": 644.45,
+          "_source_id": "journal:29c8100370a7d116ceb452fd4e4bfc6b9afa24606e81d9e4ab2d47c249ab00a9"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": 1,
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "entry_premium": 377.5,
+          "qty": 20,
+          "sl": 347.5,
+          "tp": 427.5,
+          "_source_id": "journal:5df0e7ace6c5e117ca14dbdf461b03dac229666de3a5a8339c6bf41575eef62f"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:21:21.940942+05:30",
+          "strategy": "S7_reversal_v1",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "BFO:SENSEX_84700_2026-12-10_PE",
+          "entry_premium": 368.85,
+          "qty": 20,
+          "sl": 338.85,
+          "tp": 428.85,
+          "_source_id": "journal:9b1884d0e4435070c232efac22c9348d69fd652a8b9950434788ea3ecdd186b8"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T12:30:15.434995+05:30",
+          "strategy": "S7_reversal_v1",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_PE",
+          "entry_premium": 368.85,
+          "exit_premium": 318.8,
+          "qty": 20,
+          "gross_pnl": -1001.0,
+          "options_charges": 62.71,
+          "net_pnl": -1063.71,
+          "_source_id": "journal:c25c74c99e51be9262245c30d662cc0d3bb9ba48563df42109f9f1a0416e3742",
+          "fees": 62.71
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T13:05:10.290756+05:30",
+          "strategy": "S3_utbot_macd",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "BFO:SENSEX_84800_2026-12-10_PE",
+          "entry_premium": 416.3,
+          "qty": 20,
+          "sl": 386.3,
+          "tp": 466.3,
+          "_source_id": "journal:d32ab26a759c3ed43d71e088ce21b29b31a92bffd2805a76d2ca0c10c724f70b"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T13:05:10.290756+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "entry_premium": 584.45,
+          "exit_premium": 553.2,
+          "qty": 20,
+          "gross_pnl": -625.0,
+          "options_charges": 73.3,
+          "net_pnl": -698.3,
+          "_source_id": "journal:101c3bcda9a2790f957dcab64a4d7678044bf20135f9a79db43a20dd5b772985",
+          "fees": 73.3
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T13:10:15.464303+05:30",
+          "strategy": "S1_orb",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "BFO:SENSEX_84700_2026-12-10_CE",
+          "entry_premium": 582.55,
+          "exit_premium": 541.35,
+          "qty": 20,
+          "gross_pnl": -824.0,
+          "options_charges": 72.2,
+          "net_pnl": -896.2,
+          "_source_id": "journal:88ae99eb74f2327c29b92279a6d79fc21c4fa27da3691f9d9d4ef5569831b119",
+          "fees": 72.2
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T13:10:15.464303+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "BFO:SENSEX_85100_2026-12-10_CE",
+          "entry_premium": 377.5,
+          "exit_premium": 343.55,
+          "qty": 20,
+          "gross_pnl": -679.0,
+          "options_charges": 62.97,
+          "net_pnl": -741.97,
+          "_source_id": "journal:45b8b02971c9c5b7e8c9c31c23e44475cbd0f73667338b2e0e01091f27172612",
+          "fees": 62.97
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T13:15:19.679680+05:30",
+          "strategy": "S3_utbot_macd",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_PE",
+          "entry_premium": 416.3,
+          "exit_premium": 365.2,
+          "qty": 20,
+          "gross_pnl": -1022.0,
+          "options_charges": 64.46,
+          "net_pnl": -1086.46,
+          "_source_id": "journal:d9d3832640d4b98ec594473739e747406e5d75e4415e68a02a36d550278c96dd",
+          "fees": 64.46
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T13:25:06.736270+05:30",
+          "strategy": "S3_utbot_macd",
+          "underlying": "NIFTY",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "NFO:NIFTY_26000_2026-12-15_PE",
+          "entry_premium": 150.3,
+          "qty": 65,
+          "sl": 120.30000000000001,
+          "tp": 200.3,
+          "_source_id": "journal:c97368b784466999bacc90aca508a8ce808621fa43a86291a9632553cd54394a"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T13:30:11.244903+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "SENSEX",
+          "action": "OPEN",
+          "side": -1,
+          "symbol": "BFO:SENSEX_84800_2026-12-10_PE",
+          "entry_premium": 425.15,
+          "qty": 20,
+          "sl": 395.15,
+          "tp": 475.15,
+          "_source_id": "journal:743cd9fc66a75e4fec44260c755f9509560c38f5eccede9a45a57a75c2b503fe"
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T14:30:03.486315+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "SENSEX",
+          "action": "CLOSE",
+          "exit_type": "SL",
+          "symbol": "BFO:SENSEX_84800_2026-12-10_PE",
+          "entry_premium": 425.15,
+          "exit_premium": 376.5,
+          "qty": 20,
+          "gross_pnl": -973.0,
+          "options_charges": 64.62,
+          "net_pnl": -1037.62,
+          "_source_id": "journal:97ae819bf898f58eec475ce28a687a7fe3a78bf4f71cfb7cc3ee0727767d97ff",
+          "fees": 64.62
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T15:05:11.108647+05:30",
+          "strategy": "S1_orb",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_CE",
+          "entry_premium": 264.1,
+          "exit_premium": 220.0,
+          "qty": 65,
+          "gross_pnl": -2866.5,
+          "options_charges": 82.13,
+          "net_pnl": -2948.63,
+          "_source_id": "journal:19f0c67002bc1606dc647718cead88fbbac45e1416d0ea13f79bc52a4c32d161",
+          "fees": 82.13
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T15:05:11.108647+05:30",
+          "strategy": "S4_buffer_breakout",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "NFO:NIFTY_26050_2026-12-15_CE",
+          "entry_premium": 235.7,
+          "exit_premium": 193.7,
+          "qty": 65,
+          "gross_pnl": -2730.0,
+          "options_charges": 78.56,
+          "net_pnl": -2808.56,
+          "_source_id": "journal:7461f6a57f113eb8526f2387e4ceb695bc3d8187a6b901767dc92f5c2e9c1172",
+          "fees": 78.56
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T15:05:11.108647+05:30",
+          "strategy": "S5_sma_rsi",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "NFO:NIFTY_26100_2026-12-15_CE",
+          "entry_premium": 209.5,
+          "exit_premium": 169.0,
+          "qty": 65,
+          "gross_pnl": -2632.5,
+          "options_charges": 74.1,
+          "net_pnl": -2706.6,
+          "_source_id": "journal:b144e2db6812b301d6f48414174c0b27631e33a35bc3c286a047f65cad3fba34",
+          "fees": 74.1
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T15:05:11.108647+05:30",
+          "strategy": "S7_reversal_v1",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "NFO:NIFTY_25950_2026-12-15_PE",
+          "entry_premium": 133.25,
+          "exit_premium": 152.3,
+          "qty": 65,
+          "gross_pnl": 1238.25,
+          "options_charges": 70.37,
+          "net_pnl": 1167.88,
+          "_source_id": "journal:2a4f316452610e4c3db026a46a3a4772340712047760a2c181feb14046ea4b1a",
+          "fees": 70.37
+        },
+        {
+          "event": "SUITE_AUDIT",
+          "ts": "2026-12-08T15:05:11.108647+05:30",
+          "strategy": "S3_utbot_macd",
+          "underlying": "NIFTY",
+          "action": "CLOSE",
+          "exit_type": "EOD",
+          "symbol": "NFO:NIFTY_26000_2026-12-15_PE",
+          "entry_premium": 150.3,
+          "exit_premium": 174.25,
+          "qty": 65,
+          "gross_pnl": 1556.75,
+          "options_charges": 73.49,
+          "net_pnl": 1483.26,
+          "_source_id": "journal:120fa4f631a54b2324be20bf7fb8eaf4d8203f5cf04cb9d05bdc3eeccbfb3d66",
+          "fees": 73.49
+        }
+      ],
+      "report_day": {
+        "net_pnl": -13799.14,
+        "gross_pnl": -11593.95,
+        "options_charges": 2205.19,
+        "recorded_net_pnl": -13799.14,
+        "trades": 30,
+        "win_rate": "33%"
+      },
+      "report_status": "RECOVERY_REQUIRED",
+      "report_source_status": "COMPLETE"
     }
   ]
 }
