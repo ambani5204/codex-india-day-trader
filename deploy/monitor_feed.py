@@ -225,6 +225,59 @@ def build(journal_dir: str | list[str], session_date: str | None = None,
             pos["ltp"] = round(ltp, 2)
             pos["unrealized_pnl"] = round((ltp - entry) * qty, 2)
 
+    # ── Merge REVERSE-chained trades ──────────────────────────────
+    # When a strategy CLOSEs with exit_type=REVERSE it immediately
+    # flips direction. The REVERSE close + the next close on the same
+    # (strategy, underlying) form one logical "trade group."  We chain
+    # consecutive REVERSE exits and merge them with the final non-REVERSE
+    # close so the history shows one consolidated row per position cycle:
+    #   entry = first leg's entry, exit = last leg's exit,
+    #   pnl = sum of all legs, exit_type = final leg's exit type.
+    # closed tuple: (exit_time, strat, symbol, entry_px, exit_px,
+    #                exit_type, pnl, entry_time, qty)
+    def _underlying(sym: str) -> str:
+        """NFO:NIFTY_25950_2026-12-15_CE → NIFTY, BFO:SENSEX_84500_... → SENSEX"""
+        s = sym.split(":")[-1] if ":" in sym else sym
+        return s.split("_")[0] if "_" in s else s
+
+    # Build a dict of pending REVERSE closes keyed by (strategy, underlying).
+    # Walk in order: when we see a REVERSE, stash it. When the next trade
+    # for that (strategy, underlying) closes, merge the chain.
+    pending_reverses: dict[tuple, list] = {}  # key → [legs]
+    merged_closed: list = []
+    for row in closed:
+        key = (row[1], _underlying(row[2]))
+        exit_type = str(row[5]).upper()
+        if exit_type == "REVERSE":
+            pending_reverses.setdefault(key, []).append(row)
+        else:
+            prev = pending_reverses.pop(key, None)
+            if prev:
+                # Merge: REVERSE leg(s) + this final close
+                chain = prev + [row]
+                first = chain[0]
+                last = chain[-1]
+                total_pnl = sum(c[6] for c in chain if c[6] is not None)
+                total_pnl = round(total_pnl, 2) if any(c[6] is not None for c in chain) else None
+                merged_closed.append((
+                    last[0], first[1], last[2], first[3], last[4],
+                    f"{last[5]}({len(chain)})",  # e.g. SL(2)
+                    total_pnl, first[7], first[8],
+                ))
+            else:
+                merged_closed.append(row)
+    # Flush any trailing REVERSE closes that never got a final close
+    for legs in pending_reverses.values():
+        merged_closed.extend(legs)
+    # Sort by exit_time for consistent ordering
+    merged_closed.sort(key=lambda r: r[0])
+    closed = merged_closed
+    # Rebuild by_strat from merged trades so strategy stats are consistent
+    by_strat.clear()
+    for c in closed:
+        strat = c[1]
+        by_strat.setdefault(strat, []).append(c[6])
+
     pnls = [c[6] for c in closed if c[6] is not None]
     wins = [p for p in pnls if p > 0]
     complete_components = bool(components) and all(c is not None for c in components)
