@@ -262,7 +262,17 @@ class EngineTransport:
         return cls(endpoint, token, allowed_hosts=hosts)
 
     def send(self, events):
-        request = urllib.request.Request(self.endpoint, data=canonical({"schema_version": 1, "events": events}).encode(), method="POST",
+        return self._post(self.endpoint, {"schema_version": 1, "events": events})
+
+    def send_heartbeat(self, heartbeat):
+        endpoint = self.endpoint.removesuffix("/events") + "/heartbeat"
+        result = self._post(endpoint, heartbeat)
+        if result.get("ok") is not True or result.get("persisted") is not True:
+            raise TransportError("HEARTBEAT_NOT_ACKNOWLEDGED")
+        return result
+
+    def _post(self, endpoint, payload):
+        request = urllib.request.Request(endpoint, data=canonical(payload).encode(), method="POST",
                                          headers={"Content-Type": "application/json", "Authorization": "Bearer " + self._token,
                                                   "User-Agent": "AlgobaniPaperEngine/1.0"})
         try:

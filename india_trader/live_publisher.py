@@ -12,7 +12,7 @@ from india_trader.engine_outbox import EngineTransport
 
 
 class LivePublisher:
-    def __init__(self, outbox, session_date: str, *, transport=None):
+    def __init__(self, outbox, session_date: str, *, transport=None, heartbeat=None):
         self.outbox = outbox
         self.session_date = session_date
         self.transport = transport if transport is not None else EngineTransport.from_environment()
@@ -22,6 +22,9 @@ class LivePublisher:
         self._push_count = 0
         self._error_count = 0
         self._last_push_time = None
+        self.heartbeat = heartbeat
+        self._next_heartbeat = 0.0
+        self._heartbeat_errors = 0
 
     def start(self):
         if self._thread is not None and self._thread.is_alive():
@@ -44,7 +47,16 @@ class LivePublisher:
     @property
     def stats(self):
         return dict(push_count=self._push_count, error_count=self._error_count,
-                    last_push=self._last_push_time)
+                    last_push=self._last_push_time, heartbeat_errors=self._heartbeat_errors)
+
+    def _do_heartbeat(self, *, force=False):
+        if self.heartbeat is None or not force and time.monotonic() < self._next_heartbeat:
+            return
+        self._next_heartbeat = time.monotonic() + 30
+        try:
+            self.transport.send_heartbeat(self.heartbeat())
+        except Exception:
+            self._heartbeat_errors += 1
 
     def _do_push(self):
         try:
@@ -63,8 +75,10 @@ class LivePublisher:
 
     def _push_loop(self):
         while not self._stop.is_set():
+            self._do_heartbeat()
             if not self._do_push():
                 self._pending.wait(timeout=1)
                 self._pending.clear()
         # One final bounded attempt; failures remain durable PENDING events.
         self._do_push()
+        self._do_heartbeat(force=True)

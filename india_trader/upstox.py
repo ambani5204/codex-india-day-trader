@@ -8,6 +8,7 @@ import datetime as dt
 import gzip
 import json
 import os
+import http.client
 from pathlib import Path
 from urllib.parse import quote as urlencode_path, urlencode
 from urllib.request import Request, urlopen
@@ -37,8 +38,8 @@ def _json_request(url, token=None):
     except HTTPError as exc:
         # Never echo arbitrary broker response containing user data or credentials.
         raise UpstoxError(f'Upstox HTTP {exc.code} - check token, entitlements, and API limits') from None
-    except (URLError,TimeoutError) as exc:
-        raise UpstoxError('Upstox connection timed out or network unavailable') from exc
+    except (URLError, OSError, http.client.HTTPException):
+        raise UpstoxError('Upstox connection interrupted or network unavailable') from None
     try:
         if url.endswith('.gz'):
             content=gzip.decompress(content)

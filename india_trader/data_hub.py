@@ -52,6 +52,20 @@ class MarketDataHub:
         # Error tracking
         self._consecutive_errors: Dict[str, int] = {m: 0 for m in markets}
         self._last_error: Dict[str, str] = {}
+        self._last_success: Dict[str, dt.datetime] = {}
+
+    def health_snapshot(self, now=None):
+        now = now or dt.datetime.now(IST)
+        with self._lock:
+            candles = {m: self._last_bar_time[m].isoformat() if self._last_bar_time[m] else None for m in self.markets}
+            healthy = bool(self._thread and self._thread.is_alive()) and all(
+                self._consecutive_errors[m] == 0 and m in self._last_success
+                and 0 <= (now - self._last_success[m]).total_seconds() <= 45
+                and self._last_bar_time[m] is not None
+                and 300 <= (now - self._last_bar_time[m]).total_seconds() <= 600
+                for m in self.markets)
+            return {"data_healthy": healthy, "last_candle_at": candles,
+                    "warming_up": any(len(self._bars[m]) < 21 for m in self.markets)}
 
     def start(self):
         """Start the background data fetch thread."""
@@ -96,10 +110,13 @@ class MarketDataHub:
             for market in self.markets:
                 try:
                     raw = self.api.candles(INDICES[market])
-                    self._consecutive_errors[market] = 0
+                    with self._lock:
+                        self._consecutive_errors[market] = 0
+                        self._last_success[market] = now
                 except UpstoxError as exc:
-                    self._consecutive_errors[market] += 1
-                    self._last_error[market] = str(exc)
+                    with self._lock:
+                        self._consecutive_errors[market] += 1
+                        self._last_error[market] = str(exc)
                     self.db.record_event(
                         self.session_id, now.isoformat(), "DATA_ERROR",
                         {"market": market, "error": str(exc),

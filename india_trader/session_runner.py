@@ -172,6 +172,7 @@ class SessionRunner:
         self.session_id: Optional[int] = None
         self._journal_file = None
         self.canonical_source_path = Path("trader/algobani.db")
+        self._session_status = "RUNNING"
 
     def run(self):
         """Main entry point."""
@@ -308,6 +309,19 @@ class SessionRunner:
         self.hub = MarketDataHub(api, self.db, self.session_id, MARKETS, poll_interval=15.0)
 
         self._install_engine_audit()
+        self.publisher.heartbeat = self._heartbeat
+
+    def _heartbeat(self):
+        now = dt.datetime.now(IST)
+        health = self.hub.health_snapshot(now)
+        phase = ("STOPPED" if self._session_status != "RUNNING" else
+                 "DATA_UNAVAILABLE" if not health["data_healthy"] else
+                 "WARMING_UP" if health["warming_up"] else "SCANNING")
+        return {"schema_version": 1, "paper_only": True,
+                "engine_instance_id": self.engine_instance_id, "session_id": str(self.session_id),
+                "session_date": now.date().isoformat(), "observed_at": now.isoformat(),
+                "status": self._session_status, "phase": phase,
+                "last_candle_at": health["last_candle_at"], "data_healthy": health["data_healthy"]}
 
     def _install_engine_audit(self):
         """Connect audit sinks without allowing notification failures to abort exits."""
@@ -435,6 +449,7 @@ class SessionRunner:
         unresolved = [asdict(book.position) for book in self.engine.books.values()
                       if book.position is not None]
         status = "RECOVERY_REQUIRED" if unresolved or self.engine.persistence_unsafe else "COMPLETE"
+        self._session_status = status
         for position in unresolved:
             self._write_journal({"event": "UNRESOLVED_POSITION", **position,
                                  "timestamp": now.isoformat(), "session_id": self.session_id,

@@ -1,3 +1,4 @@
+import {heartbeatState,annotateHeartbeat} from './heartbeat.js';
 /* D1 is the sole financial-data authority. Never fall back to KV or infer fills. */
 export class PaperError extends Error {
   constructor(code,status=422){super(code);this.status=status;}
@@ -194,11 +195,15 @@ export async function feed(name,url,env){
   if(name!=='data.json')fail('D1_FEED_UNSUPPORTED',410);
   const date=url.searchParams.get('date');if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))fail('INVALID_DATE');
   if(date&&history_start&&date<timestamp(history_start).date)fail('NO_RECORDED_SESSION',404);
-  const chosen=date?days.find(d=>d.date===date):days.at(-1);if(!chosen){
-    if(!history_start)fail('NO_RECORDED_SESSION',404);
+  const today=timestamp(generated_at).date;
+  const state=(!date||date===today)?await heartbeatState(env):null;
+  const hasTodayHeartbeat=state?.heartbeat_at!=null;
+  const chosen=date?days.find(d=>d.date===date):hasTodayHeartbeat?days.find(d=>d.date===today):days.at(-1);if(!chosen){
+    if(!history_start&&!hasTodayHeartbeat)fail('NO_RECORDED_SESSION',404);
     const today=timestamp(generated_at).date;
     const empty=canonicalDay(date||today,[],0,{history_coverage:'EMPTY_SINCE_RESET',quarantine_count:0,import_runs:[],daily_snapshot_count:0,intraday_snapshot_count:0});
-    return {...empty,data_epoch,history_start,status:'NO_SESSION',report_status:'NO_SESSION',summary_basis:'NO_RECORDED_SESSION_SINCE_RESET'};
+    const report={...empty,data_epoch,history_start,status:'NO_SESSION',report_status:'NO_SESSION',summary_basis:'NO_RECORDED_SESSION_SINCE_RESET'};
+    return state?annotateHeartbeat(report,state):report;
   }
-  return chosen;
+  return state&&chosen.date===today?annotateHeartbeat(chosen,state):chosen;
 }
