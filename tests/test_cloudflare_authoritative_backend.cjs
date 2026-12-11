@@ -16,7 +16,7 @@ const req=(events,token='secret')=>new Request('https://test/api/engine/events',
 class MockD1{
  constructor(results=null){this.results=results;this.calls=[];this.failure=null;}
  prepare(sql){return {sql,bind(...args){return {sql,args};}};}
- async batch(statements){this.calls.push(statements);if(this.failure)throw new Error(this.failure);return this.results||statements.map(()=>({success:true,meta:{changes:1}}));}
+ async batch(statements){this.calls.push(statements);if(this.failure)throw new Error(this.failure);if(statements.length===1&&statements[0].sql.startsWith('SELECT * FROM paper_engine_heartbeats'))return [{success:true,results:this.heartbeats||[]}];return this.results||statements.map(()=>({success:true,meta:{changes:1}}));}
 }
 test('finite, aware, paper-only validation and conflicting aliases fail closed',async()=>{
  const {validateEvent}=await import(moduleURL);
@@ -116,4 +116,91 @@ test('reset empty feed is truthful NO_SESSION today IST and unavailable/config e
   const r=await worker.fetch(new Request('https://test/feed/data.json'),{...partial,PAPER_DB:db});assert.equal(r.status,503);
  }
  const r=await worker.fetch(new Request('https://test/feed/data.json'),resetEnv);assert.equal(r.status,503);
+});
+
+const heartbeatURL=pathToFileURL(path.resolve(__dirname,'../cloudflare/worker/src/heartbeat.js')).href;
+const hbBody=(now=Date.now(),patch={})=>({schema_version:1,paper_only:true,engine_instance_id:'hb-engine',session_id:'2',session_date:new Date(now+19800000).toISOString().slice(0,10),observed_at:new Date(now-1000).toISOString(),status:'RUNNING',phase:'WARMING_UP',last_candle_at:{NIFTY:new Date(now-360000).toISOString(),SENSEX:new Date(now-360000).toISOString()},data_healthy:true,...patch});
+const hbRow=(now=Date.now(),patch={})=>{const b=hbBody(now);return {...b,paper_only:1,data_healthy:1,received_at:new Date(now-500).toISOString(),nifty_candle_at:b.last_candle_at.NIFTY,sensex_candle_at:b.last_candle_at.SENSEX,...patch};};
+const hbReq=(body,token='secret')=>new Request('https://test/api/engine/heartbeat',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify(body)});
+test('heartbeat strict validation rejects future, old, reset, wrong date and malformed paper state',async()=>{
+ const {validateHeartbeat}=await import(heartbeatURL);const now=Date.parse('2026-12-11T10:00:00Z'),body=hbBody(now);
+ assert.equal(validateHeartbeat({...body,session_id:2},{},now).session_id,'2');
+ for(const patch of [{paper_only:false},{schema_version:2},{observed_at:'2026-12-11T10:00:01Z'},{observed_at:'2026-12-11T09:58:29Z'},{observed_at:'2026-12-11T09:59:59'},{session_date:'2026-12-10'},{data_healthy:1},{status:'COMPLETE'},{extra:'no'},{last_candle_at:{NIFTY:null}},{last_candle_at:{NIFTY:'2026-12-11T10:00:01Z',SENSEX:null}}])
+  assert.throws(()=>validateHeartbeat({...body,...patch},{},now),undefined,JSON.stringify(patch));
+ assert.throws(()=>validateHeartbeat(body,{PAPER_DATA_EPOCH:'epoch',PAPER_HISTORY_START:'2026-12-11T10:00:00Z'},now),/BEFORE_HISTORY_START/);
+ assert.equal(validateHeartbeat({...body,last_candle_at:{NIFTY:null,SENSEX:null},data_healthy:false,phase:'DATA_UNAVAILABLE'},{},now).data_healthy,false);
+});
+test('heartbeat endpoint authenticates dedicated token and acknowledges only persisted operational writes',async()=>{
+ const worker=(await import(pathToFileURL(path.resolve(__dirname,'../cloudflare/worker/src/index.js')).href)).default,db=new MockD1(),body=hbBody();
+ for(const [env,token,status] of [[{AUTH_TOKEN:'secret'},'secret',503],[{CF_ENGINE_INGEST_TOKEN:'secret'},'wrong',401]]){
+  const r=await worker.fetch(hbReq(body,token),{...env,PAPER_DB:db});assert.equal(r.status,status);
+ }assert.equal(db.calls.length,0);
+ const env={CF_ENGINE_INGEST_TOKEN:'secret',PAPER_DB:db};
+ let r=await worker.fetch(hbReq(body),env),ack=await r.json();
+ assert.equal(r.status,200);assert.equal(ack.ok,true);assert.equal(ack.persisted,true);assert.equal(Date.parse(ack.heartbeat_at),Date.parse(body.observed_at));assert.ok(ack.heartbeat_received_at);
+ assert.equal(db.calls.length,1);assert.match(db.calls[0][0].sql,/INSERT INTO paper_engine_heartbeats/);assert.ok(!db.calls[0][0].sql.includes('paper_engine_events'));
+ db.results=[{success:true,meta:{changes:0}}];r=await worker.fetch(hbReq(body),env);assert.equal(r.status,409);assert.equal((await r.json()).persisted,false);
+ db.failure='private error';r=await worker.fetch(hbReq(body),env);assert.equal(r.status,503);assert.ok(!(await r.text()).includes('private'));
+});
+test('heartbeat verification checks both clocks, both candles, health, status and concurrent identities',async()=>{
+ const {heartbeatState}=await import(heartbeatURL),now=Date.parse('2026-12-11T10:00:00Z'),db=new MockD1(),env={PAPER_DB:db};
+ db.heartbeats=[hbRow(now)];assert.equal((await heartbeatState(env,now)).engine_activity_verified,true);
+ for(const patch of [{observed_at:new Date(now-91000).toISOString()},{received_at:new Date(now-91000).toISOString()},{observed_at:new Date(now+1).toISOString()},{received_at:new Date(now+1).toISOString()},{nifty_candle_at:null},{sensex_candle_at:new Date(now-600001).toISOString()},{data_healthy:0},{status:'COMPLETE',phase:'STOPPED'},{phase:'DATA_UNAVAILABLE'}]){
+  db.heartbeats=[hbRow(now,patch)];assert.equal((await heartbeatState(env,now)).engine_activity_verified,false,JSON.stringify(patch));
+ }
+ db.heartbeats=[hbRow(now),hbRow(now,{engine_instance_id:'other'})];assert.equal((await heartbeatState(env,now)).heartbeat_conflict,true);assert.equal((await heartbeatState(env,now)).engine_activity_verified,false);
+ db.heartbeats=[hbRow(now,{engine_instance_id:'old',received_at:new Date(now-120000).toISOString(),observed_at:new Date(now-120000).toISOString()}),hbRow(now)];
+ assert.equal((await heartbeatState(env,now)).engine_activity_verified,true);
+ db.failure='unavailable';assert.equal((await heartbeatState(env,now)).heartbeat_read_status,'UNAVAILABLE');
+});
+test('warmup heartbeat annotates empty today but never history or financial accounting/recovery',async()=>{
+ const {feed}=await import(moduleURL),db=new MockD1(mockReads().map(()=>({success:true,results:[]}))),now=Date.now();
+ db.heartbeats=[hbRow(now)];let result=await feed('data.json',new URL('https://test'),{PAPER_DB:db});
+ assert.equal(result.status,'RUNNING');assert.equal(result.engine_phase,'WARMING_UP');assert.equal(result.engine_activity_verified,true);assert.equal(result.trades,0);assert.equal(result.day.net_pnl,0);assert.deepEqual(result.history,[]);
+ for(const name of ['daily_history.json','archived_history.json','first_goal_report.json'])assert.equal((await feed(name,new URL('https://test'),{PAPER_DB:db})).engine_activity_verified,false);
+ const reads=mockReads(),today=hbBody(now).session_date;
+ reads[2].results=[{trade_id:'native-hb',trade_date:today,engine_instance_id:'hb-engine',session_id:'2',strategy:'S1',market:'NIFTY',symbol:'NFO:TEST',qty:65,entry_price:100,entry_at:new Date(now-400000).toISOString(),exit_at:new Date(now-200000).toISOString(),exit_price:99,gross_pnl:-65,fees:25,net_pnl:-90,status:'CLOSED'}];
+ db.results=reads;result=await feed('data.json',new URL('https://test'),{PAPER_DB:db});assert.equal(result.net_pnl,-90);assert.equal(result.trades,1);assert.equal(result.trade_records[0].realized_pnl_eligible,true);
+ reads[2].results[0].fees=null;result=await feed('data.json',new URL('https://test'),{PAPER_DB:db});assert.equal(result.status,'RECOVERY_REQUIRED');assert.equal(result.net_pnl,null);assert.equal(result.recorded_net_pnl,-90);
+ const past=await feed('data.json',new URL('https://test?date=2026-12-08'),{PAPER_DB:db});assert.equal(past.engine_activity_verified,false);
+});
+test('heartbeat migration and monotonic upsert execute on real SQLite, preserving trade tables',async()=>{
+ const {UPSERT_HEARTBEAT}=await import(heartbeatURL);
+ const script=[
+ 'import sqlite3,json,sys',
+ 'db=sqlite3.connect(":memory:")',
+ 'db.execute("CREATE TABLE paper_engine_events(event_id TEXT)")',
+ 'db.execute("INSERT INTO paper_engine_events VALUES (?)",["untouched"])',
+ 'db.executescript(open(sys.argv[1]).read())',
+ 'sql=json.loads(sys.stdin.read())',
+ 'row=["e","1","2026-12-11","2026-12-11T10:00:00.000000000Z","2026-12-11T10:00:00Z","RUNNING","SCANNING",None,None,0]',
+ 'assert db.execute(sql,row).rowcount==1',
+ 'assert db.execute(sql,row).rowcount==0',
+ 'row[3]="2026-12-11T10:00:30.000000000Z"',
+ 'assert db.execute(sql,row).rowcount==1',
+ 'assert db.execute("SELECT COUNT(*) FROM paper_engine_heartbeats").fetchone()[0]==1',
+ 'assert db.execute("SELECT event_id FROM paper_engine_events").fetchone()[0]=="untouched"',
+ 'print("migration/upsert/replay/trade preservation PASS")'
+ ].join('\n');
+ const r=require('node:child_process').spawnSync('python',['-c',script,'cloudflare/worker/migrations/0003_paper_engine_heartbeats.sql'],{input:JSON.stringify(UPSERT_HEARTBEAT),encoding:'utf8'});
+ assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/PASS/);
+});
+
+test('closed candle floor and session status distinguish completion and stale/dead data from no session',async()=>{
+ const {heartbeatState,annotateHeartbeat}=await import(heartbeatURL),now=Date.parse('2026-12-11T10:00:00Z'),db=new MockD1(),env={PAPER_DB:db};
+ for(const age of [0,299999,300000,600000,600001]){
+  db.heartbeats=[hbRow(now,{nifty_candle_at:new Date(now-age).toISOString(),sensex_candle_at:new Date(now-age).toISOString()})];
+  const state=await heartbeatState(env,now);assert.equal(state.engine_activity_verified,age>=300000&&age<=600000,'age '+age);
+ }
+ const empty={status:'NO_SESSION',report_status:'NO_SESSION',trades:0,day:{net_pnl:0}};
+ for(const [patch,expected] of [[{status:'COMPLETE',phase:'STOPPED'},'COMPLETE'],[{phase:'DATA_UNAVAILABLE',data_healthy:0},'STATUS_UNCONFIRMED'],[{received_at:new Date(now-91000).toISOString()},'STATUS_UNCONFIRMED'],[{status:'RECOVERY_REQUIRED',phase:'STOPPED'},'RECOVERY_REQUIRED']]){
+  db.heartbeats=[hbRow(now,patch)];const state=await heartbeatState(env,now),report=annotateHeartbeat(empty,state);
+  assert.equal(report.status,expected);assert.equal(report.engine_activity_verified,false);assert.equal(report.trades,0);
+  assert.equal(annotateHeartbeat({...empty,status:'RECOVERY_REQUIRED'},state).status,'RECOVERY_REQUIRED');
+ }
+ db.heartbeats=[hbRow(now,{engine_instance_id:'running',received_at:new Date(now-2000).toISOString()}),hbRow(now,{status:'COMPLETE',phase:'STOPPED',engine_instance_id:'latest'})];
+ assert.equal(annotateHeartbeat(empty,await heartbeatState(env,now)).status,'COMPLETE');
+ db.heartbeats=[hbRow(now,{status:'COMPLETE',phase:'STOPPED',observed_at:new Date(now-600000).toISOString(),received_at:new Date(now-600000).toISOString()})];
+ assert.equal(annotateHeartbeat(empty,await heartbeatState(env,now)).status,'COMPLETE','ended session does not become stale simply because it stopped heartbeating');
+ assert.equal(annotateHeartbeat(empty,{heartbeat_read_status:'UNAVAILABLE',engine_activity_verified:false}).status,'STATUS_UNCONFIRMED');
 });

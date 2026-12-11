@@ -84,8 +84,9 @@ jobs:
         run: |
           set -euo pipefail
           TAG="monitor-apk-${GITHUB_SHA::12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          APK_VERSION="$(python3 -c 'from deploy.prepare_monitor_apk import VERSION_NAME, VERSION_CODE; print(f"{VERSION_NAME} ({VERSION_CODE})")')"
           gh release create "$TAG" algobani-monitor-debug.apk algobani-monitor-debug.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Algobani Monitor (paper) ${GITHUB_SHA::12}" \
-            --notes "Version 2026.12.10.157 (2026121001). Debug, sideloadable, paper-only. In-place update compatibility requires the installed certificate to match; it is not promised. Built $(date -u +%FT%TZ) from commit ${GITHUB_SHA}. Previous APK versions remain available in Releases. No live orders."
+            --notes "Version ${APK_VERSION}. Debug, sideloadable, paper-only. In-place update compatibility requires the installed certificate to match; it is not promised. Built $(date -u +%FT%TZ) from commit ${GITHUB_SHA}. Previous APK versions remain available in Releases. No live orders."

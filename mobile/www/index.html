@@ -1031,20 +1031,16 @@ function renderSessionStatus(){
     return;
   }
   // Status
-  const eff=effectiveSessionStatus(_data);
-  const statusMap={RUNNING:["RUNNING","live"],COMPLETE:["SESSION ENDED","off"],
-    NO_SESSION:["NOT STARTED","off"],RECOVERY_REQUIRED:["RECOVERY REQUIRED","stale"],
-    STATUS_UNCONFIRMED:["UNCONFIRMED","stale"]};
-  const [stTxt,stCls]=statusMap[eff]||[eff,"off"];
+  const [stTxt,stCls]=sessionPresentation(_data);
   st.textContent=stTxt;st.className="ss-val "+stCls;
   // Session date
   dt.textContent=_data.session_date||"—";
-  // Heartbeat: how long ago was data generated
+  // Heartbeat is the observed engine time, never report generation time.
   const age=feedAge(_data);
-  if(age<120)hb.textContent="Just now";
-  else if(age<3600)hb.textContent=Math.floor(age/60)+" min ago";
-  else if(age<86400)hb.textContent=Math.floor(age/3600)+"h "+Math.floor((age%3600)/60)+"m ago";
-  else hb.textContent=_data.generated_at?_data.generated_at.slice(0,16):"—";
+  if(age>=-30&&age<120)hb.textContent="Just now";
+  else if(age>=0&&age<3600)hb.textContent=Math.floor(age/60)+" min ago";
+  else if(age>=0&&age<86400)hb.textContent=Math.floor(age/3600)+"h "+Math.floor((age%3600)/60)+"m ago";
+  else hb.textContent=Number.isFinite(age)?_data.heartbeat_at.slice(0,16):"—";
   // Active strategies count
   const cov=Array.isArray(_data.strategy_coverage)?_data.strategy_coverage:[];
   const active=cov.filter(c=>c.scope==="MAIN_PAPER_BOOK").length;
@@ -1052,9 +1048,26 @@ function renderSessionStatus(){
   // Data source
   src.textContent=_connected?"Cloudflare D1":"Cached Cloudflare report";
 }
+function isEngineFresh(d){
+  const age=feedAge(d);
+  return !!(d&&_connected&&d.engine_activity_verified===true&&
+    d.status==="RUNNING"&&effectiveSessionStatus(d)==="RUNNING"&&
+    ["WARMING_UP","SCANNING"].includes(d.engine_phase)&&
+    age>=-30&&age<=90&&d.session_date===todayIST());
+}
+function sessionPresentation(d){
+  const status=effectiveSessionStatus(d);
+  if(status==="RECOVERY_REQUIRED")return ["RECOVERY REQUIRED","stale"];
+  if(!_connected)return ["OFFLINE","off"];
+  if(status==="NO_SESSION")return ["NOT STARTED","off"];
+  if(status==="COMPLETE")return ["ENDED","off"];
+  if(isEngineFresh(d))return [d.engine_phase==="WARMING_UP"?"WARMING UP":"RUNNING","live"];
+  if(d&&(d.heartbeat_at||["DATA_UNAVAILABLE","STOPPED"].includes(d.engine_phase)))return ["STALE DATA","stale"];
+  return ["UNCONFIRMED","stale"];
+}
 function applyStatus(d){
-  const st={RUNNING:["status-pill live","RUNNING"],COMPLETE:["status-pill closed","ENDED"],
-            NO_SESSION:["status-pill closed","NOT STARTED"],RECOVERY_REQUIRED:["status-pill halted","RECOVERY REQUIRED"],STATUS_UNCONFIRMED:["status-pill closed","UNCONFIRMED"]}[effectiveSessionStatus(d)]||["status-pill closed",d.status||"—"];
+  const [label,kind]=sessionPresentation(d);
+  const st=["status-pill "+(kind==="live"?"live":kind==="stale"?"halted":"closed"),label];
   if(document.getElementById("killBtn").dataset.k!=="1"){
     document.getElementById("statusPill").className=st[0];
     document.getElementById("statusTxt").textContent=st[1];
@@ -1105,7 +1118,7 @@ function isMarketHours(){
   const mins=ist.getHours()*60+ist.getMinutes();
   return mins>=9*60+10 && mins<=15*60+35;
 }
-function feedAge(d){if(!d||!d.generated_at)return Infinity;let ts=d.generated_at; if(!/(Z|[+-]\d{2}:\d{2})$/.test(ts))ts+="Z";return (Date.now()-Date.parse(ts))/1000;}
+function feedAge(d){if(!d||typeof d.heartbeat_at!=="string"||!d.heartbeat_at)return Infinity;let ts=d.heartbeat_at; if(!/(Z|[+-]\d{2}:\d{2})$/.test(ts))ts+="Z";return (Date.now()-Date.parse(ts))/1000;}
 let _timer=null, _n=0, _loading=false;
 function mergeHistorySources(previous,...sources){
   const documents=[previous,...sources].filter(d=>d&&Array.isArray(d.days));
@@ -1128,19 +1141,18 @@ async function loadData(){
     const loadHistory=(_n===1 || _n%5===0 || !_hist || !Array.isArray(_hist.days) || _hist.days.length===0);
     let history=loadHistory?Promise.all([fetchFeed("daily_history.json"),fetchFeed("archived_history.json"),fetchFeed("first_goal_report.json")]):Promise.resolve([]);
     const d=await fetchFeed("data.json");
-    const badge=document.getElementById("srcBadge"), pill=document.getElementById("statusPill"), label=document.getElementById("statusTxt");
+    const badge=document.getElementById("srcBadge");
     const resetChanged=acceptReset(d);
     if(resetChanged&&!loadHistory)history=Promise.all([fetchFeed("daily_history.json"),fetchFeed("archived_history.json"),fetchFeed("first_goal_report.json")]);
     _connected=!!(sameEpoch(d)&&d.status&&d.day);
     if(_connected){_data=d;storeCache("today",d);applyStatus(d);}
     const age=feedAge(_data);
-    const fresh=_connected&&_data.engine_activity_verified===true&&age>=-30&&age<600&&_data.session_date===todayIST();
+    const fresh=isEngineFresh(_data);
     if(fresh){badge.textContent="LIVE · "+Math.max(0,Math.floor(age/60))+"m ago";badge.classList.add("on");}
     else{
       badge.textContent=_data?(_connected?"CLOUD REPORT · ":"CACHED · ")+(_data.session_date||""):"DATA UNAVAILABLE";badge.classList.remove("on");
       if(document.getElementById("killBtn").dataset.k!=="1"){
-        if(_data&&effectiveSessionStatus(_data)==="RECOVERY_REQUIRED"){applyStatus(_data);}
-        else{pill.className="status-pill closed";label.textContent=_connected?"STALE DATA":"OFFLINE";}
+        applyStatus(_data);
       }
     }
     showSegRefresh();

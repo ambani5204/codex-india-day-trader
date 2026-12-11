@@ -67,3 +67,44 @@ Export, deletion, exact cutoff selection and deployment belong to the parent.
 
 Local rollback: python cloudflare/worker/rollback_reset_epoch.py --to CHG-20261211-0190-WORKER
 Audit/backups stay private; do not publish them as Worker assets.
+
+## CHG-20261211-0192 operational heartbeat
+
+POST /api/engine/heartbeat uses Authorization: Bearer CF_ENGINE_INGEST_TOKEN.
+Body has exactly schema_version=1, paper_only=true, engine_instance_id,
+session_id (positive native integer or identity string), session_date (IST YYYY-MM-DD),
+observed_at (aware timestamp), status (RUNNING|COMPLETE|RECOVERY_REQUIRED),
+phase (WARMING_UP|SCANNING|STOPPED|DATA_UNAVAILABLE), last_candle_at
+({NIFTY: aware timestamp|null, SENSEX: aware timestamp|null}), data_healthy (boolean).
+Non-running status requires STOPPED; RUNNING cannot use STOPPED. Unknown fields fail.
+Observed time must be current IST day, not future, at most 90 seconds old and
+at/after PAPER_HISTORY_START. Candles cannot be future, later than observed_at,
+or before reset. Null/stale candles may record operational failure evidence.
+
+Success acknowledgement: {ok:true,persisted:true,paper_only:true,heartbeat_at,
+heartbeat_received_at,engine_instance_id,session_id}. Timestamp values are UTC;
+heartbeat_at is normalized observed_at; heartbeat_received_at is server time.
+D1 monotonic upsert keys engine/session; duplicate/out-of-order observations or
+session-date reuse return 409 with persisted=false. Validation returns 422;
+unauthorized returns 401; missing binding/token or failed persistence returns 503.
+
+Only today's data.json may annotate activity. Verification requires both observed
+and received ages 0..90 seconds, both candle ages 300..600 seconds (closed 5-minute
+bars), RUNNING, WARMING_UP or SCANNING, data_healthy=true and no competing fresh
+RUNNING identity. Latest received valid today's observation wins; simultaneous
+fresh RUNNING engine/session identities set heartbeat_conflict=true and fail closed.
+Explicit historical dates and history feeds never claim current activity.
+
+Fields: engine_activity_verified, engine_phase, heartbeat_at,
+heartbeat_received_at, heartbeat_status, heartbeat_read_status (OK|UNAVAILABLE),
+heartbeat_conflict, heartbeat_fresh, heartbeat_engine_instance_id,
+heartbeat_session_id, last_candle_at, data_healthy (last four present with evidence).
+Missing/failed heartbeat reads never establish activity; unavailable is explicit.
+A known heartbeat session can create an empty canonical today report without trades.
+Verified warmup/scanning yields RUNNING; fresh completion yields COMPLETE; stale or
+unhealthy known sessions yield STATUS_UNCONFIRMED. RECOVERY_REQUIRED financial
+warnings always retain priority. Financial records and eligibility are unchanged.
+
+Apply additive migration 0003 before activating this Worker (parent responsibility).
+Rollback CHG-20261211-0192: restore prior Worker source and redeploy that version;
+retain paper_engine_heartbeats and its records. Never drop/delete financial data.
