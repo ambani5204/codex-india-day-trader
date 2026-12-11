@@ -31,7 +31,7 @@ jobs:
           test -s mobile/www/vendor/xlsx.full.min.js
           test -s mobile/android-template/MainActivity.java
           test -s mobile/android-template/ReportSaver.java
-          node --test tests/test_issue157_app_report.cjs tests/test_issue157_history_loading.cjs tests/test_cloudflare_only.cjs
+          node --test tests/test_issue157_app_report.cjs tests/test_issue157_history_loading.cjs tests/test_cloudflare_only.cjs tests/test_recorded_strategy.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

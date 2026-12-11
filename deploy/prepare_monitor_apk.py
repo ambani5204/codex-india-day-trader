@@ -8,8 +8,8 @@ import re
 import zipfile
 
 PACKAGE = "com.algobani.monitor"
-VERSION_NAME = "2026.12.10.186"
-VERSION_CODE = 2026121002
+VERSION_NAME = "2026.12.11.189"
+VERSION_CODE = 2026121101
 ASSETS = ("index.html", "trade-report.js", "vendor/xlsx.full.min.js")
 
 

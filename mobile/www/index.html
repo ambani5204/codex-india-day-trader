@@ -60,7 +60,7 @@
   .view.on{display:block}
 
   /* ---- sticky results head (segmented + chips + summary) ---- */
-  .rhead{position:sticky;top:0;z-index:20;background:var(--bg);
+  .rhead{position:relative;top:0;z-index:20;background:var(--bg);
     border-bottom:1px solid var(--line);padding:10px 14px 0}
   .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
   .seg button{flex:1;background:none;border:none;color:var(--mut);font-weight:700;font-size:12px;
@@ -237,6 +237,14 @@
     gap:3px;font-size:9.5px;font-weight:700;letter-spacing:.3px;cursor:pointer;padding:6px 0;border-radius:8px}
   .nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .nav-btn.on{color:var(--blue)}
+  .phone,main,.rhead,.sum-main,.sum-side{min-width:0;width:auto;max-width:100%}
+  .sumbar{gap:8px;flex-wrap:wrap}.sum-side{gap:12px}.note{overflow-wrap:anywhere}
+  details summary{cursor:pointer;color:var(--mut);font-size:11px;padding:4px 0}
+  .tbl{table-layout:fixed}.tbl td{white-space:normal;overflow-wrap:anywhere}.tbl th{white-space:normal}
+  .tbl td.r{white-space:nowrap}.tbl pre{max-width:100%;overflow-wrap:anywhere;font-size:10px}
+  #segPerf .tbl th:first-child,#segPerf .tbl td:first-child{width:37%}
+  #tradesBody td:first-child{font-size:11px}.status-pill{max-width:48%;font-size:9px}
+  @media(max-width:360px){.tbl td,.tbl th{padding:7px 5px}.sum-main .val{font-size:26px}.brand-text b{font-size:13px}}
 </style>
 </head>
 <body>
@@ -287,6 +295,7 @@
           </div>
         </div>
         <div id="reportNotice" class="note" role="status"></div>
+        <details class="note"><summary>Data details</summary><p id="reportDetails" style="overflow-wrap:anywhere"></p></details>
         <div id="todayCharges" style="display:none;grid-template-columns:1fr 1fr;gap:12px;padding:0 2px 12px" class="sum-side">
           <div style="text-align:left"><div class="lbl">Gross P&L</div><div class="v" id="sumGross">—</div></div>
           <div><div class="lbl">Options Charges</div><div class="v" id="sumCharges">—</div></div>
@@ -296,6 +305,8 @@
 
       <!-- TODAY -->
       <div id="segToday">
+        <div class="sec">Recorded strategies · Today</div>
+        <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Strategy</th><th class="r">Trades</th><th class="r">Win%</th><th class="r">Recorded net</th></tr></thead><tbody id="coverageBody"></tbody></table></div>
         <div class="sec">Open Positions <span class="count-badge" id="openPosCount">0</span></div>
         <div id="openPosList"></div>
         <div id="openPosEmpty" class="note" style="display:none">No open positions right now.</div>
@@ -307,12 +318,13 @@
           </tr></thead><tbody id="tradesBody"></tbody></table>
         </div>
         <div id="tradesNote" class="note"></div>
-        <div class="sec">Executed strategies · Today</div>
-        <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Strategy</th><th class="r">Signals</th><th class="r">Trades</th><th class="r">Net P&amp;L</th></tr></thead><tbody id="coverageBody"></tbody></table></div>
       </div>
 
       <!-- PERFORMANCE -->
       <div id="segPerf" style="display:none">
+        <div class="sec">Recorded strategies <span class="count-badge" id="stratCount">0</span></div>
+        <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Strategy</th><th class="r">Trades</th><th class="r">Win%</th><th class="r">Recorded net</th></tr></thead><tbody id="stratBody"></tbody><tfoot id="stratFoot"></tfoot></table></div>
+        <div id="stratNote" class="note"></div>
         <!-- calendar = range selector + per-day P&L heatmap -->
         <div class="cal-head">
           <button class="cal-nav" id="calPrev">‹</button>
@@ -324,14 +336,6 @@
         <div class="cal-hint" id="calHint">Tap a day to start a range · tap a second day to set the end</div>
 
         <!-- strategy-wise KPIs for selected range -->
-        <div class="sec">Strategy-wise <span class="count-badge" id="stratCount">0</span></div>
-        <div class="scroll-wrap">
-          <table class="tbl"><thead><tr>
-            <th>Strategy</th><th class="r">Trades</th><th class="r">Win%</th><th class="r">Net P&amp;L</th>
-          </tr></thead><tbody id="stratBody"></tbody>
-          <tfoot id="stratFoot"></tfoot></table>
-        </div>
-        <div id="stratNote" class="note"></div>
 
         <div class="sec">Trades · Range <span class="count-badge" id="rangeTradeCount">0</span></div>
         <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Strategy / Date</th><th>Symbol</th><th class="r">Net P&amp;L</th><th>Status</th></tr></thead><tbody id="rangeTradesBody"></tbody></table></div>
@@ -481,9 +485,15 @@ let _calMonth = null;  // {y,m} shown in the calendar
 // ================= RENDER: TODAY =================
 function executedStrategyRows(d,day){
   if(!d||d.session_date!==day)return [];
+  if(Array.isArray(d.trade_records))return TradeReport.strategyStats([d]).map(r=>({strategy:r.name,closed:r.trades,opened:r.pending,recordedWinRate:r.recordedWinRate,net_pnl:r.recordedPnl}));
   const open=new Set((Array.isArray(d.open_positions)?d.open_positions:[]).map(p=>p.strategy));
   const rows=Array.isArray(d.strategy_coverage)?d.strategy_coverage:[];
   return rows.filter(r=>r&&((Number.isFinite(r.closed)&&r.closed>0)||(Number.isFinite(r.opened)&&r.opened>0)||(r.scope==="MAIN_PAPER_BOOK"&&open.has(r.strategy))));
+}
+function istTime(value){
+  if(typeof value!=='string'||!/(Z|[+-]\d{2}:\d{2})$/.test(value))return '—';
+  const date=new Date(value);if(!Number.isFinite(date.getTime()))return '—';
+  return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
 }
 function renderCoverage(d){
   const body=document.getElementById("coverageBody");if(!body)return;
@@ -493,10 +503,9 @@ function renderCoverage(d){
   body.replaceChildren();
   if(!rows.length){const tr=body.insertRow();const td=tr.insertCell();td.colSpan=4;td.textContent="No recorded executions";return;}
   for(const r of rows){
-    if(!Object.prototype.hasOwnProperty.call(labels,r.strategy))continue;
     const tr=body.insertRow();
     const number=v=>Number.isFinite(v)?String(v):"—";
-    const values=[labels[r.strategy]+(r.scope==="SEPARATE_PAPER_BOOK"?" · paper":""),number(r.signals),number(r.closed),Number.isFinite(r.net_pnl)?money(r.net_pnl):"—"];
+    const values=[labels[r.strategy]||stratShort(r.strategy),number(r.closed),r.recordedWinRate||"—",Number.isFinite(r.net_pnl)?money(r.net_pnl):"—"];
     values.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i>=1)td.className="r mono";if(i===3&&Number.isFinite(r.net_pnl))td.classList.add(cls(r.net_pnl));});
   }
 }
@@ -554,14 +563,14 @@ function renderToday(){
       const rc = {TARGET:"p-green",TP:"p-green",STOP:"p-red",SL:"p-red",TRAIL:"p-amber",TIME:"p-muted",EOD:"p-muted"};
       const rk = Object.keys(rc).find(k=>String(exit||"").toUpperCase().includes(k));
       return `<tr class="tap" onclick="openTradeDetail(${i})">
-        <td class="mono">${t||"—"}<div class="sub">${stratShort(strat)}</div></td>
+        <td class="mono">${istTime(t)}<div class="sub">${stratShort(strat)}</div></td>
         <td>${compactSym(sym)}<div class="sub">${exit?`<span class="pill ${rc[rk]||'p-muted'}">${exit}</span>`:""}</div></td>
         <td class="r mono">${prem(ins)}</td>
         <td class="r mono">${prem(out)}</td>
         <td class="r mono ${p==null?"":cls(p)}" style="font-weight:800">${p==null?"—":money(p)}</td>
       </tr>`;
     }).join("");
-    note.textContent=TradeReport.notice(report?[report]:[]);
+    note.textContent="Recorded paper trades · tap a row for full details.";
   } else {
     _todayTrades=[]; body.innerHTML="";
     note.textContent = !_connected && !d.session_date ? "Data unavailable" : d.session_date!==todayIST() ? "Today’s data unavailable" : d.status==="NO_SESSION" ? "No session yet today."
@@ -710,10 +719,10 @@ function renderStrat(){
   const body=document.getElementById("stratBody"),foot=document.getElementById("stratFoot");
   const days=daysInRange(),rows=TradeReport.strategyStats(days),esc=TradeReport.escape;
   document.getElementById("stratCount").textContent=rows.length;
-  body.innerHTML=rows.map(r=>`<tr><td>${esc(stratShort(r.name))}</td><td class="r mono">${r.trades}</td><td class="r mono">${r.winRate}</td><td class="r mono ${cls(r.pnl)}">${TradeReport.money(r.pnl)}</td></tr>`).join("");
+  body.innerHTML=rows.map(r=>`<tr><td>${esc(stratShort(r.name))}<div class="sub">${r.trailingTrades??0} trailing exits</div><details><summary>Amounts</summary><div class="sub">Gross ${TradeReport.money(r.recordedGross)}<br>Charges ${TradeReport.money(r.recordedCharges)}<br>${r.recordedWins??0} wins · ${r.recordedLosses??0} losses</div></details></td><td class="r mono">${r.trades}</td><td class="r mono">${r.recordedWinRate||'—'}</td><td class="r mono ${cls(r.recordedPnl)}">${TradeReport.money(r.recordedPnl)}</td></tr>`).join("");
   const k=computeKPIs(days);
   foot.innerHTML=rows.length?`<tr><td>RECORDED TOTAL</td><td class="r mono">${k.trades}</td><td></td><td class="r mono ${cls(k.net)}">${TradeReport.money(k.net)}</td></tr>`:"";
-  document.getElementById("stratNote").textContent=TradeReport.notice(days);
+  document.getElementById("stratNote").textContent="Recorded results by strategy · reconciliation pending where history is incomplete. These are not qualified performance statistics.";
 }
 
 // ================= RENDER: OVERALL KPIs (range) =================
@@ -733,7 +742,7 @@ function renderKPIs(){
     ["Worst day",k.worst?fmt(k.worst.net_pnl):"—",k.worst?fmtDayShort(k.worst.date):"","neg"]
   ];
   grid.innerHTML=days.length?cells.map(c=>`<div class="kpi"><div class="k">${c[0]}</div><div class="v ${c[3]}">${c[1]}</div><div class="vs">${c[2]}</div></div>`).join(""):"";
-  note.textContent=TradeReport.notice(days);updateXlsBtn();
+  note.textContent="Qualified performance metrics require reconciliation where history is incomplete. See Data details.";updateXlsBtn();
 }
 
 // ================= EXCEL EXPORT (selected range) =================
@@ -799,17 +808,17 @@ function renderRangeTrades(){
   rows.forEach(r=>{
     const tr=document.createElement("tr");
     const desc=document.createElement("td");
-    const title=document.createElement("div");title.textContent=stratShort(r[3])+" · "+(r[12]||"ID unavailable");desc.appendChild(title);
-    const sub=document.createElement("div");sub.className="sub";sub.textContent=r[0]+" · "+r[1]+(r[2]?" → "+r[2]:"")+" · session "+(r[13]||"unknown");desc.appendChild(sub);tr.appendChild(desc);
+    const title=document.createElement("div");title.textContent=stratShort(r[3]);desc.appendChild(title);
+    const sub=document.createElement("div");sub.className="sub";sub.textContent=r[0]+" · "+istTime(r[1])+(r[2]?" → "+istTime(r[2]):"")+" IST";desc.appendChild(sub);tr.appendChild(desc);
     [compactSym(r[4]),r[11]===""?"—":TradeReport.money(r[11]),r[10]].forEach((v,i)=>{const td=document.createElement("td");td.textContent=String(v);if(i===1)td.className="r mono";tr.appendChild(td);});
     if(r[18]!=="[]"||r[19]!=="[]"||r[20]!=="[]"){
       const details=document.createElement("details"),summary=document.createElement("summary"),text=document.createElement("pre");
-      summary.textContent="Stop updates / event timeline";text.textContent=[r[18],r[19],r[20]].filter(x=>x!=="[]").join("\n");text.style.whiteSpace="pre-wrap";
+      summary.textContent="Trade details / trailing";text.textContent="Order: "+(r[12]||"unknown")+" · session "+(r[13]||"unknown")+"\n"+[r[18],r[19],r[20]].filter(x=>x!=="[]").join("\n");text.style.whiteSpace="pre-wrap";
       details.appendChild(summary);details.appendChild(text);desc.appendChild(details);
     }
     body.appendChild(tr);
   });
-  document.getElementById("rangeTradesNote").textContent=TradeReport.notice(daysInRange())+daysInRange().flatMap(d=>TradeReport.project(d).separate_reports.map(a=>" · Separate "+a._scope+": "+TradeReport.money(a.net_pnl)+" (not added to totals)")).join("");
+  document.getElementById("rangeTradesNote").textContent="One row per recorded trade. Expand Trade details for identity and trailing history."+(daysInRange().some(d=>TradeReport.project(d).separate_reports.length)?" Separate overlapping source reports are retained and excluded from combined totals.":"");
 }
 function buildWorkbook(){
   const [from,to]=rangeDates(),days=daysInRange(),k=computeKPIs(days),closed=rangeTradeRows(),pending=unresolvedRows(),trades=[...closed,...pending],wb=XLSX.utils.book_new();
@@ -820,8 +829,8 @@ function buildWorkbook(){
     ["Recorded net P&L",r2(k.net),k.partial?"Partial known subtotal":"Recorded paper results"],["Wins",k.haveWL?k.wins:""],["Losses",k.haveWL?k.losses:""],["Win rate",k.winRate],
     ["Winning net P&L",k.haveWL?r2(k.gp):""],["Losing net P&L",k.haveWL?-r2(k.gl):""],["Profit factor",pf],["Average win",k.haveWL&&k.wins?r2(k.gp/k.wins):""],["Average loss",k.haveWL&&k.losses?r2(-k.gl/k.losses):""],
     ["Max drawdown (daily close)",k.maxDD===null?"":-r2(k.maxDD)],["Best day",k.best?r2(k.best.net_pnl):""],["Worst day",k.worst?r2(k.worst.net_pnl):""],[],
-    ["STRATEGY BREAKDOWN"],["Strategy","Closed","Open / recovery","Wins","Losses","Win %","Recorded net P&L"]];
-  for(const g of TradeReport.strategyStats(days))out.push([g.name,g.trades,g.pending,g.partial?"":g.wins,g.partial?"":g.losses,g.winRate,r2(g.pnl)]);
+    ["RECORDED STRATEGY BREAKDOWN"],["Strategy","Closed","Open / recovery","Recorded wins","Recorded losses","Recorded win %","Recorded net P&L","Recorded gross","Recorded charges","Trailing exits","Qualified net P&L"]];
+  for(const g of TradeReport.strategyStats(days))out.push([g.name,g.trades,g.pending,g.recordedWins,g.recordedLosses,g.recordedWinRate,r2(g.recordedPnl),r2(g.recordedGross),r2(g.recordedCharges),g.trailingTrades,r2(g.pnl)]);
   out.push([],["DAILY BREAKDOWN"],["Date","Closed","Open / recovery","Recorded net P&L","Reconciliation"]);
   for(const d of days){const p=TradeReport.project(d);out.push([d.date,p.trades,p.unresolved_positions.length,r2(p.net_pnl),TradeReport.notice([p])]);
     for(const alt of p.separate_reports)out.push([alt.date,"Separate snapshot · not added to totals",alt._scope,r2(alt.net_pnl),JSON.stringify(alt.records)]);}
@@ -922,7 +931,8 @@ function updateSummary(){
   document.getElementById("sumLbl").textContent=(_seg==="perf"?"Range":"Today")+" · Recorded net P&L";
   pnlEl.textContent=available?TradeReport.money(k.net):"—";pnlEl.className="val "+(available?cls(k.net):"flat");
   trEl.textContent=available?k.trades:"—";winEl.textContent=available?k.winRate:"—";
-  document.getElementById("reportNotice").textContent=TradeReport.notice(reports);
+  document.getElementById("reportNotice").textContent=reports.length?"Recorded paper results · historical data needs verification.":"No trades recorded for this date. Select a recorded date in Performance.";
+  document.getElementById("reportDetails").textContent=TradeReport.notice(reports);
   document.getElementById("todayCharges").style.display=_seg==="today"?"grid":"none";
   const gross=TradeReport.number(day.gross_pnl),charges=TradeReport.number(day.options_charges);
   const grossEl=document.getElementById("sumGross");grossEl.textContent=TradeReport.money(gross);grossEl.className="v "+cls(gross);
