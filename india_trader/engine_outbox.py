@@ -263,7 +263,8 @@ class EngineTransport:
 
     def send(self, events):
         request = urllib.request.Request(self.endpoint, data=canonical({"schema_version": 1, "events": events}).encode(), method="POST",
-                                         headers={"Content-Type": "application/json", "Authorization": "Bearer " + self._token})
+                                         headers={"Content-Type": "application/json", "Authorization": "Bearer " + self._token,
+                                                  "User-Agent": "AlgobaniPaperEngine/1.0"})
         try:
             with self._opener(request, timeout=self.timeout) as response:
                 if not 200 <= response.status < 300:
