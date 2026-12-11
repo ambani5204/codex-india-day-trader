@@ -73,3 +73,47 @@ test('Worker routes D1-only reads, unavailable D1 never consults KV, old feed wr
  r=await worker.fetch(req([event()]),{PAPER_DB:env.PAPER_DB,CF_ENGINE_INGEST_TOKEN:'secret'});assert.equal((await r.json()).persisted,true);
  r=await worker.fetch(new Request('https://test/exit/S1/NFO:TEST',{method:'PUT'}),env);assert.equal(r.status,503);
 });
+
+const resetEnv={PAPER_DATA_EPOCH:'CHG-20261211-0190',PAPER_HISTORY_START:'2026-12-11T06:00:00Z'};
+test('reset fence rejects old native events atomically, optional epoch mismatch and old entry aliases',async()=>{
+ const {ingest}=await import(moduleURL);const db=new MockD1(),env={...resetEnv,PAPER_DB:db,CF_ENGINE_INGEST_TOKEN:'secret'};
+ for(const events of [
+  [event('OPEN',{at:'2026-12-11T05:59:59.999999999Z'})],
+  [event('OPEN',{at:'2026-12-11T06:00:00Z'}),event('OPEN',{event_id:'old',trade_id:'old',at:'2026-12-10T10:00:00Z'})],
+  [event('OPEN',{at:'2026-12-11T06:00:00Z',entry_time:'2026-12-11T05:59:59Z'})]
+ ])await assert.rejects(ingest(req(events),env),e=>e.status===422&&e.message==='EVENT_BEFORE_HISTORY_START');
+ const mismatch=new Request('https://test/api/engine/events',{method:'POST',headers:{Authorization:'Bearer secret'},body:JSON.stringify({schema_version:1,data_epoch:'old',events:[event('OPEN',{at:'2026-12-11T06:00:00Z'})]})});
+ await assert.rejects(ingest(mismatch,env),/DATA_EPOCH_MISMATCH/);assert.equal(db.calls.length,0);
+ assert.equal((await ingest(req([event('OPEN',{at:'2026-12-11T11:30:00+05:30'})]),env)).persisted,true);
+});
+test('reset removes old native/import trades, same-day pre-cutoff events and unsafe snapshots without writes',async()=>{
+ const {readDays,feed}=await import(moduleURL);const results=mockReads();
+ const native={trade_id:'new',trade_date:'2026-12-11',engine_instance_id:'engine',session_id:'2',strategy:'S1',market:'NIFTY',symbol:'NFO:TEST',qty:65,entry_price:100,entry_at:'2026-12-11T06:00:00Z',status:'OPEN'};
+ results[0].results.push({...results[0].results[0],order_id:'same-day-old',trade_date:'2026-12-11',opened_at:'2026-12-11T05:59:59Z',closed_at:null});
+ results[2].results=[native,{...native,trade_id:'old',entry_at:'2026-12-11T05:59:59Z'}];
+ results[3].results=[{trade_id:'new',event_id:'before',action:'OPEN',at:'2026-12-11T05:59:59Z'},{trade_id:'new',event_id:'after',action:'OPEN',at:'2026-12-11T06:00:00Z'}];
+ results[4].results.push({session_date:'2026-12-12',report:'{"trades":999,"net_pnl":999}'});
+ const env={...resetEnv,PAPER_DB:new MockD1(results)},days=await readDays(env);
+ assert.equal(days.length,1);assert.equal(days[0].date,'2026-12-11');assert.equal(days[0].trade_records.length,1);
+ assert.deepEqual(days[0].trade_records[0].source_record_ids,['after']);
+ for(const name of ['data.json','daily_history.json','archived_history.json','first_goal_report.json']){
+  const output=await feed(name,new URL('https://test'),env);
+  assert.equal(output.data_epoch,resetEnv.PAPER_DATA_EPOCH);assert.equal(output.history_start,resetEnv.PAPER_HISTORY_START);
+ }
+ assert.ok(env.PAPER_DB.calls.flat().every(q=>q.sql.startsWith('SELECT')));
+});
+test('reset empty feed is truthful NO_SESSION today IST and unavailable/config errors remain closed',async()=>{
+ const worker=(await import(pathToFileURL(path.resolve(__dirname,'../cloudflare/worker/src/index.js')).href)).default;
+ const db=new MockD1(mockReads().map(()=>({success:true,results:[]})));
+ const response=await worker.fetch(new Request('https://test/feed/data.json'),{...resetEnv,PAPER_DB:db});
+ assert.equal(response.status,200);assert.equal(response.headers.get('Cache-Control'),'no-store');
+ const data=await response.json();assert.equal(data.status,'NO_SESSION');assert.equal(data.report_status,'NO_SESSION');
+ assert.equal(data.date,new Date(Date.now()+19800000).toISOString().slice(0,10));
+ assert.equal(data.engine_activity_verified,false);assert.equal(data.recorded_net_pnl,0);assert.equal(data.day.net_pnl,0);assert.deepEqual(data.history,[]);assert.deepEqual(data.trade_records,[]);assert.equal(data.last_event_at,null);
+ const {feed}=await import(moduleURL);
+ await assert.rejects(feed('data.json',new URL('https://test'),{PAPER_DB:db}),e=>e.status===404);
+ for(const partial of [{PAPER_DATA_EPOCH:'epoch'},{PAPER_HISTORY_START:resetEnv.PAPER_HISTORY_START},{...resetEnv,PAPER_HISTORY_START:'bad'}]){
+  const r=await worker.fetch(new Request('https://test/feed/data.json'),{...partial,PAPER_DB:db});assert.equal(r.status,503);
+ }
+ const r=await worker.fetch(new Request('https://test/feed/data.json'),resetEnv);assert.equal(r.status,503);
+});

@@ -10,6 +10,9 @@ id = "8fa3d9bebdaa4d83b05ed53f6862d2be"
 
 [vars]
 ENVIRONMENT = "production"
+# Parent must set BOTH values at reset activation; never use a rolling clock.
+PAPER_DATA_EPOCH = "CHG-20261211-0190"
+PAPER_HISTORY_START = "2026-12-11T04:36:07Z"
 
 [[d1_databases]]
 binding = "PAPER_DB"

@@ -12,6 +12,7 @@ on:
       - "mobile/android-template/**"
       - "deploy/prepare_monitor_apk.py"
       - ".github/workflows/build-apk.yml"
+      - "tests/test_issue157_history_loading.cjs"
 
 jobs:
   apk:

@@ -1082,7 +1082,24 @@ function fetchFeed(name){
   return fetchJson([CF+name]);
 }
 function loadCache(key){try{return JSON.parse(LS.get("algobani.cloudflare.v1."+key,"null"));}catch(e){return null;}}
-function storeCache(key,value){if(value)LS.set("algobani.cloudflare.v1."+key,JSON.stringify(value));}
+function storeCache(key,value){LS.set("algobani.cloudflare.v1."+key,JSON.stringify(value??null));}
+// Only data.json may advance the reset boundary. Epoch IDs are opaque;
+// history_start must increase so delayed responses cannot roll the boundary back.
+let _reset=loadCache("reset");
+function acceptReset(d){
+  if(!d||typeof d.data_epoch!=="string"||!d.data_epoch.trim()||
+     typeof d.history_start!=="string"||!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(d.history_start)||
+     !Number.isFinite(Date.parse(d.history_start)))return false;
+  if(_reset&&d.data_epoch===_reset.data_epoch)return false;
+  if(_reset&&Date.parse(d.history_start)<=Date.parse(_reset.history_start))return false;
+  _reset={data_epoch:d.data_epoch,history_start:d.history_start};
+  // Persist the boundary first: startup rejects leftover caches if interrupted.
+  storeCache("reset",_reset);
+  _data=null;_hist=null;_fg=null;
+  for(const key of ["today","daily","goal"])storeCache(key,null);
+  return true;
+}
+function sameEpoch(d){return !!d&&(!_reset||d.data_epoch===_reset.data_epoch);}
 function isMarketHours(){
   const ist=new Date(new Date().toLocaleString("en-US",{timeZone:IST}));
   const mins=ist.getHours()*60+ist.getMinutes();
@@ -1109,10 +1126,12 @@ async function loadData(){
   const refresh=document.getElementById("refreshFeed");refresh.disabled=true;
   try{
     const loadHistory=(_n===1 || _n%5===0 || !_hist || !Array.isArray(_hist.days) || _hist.days.length===0);
-    const history=loadHistory?Promise.all([fetchFeed("daily_history.json"),fetchFeed("archived_history.json"),fetchFeed("first_goal_report.json")]):Promise.resolve([]);
+    let history=loadHistory?Promise.all([fetchFeed("daily_history.json"),fetchFeed("archived_history.json"),fetchFeed("first_goal_report.json")]):Promise.resolve([]);
     const d=await fetchFeed("data.json");
     const badge=document.getElementById("srcBadge"), pill=document.getElementById("statusPill"), label=document.getElementById("statusTxt");
-    _connected=!!(d&&d.status&&d.day);
+    const resetChanged=acceptReset(d);
+    if(resetChanged&&!loadHistory)history=Promise.all([fetchFeed("daily_history.json"),fetchFeed("archived_history.json"),fetchFeed("first_goal_report.json")]);
+    _connected=!!(sameEpoch(d)&&d.status&&d.day);
     if(_connected){_data=d;storeCache("today",d);applyStatus(d);}
     const age=feedAge(_data);
     const fresh=_connected&&_data.engine_activity_verified===true&&age>=-30&&age<600&&_data.session_date===todayIST();
@@ -1127,11 +1146,12 @@ async function loadData(){
     showSegRefresh();
     const histResult=await history;
     const [hist,archive,fg]=Array.isArray(histResult)&&histResult.length===3?histResult:[null,null,null];
-    if(loadHistory){
-      _hist=mergeHistorySources(_hist,archive,hist);
+    if(loadHistory||resetChanged){
+      _hist=mergeHistorySources(sameEpoch(_hist)?_hist:null,sameEpoch(archive)?archive:null,sameEpoch(hist)?hist:null);
+      if(_hist&&_reset)Object.assign(_hist,_reset);
       if(_hist)storeCache("daily",_hist);
     }
-    if(fg&&Array.isArray(fg.sessions)){_fg=fg;storeCache("goal",fg);}
+    if(sameEpoch(fg)&&Array.isArray(fg.sessions)&&(fg.sessions.length||!_fg||!_fg.sessions?.length)){_fg=fg;storeCache("goal",fg);}
     showSegRefresh();
   }finally{
     _loading=false;refresh.disabled=false;
@@ -1141,6 +1161,11 @@ async function loadData(){
 }
 document.getElementById("refreshFeed").onclick=()=>{_n=0;loadData();};
 _data=loadCache("today");_hist=loadCache("daily");_fg=loadCache("goal");
+if(_reset){
+  if(!sameEpoch(_data)){_data=null;storeCache("today",null);}
+  if(!sameEpoch(_hist)){_hist=null;storeCache("daily",null);}
+  if(!sameEpoch(_fg)){_fg=null;storeCache("goal",null);}
+}
 // Clear stale cached data when the date has changed (don't show yesterday as "today")
 if(_data && _data.session_date !== todayIST()){_data=null;storeCache("today",null);}
 function showSegRefresh(){
