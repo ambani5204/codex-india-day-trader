@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T10:29:49",
-  "week_ending": "2026-12-04",
+  "generated_at": "2026-12-11T03:33:57",
+  "week_ending": "2026-12-11",
   "capital": 15000.0,
   "week": {
     "capital": 15000.0,
@@ -16,35 +16,35 @@
   },
   "per_day": [
     {
-      "date": "2026-11-30",
+      "date": "2026-12-07",
       "sessions_found": false,
       "net_pnl": 0.0,
       "trades": 0,
       "verdict": "NO_DATA"
     },
     {
-      "date": "2026-12-01",
+      "date": "2026-12-08",
       "sessions_found": false,
       "net_pnl": 0.0,
       "trades": 0,
       "verdict": "NO_DATA"
     },
     {
-      "date": "2026-12-02",
+      "date": "2026-12-09",
       "sessions_found": false,
       "net_pnl": 0.0,
       "trades": 0,
       "verdict": "NO_DATA"
     },
     {
-      "date": "2026-12-03",
+      "date": "2026-12-10",
       "sessions_found": false,
       "net_pnl": 0.0,
       "trades": 0,
       "verdict": "NO_DATA"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-11",
       "sessions_found": false,
       "net_pnl": 0.0,
       "trades": 0,
