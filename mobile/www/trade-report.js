@@ -205,6 +205,21 @@
       pending:records.filter(r=>r.status!=='CLOSED').length,knownPnl:known.length};
   }
   function strategyStats(input){
+    // Recorded evidence is separate from qualification. Reconcile source views
+    // before counting it, and never infer money from an unknown value.
+    const recorded=new Map(),recordedDays=selectDays(input);
+    const recordedAmbiguous=recordedDays.some(d=>d._aggregate_ambiguous);
+    for(const d of recordedDays)for(const r of d.records){
+      const name=r.strategy||'UNATTRIBUTED';
+      const g=recorded.get(name)||{net:[],gross:[],charges:[],wins:0,losses:0,trailing:0};
+      if(r.status==='CLOSED'&&r.identity_status!=='CONFLICT'){
+        if(number(r.net_pnl)!==null){g.net.push(r.net_pnl);if(r.net_pnl>0)g.wins++;if(r.net_pnl<0)g.losses++;}
+        if(number(r.gross_pnl)!==null)g.gross.push(r.gross_pnl);
+        if(number(r.charges)!==null)g.charges.push(r.charges);
+        if(r.exit_reason==='TRAIL')g.trailing++;
+      }
+      recorded.set(name,g);
+    }
     const groups=new Map(),ambiguous=input.map(project).some(d=>d._aggregate_ambiguous);
     for(const d of input.map(project)){
       for(const r of d.records){const name=r.strategy||'UNATTRIBUTED';const g=groups.get(name)||{name,trades:0,pending:0,wins:0,losses:0,known:0,pnl:null,gp:0,gl:0,partial:false};
@@ -213,7 +228,13 @@
       if(!d.records.length)for(const s of (d.strategies||[])){const name=s.name||'UNATTRIBUTED';const g=groups.get(name)||{name,trades:0,pending:0,wins:0,losses:0,known:0,pnl:null,gp:0,gl:0,partial:true};
         g.trades+=count(s.trades)??0;if(number(s.pnl)!==null)g.pnl=(g.pnl??0)+s.pnl;groups.set(name,g);}
     }
-    return [...groups.values()].map(g=>({...g,pnl:ambiguous?null:g.pnl,partial:ambiguous||g.partial,winRate:ambiguous?'—':!g.partial&&g.trades?Math.round(100*g.wins/g.trades)+'%':'—'})).sort((a,b)=>(b.pnl??-Infinity)-(a.pnl??-Infinity));
+    return [...groups.values()].map(g=>{
+      const r=recorded.get(g.name),known=!recordedAmbiguous&&r&&r.net.length>0;
+      return {...g,pnl:ambiguous?null:g.pnl,partial:ambiguous||g.partial,winRate:ambiguous?'—':!g.partial&&g.trades?Math.round(100*g.wins/g.trades)+'%':'—',
+        recordedPnl:recordedAmbiguous?null:sum(r?.net||[]),recordedGross:recordedAmbiguous?null:sum(r?.gross||[]),recordedCharges:recordedAmbiguous?null:sum(r?.charges||[]),
+        recordedKnown:recordedAmbiguous?null:r?.net.length||0,recordedWins:known?r.wins:null,recordedLosses:known?r.losses:null,
+        recordedWinRate:known?Math.round(100*r.wins/r.net.length)+'%':'—',trailingTrades:recordedAmbiguous?null:r?.trailing||0};
+    }).sort((a,b)=>(b.pnl??-Infinity)-(a.pnl??-Infinity));
   }
   function notice(input){
     const days=input.map(project),reasons=unique(days.flatMap(d=>d.reasons));

@@ -26,7 +26,7 @@ function app(){
   _openPos:[],_showTV:()=>{},_cell:()=>'',lotLabel:()=>'',prem:n=>String(n),effectiveSessionStatus:()=> 'RUNNING',updateXlsBtn:()=>{},document:{getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element},
   XLSX:{utils:{book_new:()=>({sheets:[]}),aoa_to_sheet:rows=>({rows,'!ref':'A1:T20'}),book_append_sheet:(wb,sheet,name)=>wb.sheets.push({name,...sheet})}}};
  vm.createContext(ctx);
- for(const name of ['allDays','todayReport','computeKPIs','lotsNum','rangeTradeRows','unresolvedRows','rangeCoverage','buildWorkbook','renderStrat','renderKPIs','renderRangeTrades','updateSummary','todayTradeRows','openPosDetail','appendTradeTimeline'])vm.runInContext(extract(name),ctx);
+ for(const name of ['istTime','allDays','todayReport','computeKPIs','lotsNum','rangeTradeRows','unresolvedRows','rangeCoverage','buildWorkbook','renderStrat','renderKPIs','renderRangeTrades','updateSummary','todayTradeRows','openPosDetail','appendTradeTimeline'])vm.runInContext(extract(name),ctx);
  vm.runInContext(html.match(/^const TRADE_COLUMNS=.*$/m)[0],ctx);
  return {ctx,e:id=>ctx.document.getElementById(id)};
 }
