@@ -158,6 +158,7 @@ class OutboxTests(unittest.TestCase):
         transport.send([])
         request = opener.call_args.args[0]
         self.assertEqual(request.get_header("Authorization"), "Bearer synthetic-token")
+        self.assertEqual(request.get_header("User-agent"), "AlgobaniPaperEngine/1.0")
         self.assertEqual(json.loads(request.data)["schema_version"], 1)
 
     def test_incompatible_canonical_database_is_refused_without_any_file_mutation(self):
