@@ -19,6 +19,20 @@ export function timestamp(value){
   const ms=Date.parse(value);if(!Number.isFinite(ms))fail('INVALID_TIMESTAMP');
   return {at:new Date(ms).toISOString().replace(/\.\d{3}Z$/,'.'+fraction.padEnd(9,'0')+'Z'),ms,date:new Date(ms+19800000).toISOString().slice(0,10)};
 }
+// No fence preserves legacy deployments. Partial/invalid reset configuration fails closed.
+export function resetEpoch(env){
+  if(env.PAPER_DATA_EPOCH==null&&env.PAPER_HISTORY_START==null)return {data_epoch:null,history_start:null};
+  try{
+    id(env.PAPER_DATA_EPOCH,'DATA_EPOCH');
+    if(typeof env.PAPER_HISTORY_START!=='string'||!env.PAPER_HISTORY_START.endsWith('Z'))fail('UTC_REQUIRED');
+    const time=timestamp(env.PAPER_HISTORY_START);
+    return {data_epoch:env.PAPER_DATA_EPOCH,history_start:env.PAPER_HISTORY_START,start:time.at,day:time.date};
+  }catch{fail('RESET_EPOCH_NOT_CONFIGURED',503);}
+}
+function afterReset(value,fence){
+  if(!fence.start)return true;
+  try{return timestamp(value).at>=fence.start;}catch{return false;}
+}
 const fields=new Set('event_id trade_id engine_instance_id session_id event_sequence action at ts paper_only strategy market underlying symbol side qty quantity entry_premium entry_price buy_price exit_premium exit_price sell_price sl tp old_sl new_sl gross_pnl fees options_charges net_pnl net_pnl_inr exit_type reason entry_time buy_time signal_id'.split(' '));
 function alias(row,names){
   const values=names.filter(k=>row[k]!=null).map(k=>row[k]);
@@ -70,8 +84,11 @@ export async function ingest(request,env){
   if(!env.PAPER_DB)fail('D1_UNAVAILABLE',503);
   const raw=await request.text();if(new TextEncoder().encode(raw).length>262144)fail('BODY_TOO_LARGE',413);
   let body;try{body=JSON.parse(raw);}catch{fail('INVALID_JSON');}
-  if(!body||body.schema_version!==1||Object.keys(body).some(k=>!['schema_version','events'].includes(k))||!Array.isArray(body.events)||body.events.length<1||body.events.length>100)fail('INVALID_ENVELOPE');
-  const rows=body.events.map(validateEvent);const unique=new Set(rows.map(r=>r.event_id));if(unique.size!==rows.length)fail('DUPLICATE_BATCH_EVENT');
+  if(!body||body.schema_version!==1||Object.keys(body).some(k=>!['schema_version','events','data_epoch'].includes(k))||!Array.isArray(body.events)||body.events.length<1||body.events.length>100)fail('INVALID_ENVELOPE');
+  const fence=resetEpoch(env);
+  if(body.data_epoch!=null&&fence.data_epoch!=null&&body.data_epoch!==fence.data_epoch)fail('DATA_EPOCH_MISMATCH');
+  const rows=body.events.map(validateEvent);
+  if(rows.some(r=>!afterReset(r.at,fence)||r.entry_time!=null&&!afterReset(r.entry_time,fence)))fail('EVENT_BEFORE_HISTORY_START');const unique=new Set(rows.map(r=>r.event_id));if(unique.size!==rows.length)fail('DUPLICATE_BATCH_EVENT');
   const statements=[];for(const row of rows)statements.push(env.PAPER_DB.prepare(INSERT_EVENT).bind(...eventBindings(row,await digest(row))));
   try{const results=await env.PAPER_DB.batch(statements);if(results.some(r=>r.success===false))fail('D1_WRITE_FAILED',503);}
   catch(error){if(error instanceof PaperError)throw error;const known=String(error?.message||'').match(/EVENT_REPLAY_CONFLICT|IMPORTED_IDENTITY_COLLISION|OPEN_REQUIRED|ENTRY_REQUIRED|SEQUENCE_CONFLICT|IDENTITY_CONFLICT|STOP_CONFLICT|EXIT_REQUIRED|COST_CONFLICT|GROSS_CONFLICT|UNIQUE constraint/);fail(known?'EXECUTION_CONFLICT':'D1_WRITE_FAILED',known?409:503);}
@@ -142,9 +159,19 @@ function historicalDay(row,kind,count){
 }
 export async function readDays(env){
   if(!env.PAPER_DB)fail('D1_UNAVAILABLE',503);
+  const fence=resetEpoch(env);
   let results;try{results=await env.PAPER_DB.batch(queries.map(sql=>env.PAPER_DB.prepare(sql)));}catch{fail('D1_READ_FAILED',503);}
   if(results.length!==queries.length||results.some(r=>r.success===false||!Array.isArray(r.results)))fail('D1_READ_FAILED',503);
-  const [imports,importEvents,live,liveEvents,daily,intraday,quarantine,runs]=results.map(r=>r.results);
+  let [imports,importEvents,live,liveEvents,daily,intraday,quarantine,runs]=results.map(r=>r.results);
+  if(fence.start){
+    const visible=(row,entry,exit)=>row.trade_date>=fence.day&&afterReset(row[entry],fence)&&(row[exit]==null||afterReset(row[exit],fence));
+    imports=imports.filter(r=>visible(r,'opened_at','closed_at'));
+    live=live.filter(r=>visible(r,'entry_at','exit_at'));
+    importEvents=importEvents.filter(r=>afterReset(r.event_time,fence));
+    liveEvents=liveEvents.filter(r=>afterReset(r.at,fence)&&(!r.entry_time||afterReset(r.entry_time,fence)));
+    // Aggregate snapshots cannot prove that their embedded executions belong to this epoch.
+    daily=[];intraday=[];quarantine=[];runs=[];
+  }
   const coverage={history_coverage:'PENDING',quarantine_count:quarantine[0]?.count??0,import_runs:runs,daily_snapshot_count:daily.length,intraday_snapshot_count:intraday.length};
   const days=new Map(),snapshotCounts=new Map();
   for(const row of [...daily,...intraday])snapshotCounts.set(row.session_date,(snapshotCounts.get(row.session_date)||0)+1);
@@ -157,14 +184,21 @@ export async function readDays(env){
   for(const row of live){if(ids.has(row.trade_id))fail('D1_IDENTITY_CONFLICT',503);ids.add(row.trade_id);if(!grouped.has(row.trade_date))grouped.set(row.trade_date,[]);grouped.get(row.trade_date).push(baseRecord(row,false,liveEvents));}
   const revision=importEvents.length+liveEvents.length;
   for(const [date,records] of grouped)days.set(date,canonicalDay(date,records,revision,{...coverage,superseded_snapshot_count:snapshotCounts.get(date)||0}));
-  return [...days.values()].sort((a,b)=>a.date.localeCompare(b.date));
+  return [...days.values()].filter(d=>!fence.day||d.date>=fence.day).map(d=>({...d,data_epoch:fence.data_epoch,history_start:fence.history_start})).sort((a,b)=>a.date.localeCompare(b.date));
 }
 export async function feed(name,url,env){
   const days=await readDays(env),generated_at=new Date().toISOString();
-  if(name==='daily_history.json'||name==='archived_history.json')return {schema_version:2,generated_at,engine_activity_verified:false,source:'CLOUDFLARE_D1',paper_only:true,history_coverage:'PENDING',days};
-  if(name==='first_goal_report.json')return {generated_at,engine_activity_verified:false,source:'CLOUDFLARE_D1',paper_only:true,history_coverage:'PENDING',sessions:days};
+  const {data_epoch,history_start}=resetEpoch(env);
+  if(name==='daily_history.json'||name==='archived_history.json')return {data_epoch,history_start,schema_version:2,generated_at,engine_activity_verified:false,source:'CLOUDFLARE_D1',paper_only:true,history_coverage:'PENDING',days};
+  if(name==='first_goal_report.json')return {data_epoch,history_start,generated_at,engine_activity_verified:false,source:'CLOUDFLARE_D1',paper_only:true,history_coverage:'PENDING',sessions:days};
   if(name!=='data.json')fail('D1_FEED_UNSUPPORTED',410);
   const date=url.searchParams.get('date');if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))fail('INVALID_DATE');
-  const chosen=date?days.find(d=>d.date===date):days.at(-1);if(!chosen)fail('NO_RECORDED_SESSION',404);
+  if(date&&history_start&&date<timestamp(history_start).date)fail('NO_RECORDED_SESSION',404);
+  const chosen=date?days.find(d=>d.date===date):days.at(-1);if(!chosen){
+    if(!history_start)fail('NO_RECORDED_SESSION',404);
+    const today=timestamp(generated_at).date;
+    const empty=canonicalDay(date||today,[],0,{history_coverage:'EMPTY_SINCE_RESET',quarantine_count:0,import_runs:[],daily_snapshot_count:0,intraday_snapshot_count:0});
+    return {...empty,data_epoch,history_start,status:'NO_SESSION',report_status:'NO_SESSION',summary_basis:'NO_RECORDED_SESSION_SINCE_RESET'};
+  }
   return chosen;
 }

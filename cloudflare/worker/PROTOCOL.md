@@ -40,3 +40,30 @@ Existing operational tables are untouched. Separate `AUTH_TOKEN` now gates legac
 Rollback is to stop ingestion/disable its secret and restore a reviewed D1-capable Worker version while retaining the append-only native tables and events. Do not delete native events or drop operational/import tables. Returning to an old KV-financial Worker would violate the authoritative-path requirement and needs a separate explicit cutover decision. The deployment owner holds export, version/settings snapshot, restore rehearsal, migration application and remote verification.
 
 Offline verification: `node --test tests/test_cloudflare_authoritative_backend.cjs`; `python -B -m unittest tests.test_cloudflare_authoritative_migration`. Setting `ALGOBANI_D1_EXPORT` to the private reviewed export additionally verifies every pre-existing table's row hash is unchanged, integrity is OK and foreign-key checks are empty. No private export/trade records are committed.
+
+## Reset epoch contract
+
+Set both Wrangler vars together at activation:
+- PAPER_DATA_EPOCH = CHG-20261211-0190
+- PAPER_HISTORY_START = exact fixed UTC timestamp ending Z, selected by parent.
+
+The checked-in vars remain commented until that timestamp is known. Partial or
+invalid configuration fails closed with 503. Neither var preserves legacy behavior.
+Supported financial feed objects and their days carry data_epoch and history_start.
+Empty fenced data.json returns 200 NO_SESSION for today IST, zero known recorded
+P&L, empty history and engine_activity_verified=false; D1 errors remain 503.
+Explicit dates before the reset IST day return 404.
+
+Authenticated ingestion rejects any pre-cutoff event or declared entry timestamp
+with 422 before the atomic batch. Optional envelope data_epoch must match when
+supplied; omission does not bypass the timestamp fence. Existing validation,
+authentication and execution identity gates remain mandatory.
+
+Reads filter native/imported trade entry/exit times and event times against the
+cutoff and require trade dates at or after the reset IST date. Legacy aggregate
+snapshots are excluded while fenced because their embedded history lacks reliable
+per-execution cutoff proof. This code neither deletes nor exports any database data.
+Export, deletion, exact cutoff selection and deployment belong to the parent.
+
+Local rollback: python cloudflare/worker/rollback_reset_epoch.py --to CHG-20261211-0190-WORKER
+Audit/backups stay private; do not publish them as Worker assets.
