@@ -1,0 +1,7 @@
+# CHG-20261212-ALL-STRATEGIES — prepared before run
+
+Restore pointe2d315c. Scope current suite registry at source branch feat/macd-crossover-paper:10detectors,9intraday and1daily equity scanner. All9intraday tested independently on identical available complete NIFTY sessions; no combined unlimited-capital portfolio claim. DailyS6 equity scanner requires daily equity instrument history; do not mislabel index5min replay as its options performance. Emit explicit blocked coverage row. SENSEX cache unavailable.
+
+Same causal5min execution/hypotheticalATM7DTE/fixedIV15%primary10%25%sensitivity as precedingUT study. Use per-strategy NIFTY risk/caps/cooldown from suite_live_sidecar.RISK/LOSS_RULES.15:05flat14:45latest execution entry; detector-specific entry filters/cutoffs remain. S9gets previous complete session only; restore module prior-state after signal preparation. No trailing unless risk config explicitly defines it. Signal exceptions reported and fail run. Do not change detector thresholds for zero trades. All phases/dates reused diagnostic. Source trade records never altered.
+
+Run tests for registry/risk coverage and S3 equivalence, then actual cache run. Retain all scenario results/private audit, per-source hashes, parameters, status. New CLI never imported by runtime; rollback stop invoking it. Source revert of additive research commit removes module/tests/docs without deleting trade data. No deployment or database mutation.
