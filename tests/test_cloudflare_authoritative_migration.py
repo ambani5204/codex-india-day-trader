@@ -134,7 +134,7 @@ class PaperMigration(unittest.TestCase):
             cursor=self.db.execute('SELECT * FROM '+table)
             names=[column[0] for column in cursor.description]
             return [dict(zip(names,row)) for row in cursor.fetchall()]
-        payload=[[],[],rows('paper_engine_trades'),rows('paper_engine_events'),[],[],[{'count':0}],[]]
+        payload=[[],[],rows('paper_engine_trades'),rows('paper_engine_events'),[],[],[{'count':0}],[],[],[],[]]
         app=(ROOT/'mobile/www/trade-report.js').as_uri()
         script=f"""import {{readDays}} from {json.dumps(MODULE)};
 import {{createRequire}} from 'node:module';const require=createRequire(import.meta.url);

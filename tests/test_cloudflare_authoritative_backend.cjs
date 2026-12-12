@@ -16,7 +16,7 @@ const req=(events,token='secret')=>new Request('https://test/api/engine/events',
 class MockD1{
  constructor(results=null){this.results=results;this.calls=[];this.failure=null;}
  prepare(sql){return {sql,bind(...args){return {sql,args};}};}
- async batch(statements){this.calls.push(statements);if(this.failure)throw new Error(this.failure);if(statements.length===1&&statements[0].sql.startsWith('SELECT * FROM paper_engine_heartbeats'))return [{success:true,results:this.heartbeats||[]}];return this.results||statements.map(()=>({success:true,meta:{changes:1}}));}
+ async batch(statements){this.calls.push(statements);if(this.failure)throw new Error(this.failure);if(statements.length===1&&statements[0].sql.startsWith('SELECT * FROM paper_engine_heartbeats'))return [{success:true,results:this.heartbeats||[]}];if(this.results&&statements.length===11)return [...this.results,...[[],[],[]].map(results=>({success:true,results}))];return this.results||statements.map(()=>({success:true,meta:{changes:1}}));}
 }
 test('finite, aware, paper-only validation and conflicting aliases fail closed',async()=>{
  const {validateEvent}=await import(moduleURL);

@@ -1,3 +1,4 @@
+import {recoveryQueries,recoveryRecords} from './recovery.js';
 import {heartbeatState,annotateHeartbeat} from './heartbeat.js';
 /* D1 is the sole financial-data authority. Never fall back to KV or infer fills. */
 export class PaperError extends Error {
@@ -124,7 +125,8 @@ const queries=[
  'SELECT * FROM daily_snapshots ORDER BY session_date,created_at,id',
  'SELECT * FROM intraday_snapshots ORDER BY session_date,generated_at',
  'SELECT COUNT(*) AS count FROM trade_quarantine',
- 'SELECT import_id,status,canonical_rows,event_rows,quarantined_rows FROM trade_import_runs ORDER BY created_at,import_id'
+ 'SELECT import_id,status,canonical_rows,event_rows,quarantined_rows FROM trade_import_runs ORDER BY created_at,import_id',
+ ...recoveryQueries
 ];
 function canonicalDay(date,records,revision,coverage){
   const closed=records.filter(r=>r.recorded_close),known=closed.map(r=>r.net_pnl).filter(v=>v!==null),eligible=closed.filter(r=>r.realized_pnl_eligible);
@@ -180,12 +182,15 @@ export async function readDays(env){
   // take precedence over intraday observations for the same historical day.
   for(const row of intraday)days.set(row.session_date,historicalDay(row,'intraday_snapshots',snapshotCounts.get(row.session_date)));
   for(const row of daily)days.set(row.session_date,historicalDay(row,'daily_snapshots',snapshotCounts.get(row.session_date)));
+  const recovered=recoveryRecords(...results.slice(8).map(r=>r.results),{timestamp,fail});
+  const recoveredDates=new Set(recovered.map(r=>r.date));
   const grouped=new Map(),ids=new Set();
   for(const row of imports){if(ids.has(row.order_id))fail('D1_IDENTITY_CONFLICT',503);ids.add(row.order_id);if(!grouped.has(row.trade_date))grouped.set(row.trade_date,[]);grouped.get(row.trade_date).push(baseRecord(row,true,importEvents));}
   for(const row of live){if(ids.has(row.trade_id))fail('D1_IDENTITY_CONFLICT',503);ids.add(row.trade_id);if(!grouped.has(row.trade_date))grouped.set(row.trade_date,[]);grouped.get(row.trade_date).push(baseRecord(row,false,liveEvents));}
-  const revision=importEvents.length+liveEvents.length;
+  for(const {date,record} of recovered){if(ids.has(record.trade_id)||results[2].results.some(r=>r.trade_id===record.trade_id||record.source_trade_id!=null&&r.trade_id===record.source_trade_id||r.strategy===record.strategy&&r.market===record.market&&r.symbol===record.symbol&&r.qty===record.quantity&&r.entry_price===record.entry_price&&timestamp(r.entry_at).at===timestamp(record.entry_at).at)||results[0].results.some(r=>r.order_id===record.trade_id))fail('D1_IDENTITY_CONFLICT',503);ids.add(record.trade_id);if(!grouped.has(date))grouped.set(date,[]);grouped.get(date).push(record);}
+  const revision=importEvents.length+liveEvents.length+recovered.reduce((n,r)=>n+r.record.event_timeline.length,0);
   for(const [date,records] of grouped)days.set(date,canonicalDay(date,records,revision,{...coverage,superseded_snapshot_count:snapshotCounts.get(date)||0}));
-  return [...days.values()].filter(d=>!fence.day||d.date>=fence.day).map(d=>({...d,data_epoch:fence.data_epoch,history_start:fence.history_start})).sort((a,b)=>a.date.localeCompare(b.date));
+  return [...days.values()].filter(d=>!fence.day||d.date>=fence.day||recoveredDates.has(d.date)).map(d=>({...d,data_epoch:fence.data_epoch,history_start:fence.history_start})).sort((a,b)=>a.date.localeCompare(b.date));
 }
 export async function feed(name,url,env){
   const days=await readDays(env),generated_at=new Date().toISOString();
@@ -194,7 +199,7 @@ export async function feed(name,url,env){
   if(name==='first_goal_report.json')return {data_epoch,history_start,generated_at,engine_activity_verified:false,source:'CLOUDFLARE_D1',paper_only:true,history_coverage:'PENDING',sessions:days};
   if(name!=='data.json')fail('D1_FEED_UNSUPPORTED',410);
   const date=url.searchParams.get('date');if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))fail('INVALID_DATE');
-  if(date&&history_start&&date<timestamp(history_start).date)fail('NO_RECORDED_SESSION',404);
+  if(date&&history_start&&date<timestamp(history_start).date&&!days.some(d=>d.date===date))fail('NO_RECORDED_SESSION',404);
   const today=timestamp(generated_at).date;
   const state=(!date||date===today)?await heartbeatState(env):null;
   const hasTodayHeartbeat=state?.heartbeat_at!=null;

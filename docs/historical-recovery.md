@@ -1,0 +1,17 @@
+# Evidence-first historical paper recovery
+
+Cloudflare D1 remains the app's financial authority. The engine SQLite database is a native write spool and must never be replaced with a reporting/import database.
+
+`python -m deploy.history_recovery --manifest inputs.json --current current-history.json --out prepared/` reads only explicitly named source files. The input manifest is a list of `{ "label": "archive/file.jsonl", "path": "/private/source/file.jsonl" }`. Preserve its hashes and original sources privately; do not commit trade journals, production SQL batches or credentials.
+
+The recovery tool matches explicit identities or unique in-file lifecycle sequences; preserves valid losing and TRAIL exits; attaches SL_UPDATE events to their parent; and rejects incomplete, ambiguous, overlapping, malformed or inconsistent lifecycles. Exact copies count once. Distinct entry/exit lifecycles must not be merged merely because they share a contract or close price. Original signal direction is not the sign of the option-premium P&L.
+
+Generated per-date batches first stage immutable records, then explicitly activate a complete batch. Only ACTIVE, fully validated batches become visible. Historical recovery does not lower the reset boundary or admit old native events. Imported source identities remain imported and unqualified for independently reconciled results. The importer refuses to silently duplicate native economic identities. Replaying identical generated SQL is a no-op; conflicting identity reuse fails closed.
+
+Before cloud changes, export and restore-test D1, snapshot native/safety rows, and rehearse every date, repeat import and reversal. Apply migration0004 before deploying the recovery-aware Worker. Verify explicit-date feeds and history lists agree, all original tables are unchanged, native identities/counts are preserved, and inferred history never becomes authenticated-native provenance. An additive table alone does not authorize recovery activation.
+
+Parallel archived runs require separate provenance. Keep uncertain runs STAGED and out of calendar/performance totals. Do not choose the best-performing run as canonical or combine parallel uncapped research into one finite-capital portfolio. Staging retains their full lifecycle graph for review; it is not qualification.
+
+Data rollback changes only the relevant run status from ACTIVE/STAGED to REVERSED. Trades/events remain archived and original native rows are untouched. REVERSED batches cannot be reactivated. The generated rollback SQL is deliberately separate from source-only `scripts/rollback --to CHG-ID`. Never restore an old empty database over newer native executions. Deactivate admissions before rolling back the Worker; retain the additive tables and recovery evidence.
+
+`python -m deploy.recovery_strategy_review --recovery prepared/recovery.json --current current-history.json --contract frozen-contract.json --out research/` produces descriptive strategy/market/capital-regime diagnostics. Freeze candidate and sample gates first. Quarantined groups are excluded; trailing updates are not observations. All markets on a date share a chronological partition. Candidate filters use training only; previously viewed historical holdout is diagnostic, not fresh out-of-sample evidence. Cost stress changes recorded charges, not fictional prices or fills. No report changes strategies, risk, capital or live-order settings. Insufficient independent dates must remain unqualified.
