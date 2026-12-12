@@ -1,0 +1,7 @@
+# CHG-20261212-SPECIFIC — strategy-specific research, frozen before results
+
+Restore6935f59.27candidates=baseline+2targeted alternatives per9intraday detectors. Baseline detector/risk parameters unchanged. ORBbuffer/range; SupertrendATRmultiplier/SMA; UTATRkey/confirmation; bufferbreakoutreference/percentbuffer; SMA-RSIthreshold/MA; reversalwick/tolerance/priorlevels; EMAangle/body; three-candlesetupbodyquality; standaloneMACDcorrectcross/currentlinevsSIGNAL,unconditionaloppositecross exit,cross-sessionwarmup plus optionalpriceconfirmation. No detector files or runtime settings edited. New behavior exists only in research module. All variant parameters persisted.
+
+Use same NIFTY879sessions,527train/176validation/176diagnosticfinal,assumedATM7DTE15%IVqty65,estimatedfees/slippage. Training eligibility100tradesPF1.2positive net/doubledcost; latercriteria50tradesPF1.2positive net/doubledcost70%wins. Selected rule evaluated on laterperiods; no selection based on those results. Reused dates neverfreshholdout. No promotion, no70%guarantee. S6daily equity remainsblocked;SENSEXabsent.
+
+Rollback stop invoking CLI. Additive module/tests/docs only; sourcegitrevert of researchcommit, verified inversepatch check aftercommit, retains all histories. Tests correctedMACD exitoutsideentrywindow; baseline source registry and priorstate restoration; perstrategycandidate count. No migrations,deployment,credentials touched.
