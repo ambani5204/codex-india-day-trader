@@ -1,0 +1,7 @@
+# CHG-20261212-UTMACD — prepared before run
+
+Source restore point78f6bf5. Read-only NIFTY cache, ~900-session requested range; report actual complete count. S3 UT key1ATR10+MACD12/26/9,same-bar confirmation on closed5min candles. Detector uses current-session bars as existing suite. Delayed signal execution next5min open. No entries at/after14:45;15:05 flat. Stop30/target50premium points; max4trades;3consecutive losses stop,15minute cooldown afterloss,matching S3 suite rules. Protective tick before new signal. No trailing configured in baseline S3. Shared-capital restriction absent for this isolated research.
+
+Hypothetical ATM7day contracts, qty65, assumed IV15% primary;10%/25% prespecified sensitivity. Premium slippage1point/side; existing fee function deducted once. Synthetic bid/ask=model+-1point, floorbid. Not actual historic option data; no actual expiry calendar/lot/IV verification and no expiry-day exclusion claim. Sampled5min stops can miss intrabar events; no exact stop fills claimed. Engine prices/fees already rupees; no second quantity multiplication.
+
+Same60/20/20 chronological diagnostic split, all previously examined. Report all outcomes, no tuning/selection or qualification. Ledger output private. Rollback: CLI additive, never imported by engine; stop invoking CLI restores previous operation. Verify no runtime registration edits and deterministic timing/provider tests. Source revert research commit removes additive artifacts; no data migration or database change.
