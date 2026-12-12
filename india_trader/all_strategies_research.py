@@ -31,10 +31,10 @@ def prepare(days,name):
     return result
 
 
-def replay(days,name,signals,iv):
+def replay(days,name,signals,iv,risk_override=None):
     rows=[]
     blocks=opens=0
-    risk=RISK[name]
+    risk=RISK[name] if risk_override is None else risk_override
     rules=LOSS_RULES[name]
     for day,bars in sorted(days.items()):
         quotes=ScenarioQuotes(iv)
