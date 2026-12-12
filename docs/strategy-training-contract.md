@@ -1,0 +1,7 @@
+# CHG-20261212-STRATEGY-TRAIN — frozen before training
+
+Restorepointb8a3084. Nineintraday strategies independently, seven finite rules each63total:baseline; entries before12;before13;skip12..13;11..13only;closed5min price-breakout confirmation within10min;price+histogram confirmation. Confirmation follows setup,executes next5minopen; original exit signal cancels pending. No stop/target/risk threshold changes. Session15:05flat/14:45lastentry cap retained. Trading signals replayed through actual paper engine rather than filtering completed trade outcomes. Loss/cooldown/capital behavior preserved for isolated research.
+
+Training first60%dates only. Eligibility >=100trades,positive net,PF>=1.2,positive doubled-cost net. Select greatesttrainingPF with stable originalrule ordering. If none,REJECT_TRAINING. Then selectedrule only tested on remaining20/20. Require >=50trades,PF>=1.2,positive net/doubledcost and70%win in both evaluation segments. Failure=SUSPENDED_RESEARCH; pass=RESEARCH_ONLY_NEEDS_FRESH_QUOTES,never automatic deployment. Previouslyseen dates entirelydiagnostic; not freshholdout. S6blocked daily equity; noSENSEXcache.
+
+Preserve primary15%IVhypotheticalATM7DTEqty65, sourcehashes, original baseline comparison,all training candidates,selected laterperiod scores. No runtime/config/database edits. Rollback stop invoking additiveCLI/sourcegitrevert of trainingcommit; sourceparentrestorepoint remains. Tests causalconfirmation/closecancellation,selectionabstention and train-only inputs beforeactualrun.
