@@ -53,6 +53,7 @@ RISK = {
     "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO"),
     "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO"),
     "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO"),
+    "S10_macd_crossover":      RiskParams(30, 50, 4, 65, "NFO"),
 }
 
 # SENSEX risk overrides
@@ -66,6 +67,7 @@ RISK_SENSEX = {
     "S7_reversal_v1":          RiskParams(30, 60, 3, 20, "BFO"),
     "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 20, "BFO"),
     "S9_three_candle_v2":      RiskParams(30, 60, 2, 20, "BFO"),
+    "S10_macd_crossover":      RiskParams(30, 50, 4, 20, "BFO"),
 }
 
 
@@ -268,6 +270,11 @@ def _s9_three_candle(bars, market):
     return three_candle.signals(bars, market=market)
 
 
+def _s10_macd_crossover(bars, market):
+    from . import macd_crossover
+    return macd_crossover.signals(bars)
+
+
 # All 9 strategies
 DETECTORS = {
     "S1_orb":                  _s1_orb,
@@ -279,6 +286,7 @@ DETECTORS = {
     "S7_reversal_v1":          _s7_reversal,
     "S8_ema9_ema15_v2":        _s8_ema9_ema15,
     "S9_three_candle_v2":      _s9_three_candle,
+    "S10_macd_crossover":      _s10_macd_crossover,
 }
 
 

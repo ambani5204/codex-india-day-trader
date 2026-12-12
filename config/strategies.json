@@ -116,6 +116,19 @@
         }
       }
     },
+    "S10_macd_crossover": {
+      "enabled": true,
+      "underlyings": ["BANKNIFTY", "NIFTY", "SENSEX"],
+      "timeframe_minutes": 5,
+      "macd_fast": 12,
+      "macd_slow": 26,
+      "macd_signal": 9,
+      "risk": {
+        "NIFTY": {"sl": 30, "tp": 50, "max_trades": 4},
+        "BANKNIFTY": {"sl": 60, "tp": 80, "max_trades": 4},
+        "SENSEX": {"sl": 30, "tp": 70, "max_trades": 4}
+      }
+    },
     "S4_buffer_breakout": {
       "enabled": true,
       "underlyings": [

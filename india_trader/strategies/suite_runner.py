@@ -14,7 +14,7 @@ from typing import Dict, List, Sequence
 
 from india_trader.strategies import (buffer_breakout, ema9_ema15, orb, reversal_v1,
                                       rsima_scanner, sma_rsi, supertrend_sma,
-                                      three_candle, utbot_macd)
+                                      three_candle, utbot_macd, macd_crossover)
 from india_trader.strategies.common import CLOSE
 from india_trader.strategies.paper_exec import PaperExecutionEngine, RiskParams
 
@@ -29,6 +29,7 @@ DETECTORS = {
     reversal_v1.NAME: reversal_v1.signals,      # S7
     ema9_ema15.NAME: ema9_ema15.signals,        # S8
     three_candle.NAME: three_candle.signals,    # S9
+    macd_crossover.NAME: macd_crossover.signals, # S10
 }
 AVAILABLE = tuple(DETECTORS)
 NO_DETECTOR_YET = ()  # all S1-S9 implemented

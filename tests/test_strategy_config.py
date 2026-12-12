@@ -18,7 +18,8 @@ class StrategyConfig(unittest.TestCase):
     def test_default_config_loads_all_strategies_present_and_enabled(self):
         cfg = sc.load()
         expected = {"S1_orb", "S2_supertrend_sma", "S3_utbot_macd", "S4_buffer_breakout",
-                    "S5_sma_rsi", "S6_equity_rsima_scanner", "S7_reversal_v1"}
+                    "S5_sma_rsi", "S6_equity_rsima_scanner", "S7_reversal_v1",
+                    "S10_macd_crossover"}
         self.assertEqual(set(cfg["strategies"]), expected)
         self.assertEqual(set(sc.enabled_strategies(cfg)), expected)  # owner enabled all 2026-11-30
         self.assertTrue(cfg["common"]["options_buying_only"])
