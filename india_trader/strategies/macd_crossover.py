@@ -5,7 +5,7 @@ from .. import indicators as ind
 from .common import CLOSE, LONG, OPEN, SHORT, SignalEvent, hhmm
 NAME = "S10_macd_crossover"
 def signals(bars: Sequence, macd_fast=12, macd_slow=26, macd_signal=9,
-            ma_length=200, entry_start_ist="1100", entry_end_ist="1430",
+            ma_length=50, entry_start_ist="1100", entry_end_ist="1430",
             square_off_ist="1505") -> List[SignalEvent]:
     bars = sorted(bars, key=lambda b: b.time)
     closes = [b.close for b in bars]
