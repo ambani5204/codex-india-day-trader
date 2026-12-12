@@ -51,8 +51,19 @@ def aggregate(bars, minutes):
     return result
 
 
-def evaluate(days, minutes, length, kind):
-    history = [b.close for bars in days.values() for b in aggregate(bars, minutes)]
+def entry_allowed(cross, spot, average, macd_line, mode):
+    if mode not in ('contrarian', 'trend', 'trend_zero'):
+        raise ValueError('Unknown entry hypothesis')
+    if cross == 0 or average is None:
+        return False
+    aligned = (spot-average)*cross
+    if mode == 'contrarian':
+        return aligned < 0
+    return aligned > 0 and (mode == 'trend' or macd_line*cross > 0)
+
+
+def evaluate(days, minutes, length, kind, mode='contrarian'):
+    history = [b.close for _, bars in sorted(days.items()) for b in aggregate(bars, minutes)]
     line, signal, _ = macd(history, 12, 26, 9)
     avg = (sma if kind == 'SMA' else ema)(history, length)
     before, trades = 0, []
@@ -71,7 +82,7 @@ def evaluate(days, minutes, length, kind):
                 trades.append(close(position, next_bar.open, close_at, str(day)))
                 position = None
             if position is None and next_bar and dt.time(11) <= close_at.time() < dt.time(14,30) and avg[i] is not None:
-                if (cross == 1 and b.close < avg[i]) or (cross == -1 and b.close > avg[i]):
+                if entry_allowed(cross, b.close, avg[i], line[i], mode):
                     position = dict(side=cross, spot=next_bar.open, at=close_at)
         if position:
             trades.append(close(position, bars[-1].open, bars[-1].time, str(day)))
@@ -112,6 +123,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', required=True)
     parser.add_argument('--out', required=True)
+    parser.add_argument('--expanded', action='store_true', help='Include trend and zero-line hypotheses (72 total)')
     args = parser.parse_args()
     days, hashes, excluded = load(args.cache, 'NIFTY')
     dates = sorted(days)
@@ -120,14 +132,16 @@ def main():
     cuts = (int(len(dates)*.6),int(len(dates)*.8))
     partitions = (set(str(x) for x in dates[:cuts[0]]),set(str(x) for x in dates[cuts[0]:cuts[1]]),set(str(x) for x in dates[cuts[1]:]))
     candidates = []
-    for minutes in (5,10,15):
+    modes = ('contrarian', 'trend', 'trend_zero') if args.expanded else ('contrarian',)
+    for mode in modes:
+      for minutes in (5,10,15):
         for length in (20,50,100,200):
             for kind in ('SMA','EMA'):
-                trades = evaluate(days, minutes, length, kind)
+                trades = evaluate(days, minutes, length, kind, mode)
                 parts = [metrics([t for t in trades if t['day'] in p]) for p in partitions]
-                row = dict(timeframe=minutes,ma=length,kind=kind,train=parts[0],validation=parts[1],diagnostic_final=parts[2])
+                row = dict(mode=mode,timeframe=minutes,ma=length,kind=kind,train=parts[0],validation=parts[1],diagnostic_final=parts[2])
                 candidates.append(row)
-                print(f'{minutes}m {kind}{length}: train={parts[0]["win_pct"]} val={parts[1]["win_pct"]} final={parts[2]["win_pct"]}',flush=True)
+                print(f'{mode} {minutes}m {kind}{length}: train={parts[0]["win_pct"]} val={parts[1]["win_pct"]} final={parts[2]["win_pct"]}',flush=True)
     eligible = [r for r in candidates if r['train']['trades'] >=100 and r['train']['profit_factor'] is not None and r['train']['proxy_net']>0]
     selected = max(eligible,key=lambda r:r['train']['profit_factor']) if eligible else None
     def passed(m):
@@ -135,7 +149,7 @@ def main():
     target = bool(selected and passed(selected['validation']) and passed(selected['diagnostic_final']))
     result = dict(scope='PROXY RESEARCH — NOT OPTIONS P&L',date_range=[str(dates[0]),str(dates[-1])],
         complete_sessions=len(dates),excluded_sessions=excluded,source_hashes=hashes,
-        contract='docs/macd-research-contract.md',candidate_count=24,selected_on_training=selected,
+        contract='docs/macd-research-round2-contract.md' if args.expanded else 'docs/macd-research-contract.md',candidate_count=len(candidates),selected_on_training=selected,
         target_70pct_pass=target,qualification='UNQUALIFIED: missing actual options quotes/expiry calendar and fresh forward validation',
         assumptions='ATM 7-day hypothetical option; fixed IV15%; assumed qty65; fees once; 1pt/side slippage; no expiry-day exclusion; reused final dates',candidates=candidates)
     out = Path(args.out)

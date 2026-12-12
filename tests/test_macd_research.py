@@ -1,10 +1,22 @@
 import datetime as dt
 import unittest
 from india_trader.core import Bar, IST
-from india_trader.macd_research import aggregate, close, metrics
+from india_trader.macd_research import aggregate, close, metrics, entry_allowed
 
 
 class ResearchTests(unittest.TestCase):
+    def test_hypotheses_and_zero_filter_are_symmetric(self):
+        for side in (1,-1):
+            spot = 100+side*10
+            self.assertTrue(entry_allowed(side,spot,100,side,'trend'))
+            self.assertFalse(entry_allowed(side,spot,100,side,'contrarian'))
+            self.assertTrue(entry_allowed(side,spot,100,side,'trend_zero'))
+            self.assertFalse(entry_allowed(side,spot,100,-side,'trend_zero'))
+        self.assertFalse(entry_allowed(0,110,100,1,'trend'))
+        self.assertFalse(entry_allowed(1,100,100,1,'trend'))
+        with self.assertRaises(ValueError):
+            entry_allowed(1,110,100,1,'unregistered')
+
     def test_complete_aggregation_only(self):
         start = dt.datetime(2026,12,11,9,15,tzinfo=IST)
         bars = [Bar(start+dt.timedelta(minutes=5*i),100+i,102+i,99+i,101+i,1) for i in range(5)]
