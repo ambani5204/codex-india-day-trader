@@ -108,3 +108,53 @@ warnings always retain priority. Financial records and eligibility are unchanged
 Apply additive migration 0003 before activating this Worker (parent responsibility).
 Rollback CHG-20261211-0192: restore prior Worker source and redeploy that version;
 retain paper_engine_heartbeats and its records. Never drop/delete financial data.
+
+
+## Explicit historical recovery (migration 0004)
+
+Apply the additive migration before deploying this reader; missing tables fail closed.
+`paper_recovery_runs(run_id TEXT PRIMARY KEY, manifest_sha256 TEXT, status TEXT,
+source_dates_json TEXT, trade_count INTEGER, event_count INTEGER, created_at INTEGER)`
+contains an source-evidence-checked lowercase SHA256 manifest and JSON date array.
+Runs start STAGED and move only STAGED -> ACTIVE -> REVERSED or STAGED -> REVERSED; no reactivation or
+status no-op UPDATE. An idempotent importer must read and skip an already matching
+ACTIVE run, reject changed identity/payload and never INSERT OR REPLACE.
+
+`paper_recovery_trades(trade_id TEXT PRIMARY KEY, run_id TEXT, trade_date TEXT,
+record_json TEXT)` stores the imported TradeReport. `paper_recovery_events(event_id
+TEXT PRIMARY KEY, run_id TEXT, trade_id TEXT, event_sequence INTEGER, action TEXT,
+at TEXT, source_hash TEXT, payload_json TEXT)` has unique (trade_id,event_sequence)
+and a composite run/trade FK. Enable foreign keys in local verification. JSON must
+be objects, event source hashes lowercase SHA256; timestamps must be aware and
+validated by the reader. Trades/events are immutable and insertable only in STAGED.
+Activation requires declared counts to match. Reader independently validates counts,
+record identities/types, date membership, ordered OPEN/[SL_UPDATE]/CLOSE lifecycle,
+financial components and optional normalized event aliases. Nested original audit
+payload is retained but is not authoritative identity. Missing intermediate stops
+are never invented. OPEN records require null exit and realized accounting fields.
+
+Only ACTIVE complete valid runs are read. Corrupt ACTIVE data returns 503, not
+partial history. Manifest/source hashes are format checked; the reader cannot
+recompute a source archive manifest from stored records. The importer owns source
+verification and native-source equivalence exclusion. Worker rejects recovered
+trade-ID collisions with native or legacy imports, including fenced-out identities.
+Recovered records always have inferred imported provenance and are never eligible
+native P&L. Explicit pre-reset dates require a readable recovered day; native reset
+and ingestion guards remain unchanged. Dates are not limited to Dec 9 onward:
+manifest source dates explicitly admit earlier decoded journal evidence too.
+
+Rollback deactivates admission with ACTIVE -> REVERSED, retaining evidence and
+all native financial/outbox/heartbeat state. Register and rehearse the operational
+CHG rollback separately; source rollback alone does not reverse cloud state.
+
+
+Additional admission guards: source date headers contain unique valid calendar dates;
+staged records must match their table trade ID and approved date. ACTIVE transitions
+recheck counts, record identity/date membership and aware event date/run/trade linkage.
+Reader additionally checks gross premium arithmetic to 0.011 and last observed stop
+against a non-null reported current stop. It rejects native original-source-ID and
+same strategy/market/symbol/quantity/entry-premium/entry-time economic collisions.
+Historical imports remain not independently execution-reconciled or qualified.
+Exact SQL reruns must use INSERT SELECT WHERE NOT EXISTS with every immutable field
+matching (status excluded from replay matching), then UPDATE only WHERE status='STAGED'.
+Do not use INSERT OR IGNORE as a replay mechanism; identity guards intentionally abort.
