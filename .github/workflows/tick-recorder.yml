@@ -1,0 +1,82 @@
+name: Upstox tick + option-chain recorder (READ ONLY, NO ORDERS)
+# Records per-second NIFTY / India VIX / NIFTY option snapshots (nearest two expiries,
+# ATM +/- 10 strikes) and a per-minute option chain for ST1 research.
+# Two sequential jobs keep each under GitHub's 6-hour job cap. Data goes to the
+# PRIVATE journals repo under ticks/YYYY-MM-DD/ (and a 30-day artifact as backup).
+on:
+  schedule:
+    - cron: "38 3 * * 1-5"   # 09:08 IST weekdays; holidays skipped in code
+  workflow_dispatch:
+    inputs:
+      smoke_minutes:
+        description: "Smoke test: record only this many minutes in one job (0 = full day)"
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstox-tick-recorder
+  cancel-in-progress: false
+
+jobs:
+  morning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 215
+    env:
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install read-only streaming client
+        run: pip install upstox-python-sdk
+      - name: Recorder unit tests
+        run: python -m unittest tests.test_tick_recorder -v
+      - name: Record morning session (read only)
+        run: |
+          test -n "$UPSTOX_ACCESS_TOKEN"
+          if [ "${{ github.event.inputs.smoke_minutes || '0' }}" != "0" ]; then
+            UNTIL=$(TZ=Asia/Kolkata date -d "+${{ github.event.inputs.smoke_minutes }} minutes" +%H:%M)
+          else
+            UNTIL=12:20
+          fi
+          python -m india_trader.tick_recorder --phase morning --until "$UNTIL" --upload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ticks-morning-${{ github.run_id }}
+          path: trader/ticks/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  afternoon:
+    needs: morning
+    if: github.event_name == 'schedule' || github.event.inputs.smoke_minutes == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 215
+    env:
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install read-only streaming client
+        run: pip install upstox-python-sdk
+      - name: Record afternoon session (read only)
+        run: |
+          test -n "$UPSTOX_ACCESS_TOKEN"
+          python -m india_trader.tick_recorder --phase afternoon --until 15:32 --upload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ticks-afternoon-${{ github.run_id }}
+          path: trader/ticks/
+          if-no-files-found: ignore
+          retention-days: 30
