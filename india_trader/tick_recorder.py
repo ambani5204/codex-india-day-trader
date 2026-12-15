@@ -213,7 +213,7 @@ def split_file(path: Path, limit=20 * 1024 * 1024):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--phase', required=True, choices=['morning', 'afternoon'])
+    ap.add_argument('--phase', required=True, choices=['morning', 'afternoon', 'day'])
     ap.add_argument('--until', required=True, help='IST HH:MM to stop recording')
     ap.add_argument('--strikes', type=int, default=10)
     ap.add_argument('--outdir', default='trader/ticks')
