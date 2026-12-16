@@ -10,11 +10,12 @@ All 10 detectors (S1–S10) are implemented and wired.
 """
 from __future__ import annotations
 
+import datetime as dt
 from typing import Dict, List, Sequence
 
-from india_trader.strategies import (buffer_breakout, ema9_ema15, orb, reversal_v1,
-                                      rsima_scanner, sma_rsi, st1_approx,
-                                      supertrend_sma, three_candle, utbot_macd)
+from india_trader.strategies import (buffer_breakout, ema9_ema15, orb, reversal_1000,
+                                      reversal_v1, rsima_scanner, sma_rsi, st1_approx,
+                                      st1_v2, supertrend_sma, three_candle, utbot_macd)
 from india_trader.strategies.common import CLOSE, OPEN
 from india_trader.strategies.paper_exec import PaperExecutionEngine, RiskParams
 
@@ -30,7 +31,13 @@ DETECTORS = {
     ema9_ema15.NAME: ema9_ema15.signals,        # S8
     three_candle.NAME: three_candle.signals,    # S9
     st1_approx.NAME: st1_approx.signals,        # S10
+    reversal_1000.NAME: reversal_1000.signals,  # S11 (NIFTY only, needs daily history)
+    st1_v2.NAME: st1_v2.signals,                # S12 (NIFTY only, 1-minute bars)
 }
+# Strategies researched/validated on one index only: never dispatched elsewhere.
+MARKET_ONLY = {reversal_1000.NAME: "NIFTY", st1_v2.NAME: "NIFTY"}
+# Strategies that must be fed 1-minute bars by the runner (separate SuiteRunner).
+ONE_MINUTE = (st1_v2.NAME,)
 AVAILABLE = tuple(DETECTORS)
 NO_DETECTOR_YET = ()  # all S1-S10 implemented
 # S6 is a daily positional scanner; S10 uses 1-min bars (separate feed).
@@ -43,7 +50,11 @@ class SuiteRunner:
     """Feed growing bars per market; dispatch each enabled detector's NEW events."""
 
     def __init__(self, engine: PaperExecutionEngine, enabled: Sequence[str],
-                 risk_by_strategy: Dict[str, RiskParams]):
+                 risk_by_strategy: Dict[str, RiskParams], max_signal_age=None):
+        """max_signal_age (timedelta, optional): skip OPEN events whose bar is
+        older than this relative to `now`. A session restarted mid-day (the
+        afternoon job) re-runs detectors over the whole day; without this the
+        morning's old signals would be opened late at current prices."""
         unknown = set(enabled) - set(DETECTORS)
         if unknown:
             raise ValueError(f"no detector implemented for: {sorted(unknown)} "
@@ -52,15 +63,24 @@ class SuiteRunner:
         self.enabled = list(enabled)
         self.risk_by_strategy = risk_by_strategy
         self._seen: Dict[str, int] = {}   # per (strategy,market) count of dispatched events
+        self.max_signal_age = max_signal_age
 
     def step(self, market: str, bars: Sequence, now) -> None:
         """Dispatch any signals newly produced by the closed bars seen so far."""
         risk_tick = {}
         for strat in self.enabled:
+            if MARKET_ONLY.get(strat, market) != market:
+                continue
             events = DETECTORS[strat](bars)
             key = f"{strat}|{market}"
             start = self._seen.get(key, 0)
             for ev in events[start:]:
+                if ev.action == OPEN and self.max_signal_age is not None:
+                    age = now - dt.datetime.fromisoformat(ev.bar_time)
+                    if age > self.max_signal_age:
+                        self.engine._record(ts=now.isoformat(), strategy=strat, underlying=market,
+                                            action="SIGNAL_STALE_SKIPPED", signal_time=ev.bar_time)
+                        continue
                 if ev.action == OPEN:
                     self.engine._record(ts=now.isoformat(), strategy=strat, underlying=market,
                                         action="SIGNAL_OBSERVED", signal_time=ev.bar_time)

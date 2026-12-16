@@ -20,7 +20,7 @@ from pathlib import Path
 from india_trader.core import IST, env_time
 from india_trader.strategies.paper_exec import OptionQuote, PaperExecutionEngine, RiskParams
 from india_trader.strategies.common import LONG
-from india_trader.strategies.suite_runner import SuiteRunner, resolve_enabled
+from india_trader.strategies.suite_runner import ONE_MINUTE, SuiteRunner, resolve_enabled
 from india_trader.upstox import INDICES, UpstoxError, UpstoxReader, load_today_master, select_atm
 
 OUT = Path("trader/strategy_suite_live")
@@ -86,6 +86,8 @@ RISK = {
                                           trail_start=20, trail_step=12),    # setup: tighter trail
     "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO",
                                           trail_start=15, trail_step=10),    # 1-min scalper: tight trail
+    "S11_nifty_1000_reversal": RiskParams(200, 1000, 1, 65, "NFO"),   # index-stop exit in detector
+    "S12_st1_v2":              RiskParams(45, 60, 1, 65, "NFO"),      # +60 / -45 premium, 1/day
 }
 
 # Dhansetu 1-Dec-2026 lesson: 5 of 6 real trades were whipsaw losers.
@@ -104,6 +106,8 @@ LOSS_RULES = {
     "S8_ema9_ema15_v2":        {"max_consec": 3, "cooldown_bars": 2},
     "S9_three_candle_v2":      {"max_consec": 2, "cooldown_bars": 3},  # rare setup; strict cap
     "S10_st1_approx":          {"max_consec": 3, "cooldown_bars": 8},  # 1-min bars; built-in cooldown
+    "S11_nifty_1000_reversal": {"max_consec": 1, "cooldown_bars": 0},
+    "S12_st1_v2":              {"max_consec": 1, "cooldown_bars": 0},
 }
 
 
@@ -153,6 +157,8 @@ def run():
     api = UpstoxReader()
     records = load_today_master("trader/upstox_instruments.json", now.date())
     enabled = resolve_enabled(os.environ.get("ALGOBANI_ENABLE_STRATEGIES", "ALL"))
+    # Legacy sidecar only has 5-minute bars: 1-minute strategies run in session_runner.
+    enabled = [s for s in enabled if s not in ONE_MINUTE]
     if os.environ.get("ALGOBANI_EXCLUDE_DEDICATED") == "1":
         enabled = [s for s in enabled if s not in ("S8_ema9_ema15_v2", "S9_three_candle_v2")]
     # Capital gate: OFF by default for paper research — owner's rule, so no
