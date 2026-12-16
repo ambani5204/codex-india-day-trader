@@ -295,8 +295,9 @@ class UpstoxReader:
             raise UpstoxError('Unexpected Upstox API response')
         return response.get('data')
 
-    def candles(self, index_key):
-        data=self.get('/v3/historical-candle/intraday/'+urlencode_path(index_key,safe='')+'/minutes/5')
+    def candles(self, index_key, minutes=5):
+        if minutes not in (1,5):raise UpstoxError('Intraday candles support 1 or 5 minutes only')
+        data=self.get('/v3/historical-candle/intraday/'+urlencode_path(index_key,safe='')+f'/minutes/{minutes}')
         if not isinstance(data,dict):raise UpstoxError('Missing candle data')
         rows=data.get('candles') or []
         bars=[]
@@ -304,6 +305,20 @@ class UpstoxReader:
             try:bars.append(Bar(parse_time(str(row[0])),*(float(x) for x in row[1:5]),float(row[5])))
             except (IndexError,TypeError,ValueError):continue
         return sorted(bars,key=lambda b:b.time)
+
+    def daily_index_candles(self, index_key, from_date, to_date):
+        """Read-only daily index OHLC (Upstox V3) as [(date, o, h, l, c)], oldest first."""
+        if index_key not in INDICES.values():
+            raise UpstoxError('Daily candles only supported for NIFTY/SENSEX indices')
+        start=dt.date.fromisoformat(str(from_date)); end=dt.date.fromisoformat(str(to_date))
+        if end<start:raise UpstoxError('Daily candle range is reversed')
+        data=self.get(f'/v3/historical-candle/{urlencode_path(index_key,safe="")}/days/1/{end.isoformat()}/{start.isoformat()}')
+        if not isinstance(data,dict):raise UpstoxError('Missing daily candle data')
+        rows=[]
+        for row in data.get('candles') or []:
+            try:rows.append((parse_time(str(row[0])).date(),*(float(x) for x in row[1:5])))
+            except (IndexError,TypeError,ValueError):continue
+        return sorted(rows,key=lambda r:r[0])
 
     def historical_index_candles(self, index_key, from_date, to_date):
         """Historical 5-minute index OHLC via Upstox V3 (max ~1 month/request).

@@ -47,7 +47,8 @@ from india_trader.data_hub import MarketDataHub
 from india_trader.live_publisher import LivePublisher
 from india_trader.strategies.paper_exec import OptionQuote, PaperExecutionEngine, RiskParams
 from india_trader.strategies.common import LONG
-from india_trader.strategies.suite_runner import SuiteRunner, resolve_enabled
+from india_trader.strategies.suite_runner import ONE_MINUTE, SuiteRunner, resolve_enabled
+from india_trader.strategies import reversal_1000
 from india_trader.upstox import INDICES, UpstoxError, UpstoxReader, load_today_master, select_atm, sync_instruments
 
 # ---- Configuration (matches suite_live_sidecar.py) ----
@@ -64,6 +65,11 @@ RISK = {
     "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO", trail_start=20, trail_step=18),
     "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO", trail_start=20, trail_step=12),
     "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO", trail_start=15, trail_step=10),
+    # S11 exits on an INDEX stop emitted by the detector (or flat time); the wide
+    # premium SL/TP here are a catastrophe guard only, matching the research.
+    "S11_nifty_1000_reversal": RiskParams(200, 1000, 1, 65, "NFO"),
+    # S12 research exits: +60 / -45 premium points, one trade per day.
+    "S12_st1_v2":              RiskParams(45, 60, 1, 65, "NFO"),
 }
 
 LOSS_RULES = {
@@ -77,7 +83,11 @@ LOSS_RULES = {
     "S8_ema9_ema15_v2":        {"max_consec": 3, "cooldown_bars": 2},
     "S9_three_candle_v2":      {"max_consec": 2, "cooldown_bars": 3},
     "S10_st1_approx":          {"max_consec": 3, "cooldown_bars": 8},
+    "S11_nifty_1000_reversal": {"max_consec": 1, "cooldown_bars": 0},
+    "S12_st1_v2":              {"max_consec": 1, "cooldown_bars": 0},
 }
+# Mid-day restarts (afternoon job) must not open the morning's old signals late.
+MAX_SIGNAL_AGE = dt.timedelta(minutes=15)
 
 # Legacy JSONL output dir (backward compat with monitor_feed.py)
 JOURNAL_DIR = Path("trader/strategy_suite_live")
@@ -169,6 +179,8 @@ class SessionRunner:
         self.publisher: Optional[LivePublisher] = None
         self.engine: Optional[PaperExecutionEngine] = None
         self.suite: Optional[SuiteRunner] = None
+        self.suite_1m: Optional[SuiteRunner] = None
+        self._api = None
         self.session_id: Optional[int] = None
         self._journal_file = None
         self.canonical_source_path = Path("trader/algobani.db")
@@ -251,6 +263,9 @@ class SessionRunner:
 
         # 3. Strategy configuration
         enabled = resolve_enabled(os.environ.get("ALGOBANI_ENABLE_STRATEGIES", "ALL"))
+        self._api = api
+        if reversal_1000.NAME in enabled:
+            self._load_daily_history(api, today)
 
         # 4. Paper execution engine
         provider = LiveUpstoxProvider(api, records, today)
@@ -263,11 +278,14 @@ class SessionRunner:
                     strat, market,
                     max_consecutive_losses=rules["max_consec"],
                     cooldown_bars_after_sl=rules["cooldown_bars"],
-                    bar_seconds=300,
+                    bar_seconds=60 if strat in ONE_MINUTE else 300,
                 )
 
-        # 5. Suite runner
-        self.suite = SuiteRunner(self.engine, enabled, RISK)
+        # 5. Suite runners: 5-minute bars for most strategies, 1-minute for ONE_MINUTE
+        self.suite = SuiteRunner(self.engine, [s for s in enabled if s not in ONE_MINUTE], RISK,
+                                 max_signal_age=MAX_SIGNAL_AGE)
+        one_min = [s for s in enabled if s in ONE_MINUTE]
+        self.suite_1m = SuiteRunner(self.engine, one_min, RISK, max_signal_age=MAX_SIGNAL_AGE) if one_min else None
         print(f"[session-runner] {len(enabled)} strategies enabled: {', '.join(enabled)}", flush=True)
 
         # 6. Start session in DB
@@ -404,6 +422,9 @@ class SessionRunner:
                 # Run all strategies on this market's bars
                 self.suite.step(market, bars, now)
 
+            if self.suite_1m is not None:
+                self._step_one_minute(now)
+
             # Poll for manual exit requests from monitor app
             self._poll_manual_exits(now)
 
@@ -411,11 +432,37 @@ class SessionRunner:
             if now.time() >= flat_time:
                 print(f"[session-runner] Flat time reached ({flat_time.strftime('%H:%M')}), closing all positions", flush=True)
                 self.suite.close_all(now)
+                if self.suite_1m is not None:
+                    self.suite_1m.close_all(now)
                 self.publisher.notify("flat_time")
                 break
 
             # Wait for new data or timeout
             self.hub.wait_for_data(timeout=15.0)
+
+    def _load_daily_history(self, api, today: dt.date):
+        """S11 needs ~135 prior daily bars for its volatility regime. Read-only;
+        on failure S11 simply emits nothing (fails closed, never guesses)."""
+        try:
+            rows = api.daily_index_candles(INDICES["NIFTY"], today - dt.timedelta(days=330),
+                                           today - dt.timedelta(days=1))
+            reversal_1000.set_daily_history("NIFTY", rows)
+            print(f"[session-runner] S11 daily history: {len(rows)} NIFTY days", flush=True)
+        except (UpstoxError, OSError, ValueError) as exc:
+            print(f"[session-runner] S11 daily history unavailable ({type(exc).__name__}); S11 inactive today", flush=True)
+
+    def _step_one_minute(self, now: dt.datetime):
+        """Feed closed 1-minute NIFTY bars to the ONE_MINUTE strategies (S12)."""
+        try:
+            raw = self._api.candles(INDICES["NIFTY"], minutes=1)
+        except UpstoxError:
+            return
+        bars = sorted((b for b in raw if b.time.date() == now.date()
+                       and b.time + dt.timedelta(minutes=1) <= now), key=lambda b: b.time)
+        if len(bars) < 6 or getattr(self, "_last_1m", None) == bars[-1].time:
+            return
+        self._last_1m = bars[-1].time
+        self.suite_1m.step("NIFTY", bars, now)
 
     def _poll_manual_exits(self, now: dt.datetime):
         """Poll CF KV for manual exit requests from the monitor app."""
