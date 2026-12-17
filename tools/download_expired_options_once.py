@@ -11,15 +11,20 @@ from india_trader.upstox import UpstoxReader, UpstoxError
 from deploy.private_journal_sync import DEST, call
 
 KEYS = {'NIFTY': 'NSE_INDEX|Nifty 50', 'BANKNIFTY': 'NSE_INDEX|Nifty Bank', 'SENSEX': 'BSE_INDEX|SENSEX'}
-PAD = {'NIFTY': 300, 'BANKNIFTY': 800, 'SENSEX': 1000}
+PAD = {'NIFTY': 100, 'BANKNIFTY': 200, 'SENSEX': 200}   # ATM picks only need the range + 2 strikes
+PACE = 0.95   # Upstox: ~2000 requests / 30 min per user -> stay near 1 req/s
 
-def get(r, path, query=None, tries=5):
+_last = [0.0]
+def get(r, path, query=None, tries=12):
     for i in range(tries):
+        wait = _last[0] + PACE - time.time()
+        if wait > 0: time.sleep(wait)
+        _last[0] = time.time()
         try:
             return r.get(path, query)
         except (UpstoxError, OSError, urllib.error.URLError) as e:
             if i == tries - 1: raise
-            time.sleep(2 * (i + 1))
+            time.sleep(60 if '429' in str(e) else 3 * (i + 1))
 
 def index_range(r, key, start, end):
     d = get(r, f'/v3/historical-candle/{quote(key, safe="")}/days/1/{end}/{start}') or {}
@@ -45,8 +50,13 @@ def upload(token, path, data):
             if exists(token, path): return
             time.sleep(2 + random.random() * 6 * (i + 1))
 
-def main(name, max_minutes):
+def main(names, max_minutes):
     t_end = time.time() + 60 * max_minutes
+    for name in names.split(','):
+        if time.time() > t_end: break
+        one(name, t_end)
+
+def one(name, t_end):
     token = os.environ['JOURNAL_REPO_TOKEN']
     if call('/repos/' + DEST, token).get('private') is not True:
         raise RuntimeError('destination not private: refusing')
@@ -80,7 +90,6 @@ def main(name, max_minutes):
                 for row in d.get('candles') or []:
                     w.writerow([row[0][:16], c['strike_price'], c['instrument_type'], *row[1:7]]); n += 1
                 cur = to + dt.timedelta(days=1)
-                time.sleep(0.12)
         data = gzip.compress(buf.getvalue().encode(), 6)
         upload(token, path, data); done += 1
         print(f'{exp}: {len(cs)} contracts, {n} rows, {len(data)//1024} KB  ({done}/{len(exps)})', flush=True)
