@@ -8,7 +8,7 @@ from india_trader.core import IST
 def evaluate(rows, now=None, trading_date=None):
     now = now or dt.datetime.now(IST)
     valid = [r for r in rows if r.get("data_type") == "PAPER_SIMULATION"
-             and r.get("date_ist") and r.get("market") in ("NIFTY", "SENSEX")
+             and r.get("date_ist") and r.get("market") in ("NIFTY", "SENSEX", "BANKNIFTY")
              and (trading_date is None or r["date_ist"] == trading_date)]
     # Legacy date-only documents and newer date_market documents can coexist.
     # Retain the latest snapshot for each actual market session.
@@ -144,7 +144,7 @@ def main():
     # This also repairs missed nightly runs without overwriting other dates.
     dates = sorted({str(r.get("date_ist")) for r in rows
                     if r.get("data_type") == "PAPER_SIMULATION"
-                    and r.get("market") in ("NIFTY", "SENSEX")
+                    and r.get("market") in ("NIFTY", "SENSEX", "BANKNIFTY")
                     and r.get("date_ist")})
     requested = os.environ.get("PAPER_EVALUATION_DATE")
     if requested:

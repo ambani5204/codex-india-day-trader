@@ -34,8 +34,12 @@ DETECTORS = {
     reversal_1000.NAME: reversal_1000.signals,  # S11 (NIFTY only, needs daily history)
     st1_v2.NAME: st1_v2.signals,                # S12 (NIFTY only, 1-minute bars)
 }
-# Strategies researched/validated on one index only: never dispatched elsewhere.
-MARKET_ONLY = {reversal_1000.NAME: "NIFTY", st1_v2.NAME: "NIFTY"}
+# Markets each strategy may trade. Unlisted strategies: DEFAULT_MARKETS.
+# BANKNIFTY was added 17 Dec 2026 for S11 only (5-yr replay: S1-S10 lose there).
+DEFAULT_MARKETS = ("NIFTY", "SENSEX")
+MARKET_ONLY = {reversal_1000.NAME: ("NIFTY", "SENSEX", "BANKNIFTY"), st1_v2.NAME: ("NIFTY",)}
+# Detectors that need the market name (per-index daily history).
+MARKET_AWARE = (reversal_1000.NAME,)
 # Strategies that must be fed 1-minute bars by the runner (separate SuiteRunner).
 ONE_MINUTE = (st1_v2.NAME,)
 AVAILABLE = tuple(DETECTORS)
@@ -69,9 +73,9 @@ class SuiteRunner:
         """Dispatch any signals newly produced by the closed bars seen so far."""
         risk_tick = {}
         for strat in self.enabled:
-            if MARKET_ONLY.get(strat, market) != market:
+            if market not in MARKET_ONLY.get(strat, DEFAULT_MARKETS):
                 continue
-            events = DETECTORS[strat](bars)
+            events = DETECTORS[strat](bars, market=market) if strat in MARKET_AWARE else DETECTORS[strat](bars)
             key = f"{strat}|{market}"
             start = self._seen.get(key, 0)
             for ev in events[start:]:

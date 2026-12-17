@@ -52,7 +52,11 @@ from india_trader.strategies import reversal_1000
 from india_trader.upstox import INDICES, UpstoxError, UpstoxReader, load_today_master, select_atm, sync_instruments
 
 # ---- Configuration (matches suite_live_sidecar.py) ----
-MARKETS = ("NIFTY", "SENSEX")
+MARKETS = ("NIFTY", "SENSEX", "BANKNIFTY")
+# The data hub returns only today's closed 5-min bars. The old gate (21 bars)
+# meant no 5-min strategy ran before 11:00 and S11 (10:00) could never fire.
+# Detectors already handle short bar lists (5-yr replay, 17 Dec 2026).
+MIN_5M_BARS = 2
 
 RISK = {
     "S1_orb":                  RiskParams(30, 70, 4, 65, "NFO", trail_start=25, trail_step=15),
@@ -62,7 +66,8 @@ RISK = {
     "S5_sma_rsi":              RiskParams(30, 50, 4, 65, "NFO", trail_start=20, trail_step=18),
     "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO", trail_start=25, trail_step=20),
     "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO", trail_start=20, trail_step=12),
-    "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO", trail_start=20, trail_step=18),
+    # 17 Dec 2026: no trailing (5-yr replay NIFTY PF 1.04 -> 1.20; SENSEX unchanged).
+    "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO"),
     "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO", trail_start=20, trail_step=12),
     "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO", trail_start=15, trail_step=10),
     # S11 exits on an INDEX stop emitted by the detector (or flat time); the wide
@@ -402,7 +407,7 @@ class SessionRunner:
             # Process each market's new bars
             for market in MARKETS:
                 bars = self.hub.bars(market)
-                if len(bars) < 21:
+                if len(bars) < MIN_5M_BARS:
                     continue
 
                 latest = bars[-1].time
@@ -443,13 +448,15 @@ class SessionRunner:
     def _load_daily_history(self, api, today: dt.date):
         """S11 needs ~135 prior daily bars for its volatility regime. Read-only;
         on failure S11 simply emits nothing (fails closed, never guesses)."""
-        try:
-            rows = api.daily_index_candles(INDICES["NIFTY"], today - dt.timedelta(days=330),
-                                           today - dt.timedelta(days=1))
-            reversal_1000.set_daily_history("NIFTY", rows)
-            print(f"[session-runner] S11 daily history: {len(rows)} NIFTY days", flush=True)
-        except (UpstoxError, OSError, ValueError) as exc:
-            print(f"[session-runner] S11 daily history unavailable ({type(exc).__name__}); S11 inactive today", flush=True)
+        for market in MARKETS:
+            try:
+                rows = api.daily_index_candles(INDICES[market], today - dt.timedelta(days=330),
+                                               today - dt.timedelta(days=1))
+                reversal_1000.set_daily_history(market, rows)
+                print(f"[session-runner] S11 daily history: {len(rows)} {market} days", flush=True)
+            except (UpstoxError, OSError, ValueError) as exc:
+                print(f"[session-runner] S11 daily history unavailable for {market} ({type(exc).__name__}); "
+                      f"S11 inactive there today", flush=True)
 
     def _step_one_minute(self, now: dt.datetime):
         """Feed closed 1-minute NIFTY bars to the ONE_MINUTE strategies (S12)."""

@@ -122,8 +122,8 @@ class Wiring(unittest.TestCase):
     def test_registered_nifty_only_and_one_minute(self):
         self.assertIn(reversal_1000.NAME, DETECTORS)
         self.assertIn(st1_v2.NAME, DETECTORS)
-        self.assertEqual(MARKET_ONLY[reversal_1000.NAME], "NIFTY")
-        self.assertEqual(MARKET_ONLY[st1_v2.NAME], "NIFTY")
+        self.assertEqual(set(MARKET_ONLY[reversal_1000.NAME]), {"NIFTY", "SENSEX", "BANKNIFTY"})
+        self.assertEqual(MARKET_ONLY[st1_v2.NAME], ("NIFTY",))
         self.assertIn(st1_v2.NAME, ONE_MINUTE)
 
     def test_sensex_never_dispatched(self):
@@ -181,3 +181,47 @@ class UpstoxReaders(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PaperChanges17Dec(unittest.TestCase):
+    """Gate fix, BANKNIFTY for S11 only, S8 without trailing."""
+
+    def test_banknifty_only_runs_s11(self):
+        from india_trader.strategies.suite_runner import DEFAULT_MARKETS
+        self.assertNotIn("BANKNIFTY", DEFAULT_MARKETS)
+        eng = PaperExecutionEngine(Provider())
+        suite = SuiteRunner(eng, [n for n in AVAILABLE if n != "S6_equity_rsima_scanner"], RISK)
+        closes = [25000 + 2 * i for i in range(20)] + [25070]
+        bars = one_min_day(closes)
+        suite.step("BANKNIFTY", bars, bars[-1].time + dt.timedelta(minutes=1))
+        opened = {a["strategy"] for a in eng.audit if a["action"] == "OPEN"}
+        self.assertTrue(opened <= {reversal_1000.NAME})
+
+    def test_s11_uses_each_markets_own_history(self):
+        reversal_1000.set_daily_history("BANKNIFTY", daily_history())
+        try:
+            bars = five_min_day([25000 + 18 * i for i in range(9)] + [25140] * 4)
+            self.assertEqual(reversal_1000.signals(bars, market="SENSEX"), [])   # no SENSEX history
+            self.assertEqual(reversal_1000.signals(bars, market="BANKNIFTY")[0].side, SHORT)
+        finally:
+            reversal_1000._daily.clear()
+
+    def test_runner_config(self):
+        from india_trader import session_runner as sr
+        self.assertIn("BANKNIFTY", sr.MARKETS)
+        self.assertLessEqual(sr.MIN_5M_BARS, 2)       # strategies run from the first bars, not 11:00
+        s8 = sr.RISK["S8_ema9_ema15_v2"]
+        self.assertEqual((s8.sl_points, s8.tp_points, s8.trail_start), (30, 60, None))
+
+    def test_banknifty_contract_selection(self):
+        from india_trader.upstox import EXCHANGES, INDICES, select_atm
+        self.assertEqual(INDICES["BANKNIFTY"], "NSE_INDEX|Nifty Bank")
+        self.assertEqual(EXCHANGES["BANKNIFTY"], ("NSE_FO", "NFO"))
+        recs = [{"segment": "NSE_FO", "instrument_type": "CE", "underlying_symbol": "BANKNIFTY",
+                 "underlying_key": "NSE_INDEX|Nifty Bank", "expiry": "2026-12-30", "strike_price": k,
+                 "lot_size": 30, "instrument_key": f"NSE_FO|BN{k}", "trading_symbol": f"BANKNIFTY {k} CE"}
+                for k in (58900, 59000, 59100)]
+        recs.append(dict(recs[0], underlying_symbol="NIFTY", underlying_key="NSE_INDEX|Nifty 50",
+                         strike_price=59000, instrument_key="NSE_FO|NOTBN"))
+        c = select_atm(recs, "BANKNIFTY", "BUY", 59020, dt.date(2026, 12, 17))
+        self.assertEqual((c["instrument_key"], c["lot_size"], c["exchange"]), ("NSE_FO|BN59000", 30, "NFO"))
