@@ -1,0 +1,24 @@
+name: One-time read-only Upstox expired-options coverage probe (research)
+on:
+  push:
+    branches: [research/expired-options-probe]
+    paths:
+      - .github/workflows/expired-options-probe-once.yml
+      - tools/probe_expired_options_once.py
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe expired option coverage (read-only, no orders)
+        run: |
+          test -n "$UPSTOX_ACCESS_TOKEN"
+          python -m tools.probe_expired_options_once
