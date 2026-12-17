@@ -1,0 +1,30 @@
+name: One-time read-only expired option candles download (research)
+on:
+  push:
+    branches: [research/expired-options-download]
+    paths:
+      - .github/workflows/expired-options-download-once.yml
+      - tools/download_expired_options_once.py
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [NIFTY, BANKNIFTY, SENSEX]
+    env:
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download expired option 1-min candles (read-only, no orders)
+        run: |
+          test -n "$UPSTOX_ACCESS_TOKEN"
+          test -n "$JOURNAL_REPO_TOKEN"
+          python -m tools.download_expired_options_once ${{ matrix.index }} 330

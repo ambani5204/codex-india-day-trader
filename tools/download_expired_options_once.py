@@ -1,0 +1,82 @@
+"""One-time READ-ONLY download of Upstox expired option 1-min candles (research).
+
+For each expired expiry of an index: take the days it was the front expiry
+(previous expiry +1 .. expiry), read the index range on those days, keep strikes
+within +-PAD of that range (CE+PE), fetch their 1-min candles, and store one
+gzip CSV per expiry in the PRIVATE journals repo under research/options/.
+Public market prices only. No orders, no configs, no secrets written."""
+import base64, csv, datetime as dt, gzip, io, os, sys, time, urllib.error
+from urllib.parse import quote
+from india_trader.upstox import UpstoxReader, UpstoxError
+from deploy.private_journal_sync import DEST, call
+
+KEYS = {'NIFTY': 'NSE_INDEX|Nifty 50', 'BANKNIFTY': 'NSE_INDEX|Nifty Bank', 'SENSEX': 'BSE_INDEX|SENSEX'}
+PAD = {'NIFTY': 300, 'BANKNIFTY': 800, 'SENSEX': 1000}
+
+def get(r, path, query=None, tries=5):
+    for i in range(tries):
+        try:
+            return r.get(path, query)
+        except (UpstoxError, OSError, urllib.error.URLError) as e:
+            if i == tries - 1: raise
+            time.sleep(2 * (i + 1))
+
+def index_range(r, key, start, end):
+    d = get(r, f'/v3/historical-candle/{quote(key, safe="")}/days/1/{end}/{start}') or {}
+    rows = d.get('candles') or []
+    if not rows: return None
+    return min(float(x[3]) for x in rows), max(float(x[2]) for x in rows)
+
+def exists(token, path):
+    try:
+        call('/repos/' + DEST + '/contents/' + path, token); return True
+    except urllib.error.HTTPError as e:
+        if e.code == 404: return False
+        raise
+
+def upload(token, path, data):
+    call('/repos/' + DEST + '/contents/' + path, token, 'PUT',
+         {'message': f'research options: {path}', 'content': base64.b64encode(data).decode('ascii')})
+
+def main(name, max_minutes):
+    t_end = time.time() + 60 * max_minutes
+    token = os.environ['JOURNAL_REPO_TOKEN']
+    if call('/repos/' + DEST, token).get('private') is not True:
+        raise RuntimeError('destination not private: refusing')
+    r = UpstoxReader(); key = KEYS[name]
+    exps = sorted(get(r, '/v2/expired-instruments/expiries', {'instrument_key': key}) or [])
+    print(name, 'expiries', len(exps), flush=True)
+    done = 0
+    for j, exp in enumerate(exps):
+        if time.time() > t_end:
+            print('time budget reached; rerun to continue', flush=True); break
+        path = f'research/options/{name}/{exp}.csv.gz'
+        if exists(token, path):
+            done += 1; continue
+        e = dt.date.fromisoformat(exp)
+        start = (dt.date.fromisoformat(exps[j - 1]) + dt.timedelta(days=1)) if j else e - dt.timedelta(days=6)
+        rng = index_range(r, key, start.isoformat(), exp)
+        if rng is None:
+            print(exp, 'no index data; skipped', flush=True); continue
+        lo, hi = rng[0] - PAD[name], rng[1] + PAD[name]
+        cs = get(r, '/v2/expired-instruments/option/contract', {'instrument_key': key, 'expiry_date': exp}) or []
+        cs = [c for c in cs if lo <= float(c.get('strike_price', 0)) <= hi and c.get('instrument_type') in ('CE', 'PE')]
+        buf = io.StringIO(); w = csv.writer(buf); w.writerow(['ts', 'strike', 'type', 'o', 'h', 'l', 'c', 'v', 'oi'])
+        n = 0
+        for c in cs:
+            k = quote(c['instrument_key'], safe='')
+            cur = start
+            while cur <= e:
+                to = min(cur + dt.timedelta(days=29), e)
+                d = get(r, f'/v2/expired-instruments/historical-candle/{k}/1minute/{to}/{cur}') or {}
+                for row in d.get('candles') or []:
+                    w.writerow([row[0][:16], c['strike_price'], c['instrument_type'], *row[1:7]]); n += 1
+                cur = to + dt.timedelta(days=1)
+                time.sleep(0.12)
+        data = gzip.compress(buf.getvalue().encode(), 6)
+        upload(token, path, data); done += 1
+        print(f'{exp}: {len(cs)} contracts, {n} rows, {len(data)//1024} KB  ({done}/{len(exps)})', flush=True)
+    print(name, 'DONE' if done == len(exps) else 'PARTIAL', done, '/', len(exps), flush=True)
+
+if __name__ == '__main__':
+    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 330)
