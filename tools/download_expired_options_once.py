@@ -15,16 +15,22 @@ PAD = {'NIFTY': 100, 'BANKNIFTY': 200, 'SENSEX': 200}   # ATM picks only need th
 PACE = 0.95   # Upstox: ~2000 requests / 30 min per user -> stay near 1 req/s
 
 _last = [0.0]
-def get(r, path, query=None, tries=12):
-    for i in range(tries):
+def get(r, path, query=None, tries=6):
+    limited_since = None; i = 0
+    while True:
         wait = _last[0] + PACE - time.time()
         if wait > 0: time.sleep(wait)
         _last[0] = time.time()
         try:
             return r.get(path, query)
         except (UpstoxError, OSError, urllib.error.URLError) as e:
-            if i == tries - 1: raise
-            time.sleep(60 if '429' in str(e) else 3 * (i + 1))
+            if '429' in str(e):          # rate window exhausted: wait it out (Upstox window = 30 min)
+                limited_since = limited_since or time.time()
+                if time.time() - limited_since > 35 * 60: raise
+                print('rate limited; waiting', flush=True); time.sleep(120); continue
+            i += 1
+            if i >= tries: raise
+            time.sleep(3 * i)
 
 def index_range(r, key, start, end):
     d = get(r, f'/v3/historical-candle/{quote(key, safe="")}/days/1/{end}/{start}') or {}
