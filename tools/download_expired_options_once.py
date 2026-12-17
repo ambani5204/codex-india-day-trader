@@ -57,11 +57,12 @@ def main(name, max_minutes):
     for j, exp in enumerate(exps):
         if time.time() > t_end:
             print('time budget reached; rerun to continue', flush=True); break
-        path = f'research/options/{name}/{exp}.csv.gz'
+        path = f'research/options_v2/{name}/{exp}.csv.gz'
         if exists(token, path):
             done += 1; continue
         e = dt.date.fromisoformat(exp)
-        start = (dt.date.fromisoformat(exps[j - 1]) + dt.timedelta(days=1)) if j else e - dt.timedelta(days=6)
+        # include the previous expiry day: the paper runner trades the NEXT expiry on expiry days
+        start = dt.date.fromisoformat(exps[j - 1]) if j else e - dt.timedelta(days=7)
         rng = index_range(r, key, start.isoformat(), exp)
         if rng is None:
             print(exp, 'no index data; skipped', flush=True); continue
