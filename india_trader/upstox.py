@@ -17,8 +17,8 @@ from urllib.error import HTTPError, URLError
 from .core import Bar, IST, parse_time
 from .paper_sim import Quote
 
-INDICES = {'NIFTY': 'NSE_INDEX|Nifty 50', 'SENSEX': 'BSE_INDEX|SENSEX'}
-EXCHANGES = {'NIFTY': ('NSE_FO', 'NFO'), 'SENSEX': ('BSE_FO', 'BFO')}
+INDICES = {'NIFTY': 'NSE_INDEX|Nifty 50', 'SENSEX': 'BSE_INDEX|SENSEX', 'BANKNIFTY': 'NSE_INDEX|Nifty Bank'}
+EXCHANGES = {'NIFTY': ('NSE_FO', 'NFO'), 'SENSEX': ('BSE_FO', 'BFO'), 'BANKNIFTY': ('NSE_FO', 'NFO')}
 BOD_URL = 'https://assets.upstox.com/market-quote/instruments/exchange/complete.json.gz'
 API_BASE = 'https://api.upstox.com'
 
@@ -73,7 +73,7 @@ def select_atm(records, market, side, spot, today):
             continue
         underlying=str(row.get('underlying_symbol','')).upper()
         underlying_key=row.get('underlying_key')
-        if not (underlying_key==INDICES[market] or (market=='NIFTY' and underlying in {'NIFTY','NIFTY 50'}) or (market=='SENSEX' and underlying=='SENSEX')):
+        if not (underlying_key==INDICES[market] or (market=='NIFTY' and underlying in {'NIFTY','NIFTY 50'}) or (market=='BANKNIFTY' and underlying in {'BANKNIFTY','NIFTY BANK'}) or (market=='SENSEX' and underlying=='SENSEX')):
             continue
         try:
             expiry=normalize_expiry(row['expiry'])
@@ -119,6 +119,7 @@ def select_delta_contract(records, chain, market, side, spot, today, settings, l
         underlying = str(row.get('underlying_symbol', '')).upper()
         if row.get('underlying_key') != INDICES[market] and not (
             (market == 'NIFTY' and underlying in {'NIFTY', 'NIFTY 50'}) or
+            (market == 'BANKNIFTY' and underlying in {'BANKNIFTY', 'NIFTY BANK'}) or
             (market == 'SENSEX' and underlying == 'SENSEX')
         ):
             continue
@@ -236,6 +237,7 @@ def sync_instruments(path='trader/upstox_instruments.json', today=None):
         segment=row.get('segment'); underlying=str(row.get('underlying_symbol','')).upper()
         if (row.get('instrument_key') in INDICES.values() or
             (segment=='NSE_FO' and underlying in {'NIFTY','NIFTY 50'} and row.get('instrument_type') in {'CE','PE'}) or
+            (segment=='NSE_FO' and underlying in {'BANKNIFTY','NIFTY BANK'} and row.get('instrument_type') in {'CE','PE'}) or
             (segment=='BSE_FO' and underlying=='SENSEX' and row.get('instrument_type') in {'CE','PE'})):
             allowed.append(row)
     if not allowed:raise UpstoxError('No expected NIFTY/SENSEX instruments returned')
@@ -309,7 +311,7 @@ class UpstoxReader:
     def daily_index_candles(self, index_key, from_date, to_date):
         """Read-only daily index OHLC (Upstox V3) as [(date, o, h, l, c)], oldest first."""
         if index_key not in INDICES.values():
-            raise UpstoxError('Daily candles only supported for NIFTY/SENSEX indices')
+            raise UpstoxError('Daily candles only supported for NIFTY/SENSEX/BANKNIFTY indices')
         start=dt.date.fromisoformat(str(from_date)); end=dt.date.fromisoformat(str(to_date))
         if end<start:raise UpstoxError('Daily candle range is reversed')
         data=self.get(f'/v3/historical-candle/{urlencode_path(index_key,safe="")}/days/1/{end.isoformat()}/{start.isoformat()}')
