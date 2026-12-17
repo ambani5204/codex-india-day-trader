@@ -35,8 +35,15 @@ def exists(token, path):
         raise
 
 def upload(token, path, data):
-    call('/repos/' + DEST + '/contents/' + path, token, 'PUT',
-         {'message': f'research options: {path}', 'content': base64.b64encode(data).decode('ascii')})
+    import random
+    body = {'message': f'research options: {path}', 'content': base64.b64encode(data).decode('ascii')}
+    for i in range(8):   # parallel jobs commit to the same repo: retry on ref conflicts
+        try:
+            call('/repos/' + DEST + '/contents/' + path, token, 'PUT', body); return
+        except urllib.error.HTTPError as e:
+            if e.code not in (409, 422, 500, 502, 503) or i == 7: raise
+            if exists(token, path): return
+            time.sleep(2 + random.random() * 6 * (i + 1))
 
 def main(name, max_minutes):
     t_end = time.time() + 60 * max_minutes
