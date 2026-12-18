@@ -87,6 +87,9 @@ jobs:
           ALGOBANI_ENABLE_STRATEGIES: "ALL"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Required since CHG-0186 (D1 sole paper-trade authority): engine_outbox
+          # refuses to start without it (CF_ENGINE_INGEST_TOKEN_REQUIRED).
+          CF_ENGINE_INGEST_TOKEN: ${{ secrets.CF_ENGINE_INGEST_TOKEN }}
         run: python -m india_trader.session_runner
       - name: Upload detailed journals ONLY to verified PRIVATE repository
         if: always() && steps.gate.outputs.should_run == 'true' && steps.session.outcome != 'skipped'
@@ -161,6 +164,9 @@ jobs:
           ALGOBANI_ENABLE_STRATEGIES: "ALL"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Required since CHG-0186 (D1 sole paper-trade authority): engine_outbox
+          # refuses to start without it (CF_ENGINE_INGEST_TOKEN_REQUIRED).
+          CF_ENGINE_INGEST_TOKEN: ${{ secrets.CF_ENGINE_INGEST_TOKEN }}
         run: python -m india_trader.session_runner
       - name: Upload detailed journals ONLY to verified PRIVATE repository
         if: always() && steps.session.outcome != 'skipped'
