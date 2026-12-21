@@ -47,7 +47,7 @@
     display:grid;place-items:center;font-weight:900;font-size:14px;color:#0b0b0d;
     box-shadow:0 2px 12px rgba(76,141,255,.25)}
   .brand-text b{font-size:15px;letter-spacing:.3px;display:block}
-  .brand-text span{font-size:9px;color:var(--faint);letter-spacing:1.8px;font-weight:700}
+  .brand-text span{font-size:10px;color:var(--faint);letter-spacing:.1px;font-weight:600}
   .status-pill{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
     font-size:10px;font-weight:700;letter-spacing:.5px;border:1px solid}
   .status-pill.live{background:var(--greenbg);border-color:var(--greenline);color:var(--green)}
@@ -60,11 +60,13 @@
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,216,126,.45)}70%{box-shadow:0 0 0 6px rgba(34,216,126,0)}100%{box-shadow:0 0 0 0 rgba(34,216,126,0)}}
 
   /* ---- paper banner ---- */
-  .paper-bar{display:flex;align-items:center;gap:8px;justify-content:center;
-    background:linear-gradient(90deg,#141d10,#1a2512);color:#b8d88a;
-    border-bottom:1px solid #263618;font-size:9.5px;font-weight:700;letter-spacing:1px;padding:5px 12px}
-  .paper-bar .feed-badge{margin-left:auto;padding:2px 8px;border-radius:5px;
-    background:var(--chip);color:var(--mut);font-size:9px;letter-spacing:.5px}
+  /* The paper-mode warning moved into the header subtitle, where it is read
+     once; this strip now carries only feed state, so it stays quiet. */
+  .paper-bar{display:flex;align-items:center;gap:8px;justify-content:flex-end;
+    background:var(--panel2);color:var(--mut);
+    border-bottom:1px solid var(--line);font-size:10px;font-weight:600;padding:5px 12px}
+  .paper-bar .feed-badge{padding:2px 8px;border-radius:5px;
+    background:var(--chip);color:var(--mut);font-size:10px;letter-spacing:.1px;white-space:nowrap}
   .paper-bar .feed-badge.on{background:var(--greenbg);color:var(--green)}
 
   /* ---- scroll area ---- */
@@ -75,11 +77,11 @@
   /* ---- sticky results head (segmented + chips + summary) ---- */
   .rhead{position:relative;top:0;z-index:20;background:var(--bg);
     border-bottom:1px solid var(--line);padding:10px 14px 0}
-  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
-  .seg button{flex:1;background:none;border:none;color:var(--mut);font-weight:700;font-size:12px;
-    padding:8px 0;border-radius:999px;cursor:pointer;transition:.15s;letter-spacing:.2px}
-  .seg button.on{background:var(--blue);color:#0b0b0d}
-  .seg button:active{transform:scale(.97)}
+  .seg{display:flex;gap:18px;border-bottom:1px solid var(--line);padding:0}
+  .seg button{flex:none;background:none;border:none;border-bottom:2px solid transparent;
+    color:var(--faint);font-weight:700;font-size:13px;padding:9px 1px;margin-bottom:-1px;
+    cursor:pointer;letter-spacing:.1px}
+  .seg button.on{color:var(--txt);border-bottom-color:var(--blue)}
 
   .rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 0}
   .rchips::-webkit-scrollbar{display:none}
@@ -92,10 +94,10 @@
 
   /* summary bar */
   .sumbar{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:12px 2px 12px}
-  .sum-main .lbl{font-size:9.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+  .sum-main .lbl{font-size:9.5px;color:var(--faint);letter-spacing:.1px;font-weight:700}
   .sum-main .val{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:2px}
   .sum-side{display:flex;gap:16px;text-align:right}
-  .sum-side .lbl{font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+  .sum-side .lbl{font-size:9px;color:var(--faint);letter-spacing:.1px;font-weight:700}
   .sum-side .v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
   .pos{color:var(--green)} .neg{color:var(--red)} .flat{color:var(--mut)}
 
@@ -104,7 +106,7 @@
   .wlbar>i{display:block;height:100%;background:var(--green)}
 
   /* ---- section headers ---- */
-  .sec{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:1.2px;
+  .sec{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.1px;
     font-weight:700;margin:16px 14px 8px;display:flex;align-items:center;gap:8px}
   .sec .count-badge{font-size:10px;background:var(--chip);border:1px solid var(--chipborder);
     padding:1px 7px;border-radius:99px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -114,7 +116,7 @@
     margin:0 14px;overflow-x:auto}
   .tbl{width:100%;border-collapse:collapse;font-size:11.5px}
   .tbl th{color:var(--faint);font-weight:700;text-align:left;padding:9px 9px;font-size:9px;
-    text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--line);white-space:nowrap}
+    letter-spacing:.1px;border-bottom:1px solid var(--line);white-space:nowrap}
   .tbl td{padding:9px 9px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
   .tbl tr:last-child td{border-bottom:none}
   .tbl .r{text-align:right}
@@ -149,7 +151,7 @@
   .pos-meta{font-size:9.5px;color:var(--faint);font-weight:700;letter-spacing:.3px;text-align:right;white-space:nowrap}
   .pos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .pos-cell{text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 4px}
-  .pos-cell .label{font-size:8.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+  .pos-cell .label{font-size:8.5px;color:var(--faint);letter-spacing:.1px;margin-bottom:3px}
   .pos-cell .value{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
   .pos-cell .value.sl{color:var(--red)} .pos-cell .value.tp{color:var(--green)}
   .pos-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:9.5px;color:var(--faint)}
@@ -175,7 +177,7 @@
   /* ---- KPI grid (overall performance) ---- */
   .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px}
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
-  .kpi .k{font-size:8.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .kpi .k{font-size:8.5px;color:var(--faint);letter-spacing:.1px;font-weight:700}
   .kpi .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px;line-height:1.15}
   .kpi .vs{font-size:9px;color:var(--faint);font-weight:600;margin-top:2px}
   .rhead-sub{font-size:10px;color:var(--mut);font-weight:700;padding:8px 2px 0;
@@ -194,7 +196,7 @@
     max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .sheet.on{display:block}
   .sheet h4{font-size:13px;font-weight:800;margin-bottom:12px}
-  .sheet label{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px;font-weight:700;display:block;margin-bottom:4px}
+  .sheet label{font-size:10px;color:var(--faint);letter-spacing:.1px;font-weight:700;display:block;margin-bottom:4px}
   .sheet input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
     border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:12px;font-family:inherit}
   .sheet .apply{width:100%;background:var(--blue);color:#0b0b0d;border:none;border-radius:10px;
@@ -263,6 +265,10 @@
     font-variant-numeric:tabular-nums}
   .ch-tv th:first-child,.ch-tv td:first-child{text-align:left}
   .ch-tv th{color:var(--faint);font-weight:700}
+  /* Direction is carried by a glyph as well as hue, so gain and loss stay
+     distinguishable without colour. */
+  .val.pos::before,.ch-hero.pos::before{content:"\25B2 ";font-size:.62em;vertical-align:.18em}
+  .val.neg::before,.ch-hero.neg::before{content:"\25BC ";font-size:.62em;vertical-align:.18em}
   /* ---- open-position cockpit table ---- */
   .pos-tbl td{vertical-align:top}
   /* The contract label wraps at spaces, never mid-token, and the column is wide
@@ -282,7 +288,7 @@
     border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .tv-cell{background:var(--panel2);padding:9px 11px;min-height:40px}
   .tv-cell.full{grid-column:1 / -1}
-  .tv-cell .k{font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .tv-cell .k{font-size:9px;color:var(--faint);letter-spacing:.1px;font-weight:700}
   .tv-cell .v{font-size:13px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
   .tv-cell .v.pos{color:var(--green)} .tv-cell .v.neg{color:var(--red)}
   .tv-cell .v.sl{color:var(--red)} .tv-cell .v.tp{color:var(--green)}
@@ -345,13 +351,13 @@
   <header>
     <div class="brand">
       <div class="logo">A</div>
-      <div class="brand-text"><b>Algobani</b><span>PAPER TRADING</span></div>
+      <div class="brand-text"><b>Algobani</b><span>Paper trading · no real orders</span></div>
     </div>
-    <div class="status-pill closed" id="statusPill"><span class="dot"></span><span id="statusTxt">CONNECTING</span></div>
+    <div class="status-pill closed" id="statusPill"><span class="dot"></span><span id="statusTxt">Connecting</span></div>
   </header>
   <div class="paper-bar">
-    <span>PAPER MODE — NO REAL ORDERS</span>
-    <span class="feed-badge" id="srcBadge">CONNECTING</span><button type="button" id="refreshFeed" class="mini-download" aria-label="Refresh trading data">↻</button>
+    <span class="feed-badge" id="srcBadge">Connecting</span>
+    <button type="button" id="refreshFeed" class="mini-download" aria-label="Refresh trading data">↻</button>
   </div>
 
   <main>
@@ -397,12 +403,15 @@
 
       <!-- TODAY -->
       <div id="segToday">
+        <div id="secCoverage">
         <div class="sec">Recorded strategies · Today</div>
         <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Strategy</th><th class="r">Trades</th><th class="r">Win%</th><th class="r">Recorded net</th></tr></thead><tbody id="coverageBody"></tbody></table></div>
+        </div>
         <div class="sec">Open Positions <span class="count-badge" id="openPosCount">0</span></div>
         <div id="openPosList"></div>
         <div id="openPosEmpty" class="note" style="display:none">No open positions right now.</div>
 
+        <div id="secTrades">
         <div class="sec">Trades · Today <span class="count-badge" id="tradesCount">0</span></div>
         <div class="scroll-wrap">
           <table class="tbl"><thead><tr>
@@ -410,6 +419,7 @@
           </tr></thead><tbody id="tradesBody"></tbody></table>
         </div>
         <div id="tradesNote" class="note"></div>
+        </div>
       </div>
 
       <!-- PERFORMANCE -->
@@ -609,7 +619,9 @@ function renderCoverage(d){
   const labels={S1_orb:"ORB",S2_supertrend_sma:"ST+SMA",S3_utbot_macd:"UT+MACD",S4_buffer_breakout:"BUFFER",S5_sma_rsi:"SMA+RSI",S6_equity_rsima_scanner:"RSI-MA",S7_reversal_v1:"REVERSAL",S8_ema9_ema15_v2:"EMA9/15",S9_three_candle_v2:"3-CANDLE",EMA9_FIB_V2:"EMA9 FIB",EMA_8_21_CROSS:"EMA8/21",MEAN_REVERSION:"MEAN-REV",OPENING_RANGE_BREAKOUT:"ORB · main",OPENING_RANGE_FAKEOUT:"ORB FAKEOUT",OPENING_RANGE_TRAP:"ORB TRAP"};
   const statuses={RUNNING:"Running",COMPLETE:"Complete",NOT_SCHEDULED:"Not scheduled",NOT_OBSERVED:"No evidence",AWAITING_DATA:"Awaiting data",RECOVERY_REQUIRED:"Recovery",DATA_ERROR:"Data error",PARTIAL:"Partial",REPORTED:"Reported"};
   body.replaceChildren();
-  if(!rows.length){const tr=body.insertRow();const td=tr.insertCell();td.colSpan=4;td.textContent="No recorded executions";return;}
+  const sec=document.getElementById("secCoverage");
+  if(sec)sec.style.display=rows.length?"":"none";
+  if(!rows.length)return;
   for(const r of rows){
     const tr=body.insertRow();
     const number=v=>Number.isFinite(v)?String(v):"—";
@@ -687,10 +699,14 @@ function renderToday(){
       </tr>`;
     }).join("");
     note.textContent="Recorded paper trades · tap a row for full details.";
+    document.getElementById("secTrades").style.display="";
   } else {
     _todayTrades=[]; body.innerHTML="";
-    note.textContent = !_connected && !d.session_date ? "Data unavailable" : d.session_date!==todayIST() ? "Today’s data unavailable" : d.status==="NO_SESSION" ? "No session yet today."
-      : (d.detail_private ? "Per-trade rows are not in this feed yet." : "No trades yet this session.");
+    // An empty table shell plus a separate "no data" line is two pieces of
+    // furniture saying nothing. Hide the whole section; the labelled headline
+    // above already states what happened today.
+    document.getElementById("secTrades").style.display="none";
+    note.textContent="";
   }
 }
 
@@ -1300,11 +1316,24 @@ function updateSummary(){
   const reports=_seg==="perf"?daysInRange():current?[todayReport()]:[];
   const k=computeKPIs(reports),day=current?(_data.day||{}):{};
   const pnlEl=document.getElementById("sumPnl"),trEl=document.getElementById("sumTr"),winEl=document.getElementById("sumWin");
-  const available=_seg==="today"?current:daysInRange().length>0;
-  document.getElementById("sumLbl").textContent=(_seg==="perf"?"Range":"Today")+" · Recorded net P&L";
-  pnlEl.textContent=available?TradeReport.money(k.net):"—";pnlEl.className="val "+(available?cls(k.net):"flat");
-  trEl.textContent=available?k.trades:"—";winEl.textContent=available?k.winRate:"—";
-  document.getElementById("reportNotice").textContent=reports.length?"Recorded paper results · historical data needs verification.":"No trades recorded for this date. Select a recorded date in Performance.";
+  let available=_seg==="today"?current:daysInRange().length>0;
+  let label=(_seg==="perf"?"Range":"Today")+" · net P&L", shown=k, fellBack=null;
+  // A headline of "—" tells the reader nothing. When today has no session yet,
+  // fall back to the most recent recorded one and say plainly which day it is,
+  // so the number on screen is always a real number.
+  if(_seg==="today"&&!available){
+    const past=allDays().filter(x=>x&&x.date&&x.date<todayIST()).sort((a,b)=>a.date.localeCompare(b.date));
+    const last=past[past.length-1];
+    if(last){ shown=computeKPIs([last]); available=true; fellBack=last.date; label="Last session · "+fmtDayShort(last.date); }
+  }
+  document.getElementById("sumLbl").textContent=label;
+  pnlEl.textContent=available?TradeReport.money(shown.net):"—";
+  pnlEl.className="val "+(available?cls(shown.net):"flat");
+  trEl.textContent=available?shown.trades:"—";winEl.textContent=available?shown.winRate:"—";
+  document.getElementById("reportNotice").textContent = reports.length
+    ? "Recorded paper results · historical data needs verification."
+    : fellBack ? "No session today yet. Showing the last recorded session; open Performance for the full history."
+    : "No recorded sessions in this range.";
   document.getElementById("reportDetails").textContent=TradeReport.notice(reports);
   document.getElementById("todayCharges").style.display=_seg==="today"?"grid":"none";
   const gross=TradeReport.number(day.gross_pnl),charges=TradeReport.number(day.options_charges);
