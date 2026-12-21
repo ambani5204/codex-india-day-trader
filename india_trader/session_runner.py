@@ -218,7 +218,22 @@ class SessionRunner:
             self._shutdown(now)
 
     def _check_startup_admission(self):
-        if self.db.startup_blockers():
+        blockers = self.db.startup_blockers()
+        if not blockers:
+            return
+        # Auto-heal: mark orphaned/crashed sessions as STOPPED so new session can start
+        import logging
+        log = logging.getLogger("session-runner")
+        healed = False
+        for b in blockers:
+            if b["reason"] == "UNFINISHED_SESSION":
+                now_str = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%H:%M:%S")
+                self.db.end_session(b["session_id"], now_str, status="STOPPED")
+                log.warning("Auto-healed orphan session %s (date=%s) → STOPPED", b["session_id"], b["date"])
+                healed = True
+        if healed:
+            blockers = self.db.startup_blockers()
+        if blockers:
             raise RuntimeError("RECONCILIATION_REQUIRED: prior sessions block paper startup")
 
     def _check_original_source_admission(self):

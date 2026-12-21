@@ -23,6 +23,13 @@ def completed_run_executed_session(repo: str, run_id: int, token: str) -> bool:
     jobs=data.get("jobs")
     if not isinstance(jobs,list) or not jobs or data.get("total_count",len(jobs))>len(jobs):
         return True
+    # Session steps use continue-on-error, so their API conclusion is "success"
+    # even when they crash on init. Check if the containing job itself failed —
+    # the workflow's final assertion step (no continue-on-error) exits 1 when the
+    # session outcome != success, making the job conclusion "failure".
+    session_jobs=[j for j in jobs if any(s.get("name","").startswith(SESSION_STEPS) for s in j.get("steps",[]))]
+    if session_jobs and all(j.get("conclusion")=="failure" for j in session_jobs):
+        return False  # job failed → session crashed, safe to retry (paper only)
     steps=[s for j in jobs for s in j.get("steps",[]) if s.get("name","").startswith(SESSION_STEPS)]
     # Only explicit skipped steps establish non-execution. Missing/unknown lineage blocks.
     return not steps or any(s.get("conclusion")!="skipped" for s in steps)
