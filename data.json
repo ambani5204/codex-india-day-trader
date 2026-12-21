@@ -1,211 +1,37 @@
 {
-  "generated_at": "2026-12-10T10:29:49+00:00",
-  "session_date": "2026-12-09",
+  "generated_at": "2026-12-21T05:23:29+00:00",
+  "session_date": "2026-12-21",
   "status": "RUNNING",
   "source": "LIVE",
   "day": {
-    "net_pnl": -2343.45,
-    "gross_pnl": -1414.5,
-    "options_charges": 928.95,
-    "pnl_coverage": 14,
-    "trades": 13,
-    "win_rate": "46%",
+    "net_pnl": -1459.97,
+    "gross_pnl": -1400.75,
+    "options_charges": 59.22,
+    "pnl_coverage": 1,
+    "trades": 1,
+    "win_rate": "0%",
     "trades_zero_reason": null
   },
   "strategies": [
     {
-      "name": "S1_orb",
-      "pnl": -3934.99,
-      "trades": 2,
+      "name": "S11_nifty_1000_reversal",
+      "pnl": -1459.97,
+      "trades": 1,
       "win": "0%"
-    },
-    {
-      "name": "S2_supertrend_sma",
-      "pnl": -1590.36,
-      "trades": 2,
-      "win": "0%"
-    },
-    {
-      "name": "S3_utbot_macd",
-      "pnl": 2323.92,
-      "trades": 2,
-      "win": "100%"
-    },
-    {
-      "name": "S4_buffer_breakout",
-      "pnl": 1744.99,
-      "trades": 3,
-      "win": "67%"
-    },
-    {
-      "name": "S5_sma_rsi",
-      "pnl": -3922.73,
-      "trades": 2,
-      "win": "0%"
-    },
-    {
-      "name": "S7_reversal_v1",
-      "pnl": 3035.72,
-      "trades": 2,
-      "win": "100%"
     }
   ],
   "signals": [],
   "open_positions": [],
   "history": [
     [
-      "14:18",
-      "S2_supertrend_sma",
-      "NFO:NIFTY_25950_2026-12-15_CE",
-      183.0,
-      182.6,
-      "REVERSE",
-      -101.69,
-      "13:10",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:30",
-      "S1_orb",
-      "BFO:SENSEX_84500_2026-12-10_PE",
-      374.7,
-      298.8,
-      "SL",
-      -1579.61,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:30",
-      "S3_utbot_macd",
-      "BFO:SENSEX_84600_2026-12-10_CE",
-      230.3,
-      284.85,
-      "TP",
-      1030.7,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:30",
-      "S5_sma_rsi",
-      "BFO:SENSEX_84500_2026-12-10_PE",
-      373.9,
-      299.1,
-      "SL",
-      -1557.6,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:30",
-      "S7_reversal_v1",
-      "BFO:SENSEX_84500_2026-12-10_CE",
-      271.3,
-      331.85,
-      "TP",
-      1149.0,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:40",
-      "S1_orb",
-      "NFO:NIFTY_25900_2026-12-15_PE",
-      159.55,
-      124.35,
-      "SL",
-      -2355.38,
-      "",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:40",
-      "S5_sma_rsi",
-      "NFO:NIFTY_25900_2026-12-15_PE",
-      159.7,
-      124.35,
-      "SL",
-      -2365.13,
-      "",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:40",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84900_2026-12-10_CE",
-      135.55,
-      243.2,
-      "TP",
-      2095.8,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:45",
-      "S7_reversal_v1",
-      "NFO:NIFTY_25950_2026-12-15_CE",
-      182.9,
-      213.15,
-      "TRAIL",
-      1886.72,
-      "",
-      65,
-      "CLOSED"
-    ],
-    [
-      "14:45",
-      "S2_supertrend_sma",
-      "BFO:SENSEX_84500_2026-12-10_CE",
-      230.3,
-      377.3,
-      "SL(2)",
-      -1488.67,
-      "13:10",
-      20,
-      "CLOSED"
-    ],
-    [
-      "14:45",
-      "S4_buffer_breakout",
-      "BFO:SENSEX_84500_2026-12-10_CE",
-      444.95,
-      377.3,
-      "SL",
-      -1417.79,
-      "",
-      20,
-      "CLOSED"
-    ],
-    [
-      "15:00",
-      "S3_utbot_macd",
-      "NFO:NIFTY_25950_2026-12-15_CE",
-      183.0,
-      204.1,
-      "TRAIL",
-      1293.22,
-      "",
-      65,
-      "CLOSED"
-    ],
-    [
-      "15:00",
-      "S4_buffer_breakout",
-      "NFO:NIFTY_26050_2026-12-15_CE",
-      136.5,
-      154.0,
-      "TRAIL",
-      1066.98,
-      "",
+      "10:15",
+      "S11_nifty_1000_reversal",
+      "NFO:NIFTY_25600_2026-12-22_CE",
+      97.9,
+      76.35,
+      "INDEX_STOP",
+      -1459.97,
+      "10:00",
       65,
       "CLOSED"
     ]
@@ -213,187 +39,123 @@
   "signals_by_strategy": [],
   "orders_by_strategy": [
     {
-      "strategy": "S1_orb",
+      "strategy": "S11_nifty_1000_reversal",
       "opens": 0,
-      "closes": 2,
-      "blocked": 0
-    },
-    {
-      "strategy": "S2_supertrend_sma",
-      "opens": 0,
-      "closes": 3,
-      "blocked": 0
-    },
-    {
-      "strategy": "S3_utbot_macd",
-      "opens": 0,
-      "closes": 2,
-      "blocked": 0
-    },
-    {
-      "strategy": "S4_buffer_breakout",
-      "opens": 0,
-      "closes": 3,
-      "blocked": 0
-    },
-    {
-      "strategy": "S5_sma_rsi",
-      "opens": 0,
-      "closes": 2,
-      "blocked": 0
-    },
-    {
-      "strategy": "S7_reversal_v1",
-      "opens": 0,
-      "closes": 2,
+      "closes": 1,
       "blocked": 0
     }
   ],
-  "detail_private": false,
-  "strategy_coverage": [
+  "report_schema_version": 2,
+  "report_revision": 2,
+  "report_scope": {
+    "kind": "DAY",
+    "date": "2026-12-21",
+    "session_ids": [
+      8
+    ]
+  },
+  "trade_records": [
     {
-      "strategy": "S1_orb",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": null,
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
-    },
-    {
-      "strategy": "S2_supertrend_sma",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": null,
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
-    },
-    {
-      "strategy": "S3_utbot_macd",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": null,
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
-    },
-    {
-      "strategy": "S4_buffer_breakout",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": null,
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
-    },
-    {
-      "strategy": "S5_sma_rsi",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": null,
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
-    },
-    {
-      "strategy": "S6_equity_rsima_scanner",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "NOT_SCHEDULED",
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
-    },
-    {
-      "strategy": "S7_reversal_v1",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": null,
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
-    },
-    {
-      "strategy": "S8_ema9_ema15_v2",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": null,
-      "signals": null,
-      "closed": null,
-      "blocked": null,
-      "net_pnl": null
-    },
-    {
-      "strategy": "S9_three_candle_v2",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": 0,
-      "signals": 0,
-      "closed": 0,
-      "blocked": 0,
-      "net_pnl": 0.0
-    },
-    {
-      "strategy": "EMA9_FIB_V2",
-      "scope": "SEPARATE_PAPER_BOOK",
-      "status": "RECOVERY_REQUIRED",
-      "opened": 0,
-      "signals": 0,
-      "closed": 0,
-      "blocked": 0,
-      "net_pnl": 0.0
-    },
-    {
-      "strategy": "EMA_8_21_CROSS",
-      "scope": "MAIN_PAPER_BOOK",
-      "status": "REPORTED",
-      "signals": 0,
-      "closed": 0,
-      "blocked": 0,
-      "net_pnl": 0
-    },
-    {
-      "strategy": "MEAN_REVERSION",
-      "scope": "MAIN_PAPER_BOOK",
-      "status": "REPORTED",
-      "signals": 0,
-      "closed": 0,
-      "blocked": 0,
-      "net_pnl": 0
-    },
-    {
-      "strategy": "OPENING_RANGE_BREAKOUT",
-      "scope": "MAIN_PAPER_BOOK",
-      "status": "REPORTED",
-      "signals": 0,
-      "closed": 0,
-      "blocked": 0,
-      "net_pnl": 0
-    },
-    {
-      "strategy": "OPENING_RANGE_FAKEOUT",
-      "scope": "MAIN_PAPER_BOOK",
-      "status": "REPORTED",
-      "signals": 0,
-      "closed": 0,
-      "blocked": 0,
-      "net_pnl": 0
-    },
-    {
-      "strategy": "OPENING_RANGE_TRAP",
-      "scope": "MAIN_PAPER_BOOK",
-      "status": "REPORTED",
-      "signals": 0,
-      "closed": 0,
-      "blocked": 0,
-      "net_pnl": 0
+      "trade_id": "fecf35f9201b",
+      "source_record_ids": [
+        "journal:25a774f96b78860c71a73fd12721af89014c26e68580895f2549c9018048a586",
+        "journal:99fec0a633ba0e557f623d37b3b5da8b84b671e8dc002c65de5d56ba0c4c3e3f"
+      ],
+      "identity_source": null,
+      "session_id": 8,
+      "engine_instance_id": "dbde7281faa24da1937ff95fc60e509d",
+      "strategy": "S11_nifty_1000_reversal",
+      "market": "NIFTY",
+      "symbol": "NFO:NIFTY_25600_2026-12-22_CE",
+      "status": "CLOSED",
+      "identity_status": "IDENTIFIED",
+      "entry_price": 97.9,
+      "exit_price": 76.35,
+      "quantity": 65,
+      "entry_at": "2026-12-21T10:00:07.235449+05:30",
+      "exit_at": "2026-12-21T10:15:12.579381+05:30",
+      "current_stop_loss": -102.1,
+      "target": 1097.9,
+      "exit_reason": "INDEX_STOP",
+      "gross_pnl": -1400.75,
+      "charges": 59.22,
+      "net_pnl": -1459.97,
+      "realized_pnl_eligible": true,
+      "event_timeline": [
+        {
+          "action": "OPEN",
+          "at": "2026-12-21T10:00:07.235449+05:30",
+          "source_record_id": "journal:25a774f96b78860c71a73fd12721af89014c26e68580895f2549c9018048a586"
+        },
+        {
+          "action": "CLOSE",
+          "at": "2026-12-21T10:15:12.579381+05:30",
+          "source_record_id": "journal:99fec0a633ba0e557f623d37b3b5da8b84b671e8dc002c65de5d56ba0c4c3e3f"
+        }
+      ],
+      "stop_updates": [],
+      "recorded_close": true,
+      "reconciliation_reasons": []
     }
-  ]
+  ],
+  "reconciliation": {
+    "status": "RECORDED",
+    "reasons": [],
+    "duplicate_replays": 0,
+    "source_records": 2,
+    "known_pnl_records": 1,
+    "unknown_pnl_records": 0
+  },
+  "report_digest": "4f3cf4c9e7ba3e04c3d31f967ad9925c07843d83cf4aeb1ed6c15b9a52ccd3b7",
+  "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
+  "report_events": [
+    {
+      "event": "SUITE_AUDIT",
+      "ts": "2026-12-21T10:00:07.235449+05:30",
+      "strategy": "S11_nifty_1000_reversal",
+      "underlying": "NIFTY",
+      "action": "OPEN",
+      "side": 1,
+      "symbol": "NFO:NIFTY_25600_2026-12-22_CE",
+      "entry_premium": 97.9,
+      "qty": 65,
+      "sl": -102.1,
+      "tp": 1097.9,
+      "trade_id": "fecf35f9201b",
+      "session_id": 8,
+      "engine_instance_id": "dbde7281faa24da1937ff95fc60e509d",
+      "_source_id": "journal:25a774f96b78860c71a73fd12721af89014c26e68580895f2549c9018048a586"
+    },
+    {
+      "event": "SUITE_AUDIT",
+      "ts": "2026-12-21T10:15:12.579381+05:30",
+      "strategy": "S11_nifty_1000_reversal",
+      "underlying": "NIFTY",
+      "action": "CLOSE",
+      "exit_type": "INDEX_STOP",
+      "symbol": "NFO:NIFTY_25600_2026-12-22_CE",
+      "entry_premium": 97.9,
+      "entry_time": "2026-12-21T10:00:07.235449+05:30",
+      "exit_premium": 76.35,
+      "qty": 65,
+      "gross_pnl": -1400.75,
+      "options_charges": 59.22,
+      "net_pnl": -1459.97,
+      "trade_id": "fecf35f9201b",
+      "session_id": 8,
+      "engine_instance_id": "dbde7281faa24da1937ff95fc60e509d",
+      "_source_id": "journal:99fec0a633ba0e557f623d37b3b5da8b84b671e8dc002c65de5d56ba0c4c3e3f",
+      "fees": 59.22
+    }
+  ],
+  "report_day": {
+    "net_pnl": -1459.97,
+    "gross_pnl": -1400.75,
+    "options_charges": 59.22,
+    "recorded_net_pnl": -1459.97,
+    "trades": 1,
+    "win_rate": "0%"
+  },
+  "report_status": "RUNNING",
+  "report_source_status": "RUNNING"
 }
