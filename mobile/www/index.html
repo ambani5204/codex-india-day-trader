@@ -6,17 +6,30 @@
 <title>Algobani Monitor</title>
 <style>
   :root{
-    --bg:#0a0e18; --panel:#111827; --panel2:#0d1220; --line:#1c2638;
-    --txt:#e8edf6; --mut:#8a97ad; --faint:#5b6678; --dim:#3a4558;
-    --green:#22d87e; --greenbg:#0d2a1e; --greenline:#1a5e3e;
-    --red:#ff5a5a; --redbg:#2a1113; --redline:#5a2024;
-    --amber:#ffb020; --amberbg:#2a1f10; --amberline:#5a4620;
-    --blue:#4c8dff; --bluebg:#0f1d3a; --blueline:#28457d;
-    --chip:#151d2e; --chipborder:#1e2a40;
+    /* Instrument palette: true-neutral graphite, no blue cast. Structure is
+       carried by hairline rules and tabular figures; saturation is spent only
+       on P&L sign and state, the way a trading terminal does it. */
+    --bg:#0b0b0d; --panel:#141417; --panel2:#0f0f12; --line:#26262c;
+    --txt:#ececef; --mut:#9a9aa3; --faint:#6a6a74; --dim:#44444d;
+    --green:#17a673; --greenbg:#0e2219; --greenline:#1d5740;
+    --red:#ff5f5f; --redbg:#241315; --redline:#5e2529;
+    --amber:#c08a1e; --amberbg:#231c0e; --amberline:#574419;
+    --blue:#5b8def; --bluebg:#121a2c; --blueline:#2c4273;
+    --chip:#1b1b20; --chipborder:#2c2c34;
     --radius:14px; --radius-sm:10px; --radius-xs:7px;
+    /* Chart marks. Separate from the UI text colors above: these are validated
+       against the --panel surface for the dark-mode lightness band, chroma,
+       contrast and colour-vision separation (deutan dE 8.9 pos/neg, which sits
+       in the floor band and is therefore always paired with a second cue --
+       position relative to the zero baseline and a signed value label). */
+    --c-pos:#17a673; --c-neg:#ff5f5f; --c-accent:#5b8def; --c-warn:#c08a1e;
+    --c-grid:#26262c; --c-axis:#6a6a74;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-  html,body{background:#050810;color:var(--txt);
+  /* Figures line up in columns across every table, so prices and P&L can be
+     scanned vertically without the digits dancing. */
+  .mono,.tbl td,.tbl th,.val,.v,.ch-hero,.tl-px,.tl-delta,.tl-t{font-variant-numeric:tabular-nums}
+  html,body{background:#050506;color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Inter,system-ui,sans-serif;
     -webkit-font-smoothing:antialiased}
   .phone{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);
@@ -30,8 +43,8 @@
     padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brand{display:flex;align-items:center;gap:10px}
   .logo{width:30px;height:30px;border-radius:9px;
-    background:linear-gradient(135deg,#4c8dff,#7bc0ff);
-    display:grid;place-items:center;font-weight:900;font-size:14px;color:#06101f;
+    background:linear-gradient(135deg,var(--blue),#8fb4f5);
+    display:grid;place-items:center;font-weight:900;font-size:14px;color:#0b0b0d;
     box-shadow:0 2px 12px rgba(76,141,255,.25)}
   .brand-text b{font-size:15px;letter-spacing:.3px;display:block}
   .brand-text span{font-size:9px;color:var(--faint);letter-spacing:1.8px;font-weight:700}
@@ -51,7 +64,7 @@
     background:linear-gradient(90deg,#141d10,#1a2512);color:#b8d88a;
     border-bottom:1px solid #263618;font-size:9.5px;font-weight:700;letter-spacing:1px;padding:5px 12px}
   .paper-bar .feed-badge{margin-left:auto;padding:2px 8px;border-radius:5px;
-    background:#1b2130;color:var(--mut);font-size:9px;letter-spacing:.5px}
+    background:var(--chip);color:var(--mut);font-size:9px;letter-spacing:.5px}
   .paper-bar .feed-badge.on{background:var(--greenbg);color:var(--green)}
 
   /* ---- scroll area ---- */
@@ -65,7 +78,7 @@
   .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
   .seg button{flex:1;background:none;border:none;color:var(--mut);font-weight:700;font-size:12px;
     padding:8px 0;border-radius:999px;cursor:pointer;transition:.15s;letter-spacing:.2px}
-  .seg button.on{background:var(--blue);color:#06101f}
+  .seg button.on{background:var(--blue);color:#0b0b0d}
   .seg button:active{transform:scale(.97)}
 
   .rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 0}
@@ -102,7 +115,7 @@
   .tbl{width:100%;border-collapse:collapse;font-size:11.5px}
   .tbl th{color:var(--faint);font-weight:700;text-align:left;padding:9px 9px;font-size:9px;
     text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--line);white-space:nowrap}
-  .tbl td{padding:9px 9px;border-bottom:1px solid #131b2a;white-space:nowrap;vertical-align:top}
+  .tbl td{padding:9px 9px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
   .tbl tr:last-child td{border-bottom:none}
   .tbl .r{text-align:right}
   .tbl tfoot td{border-top:1px solid var(--line);border-bottom:none;font-weight:800;background:var(--panel2)}
@@ -115,7 +128,7 @@
   .p-red{background:var(--redbg);color:var(--red)}
   .p-amber{background:var(--amberbg);color:var(--amber)}
   .p-blue{background:var(--bluebg);color:var(--blue)}
-  .p-muted{background:#1b2130;color:var(--mut)}
+  .p-muted{background:var(--chip);color:var(--mut)}
 
   /* ---- empty state ---- */
   .empty{color:var(--faint);text-align:center;padding:30px 14px;font-size:11.5px;line-height:1.5}
@@ -174,17 +187,96 @@
   .sheet-bg.on{display:block}
   .sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;z-index:51;
     background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
-    padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:none}
+    padding:0 16px calc(18px + env(safe-area-inset-bottom));display:none;
+    /* Bound the height. Without this the sheet grows upward past the top of the
+       screen on trades with long timelines and the close button becomes
+       unreachable, with no backdrop left to tap. */
+    max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .sheet.on{display:block}
   .sheet h4{font-size:13px;font-weight:800;margin-bottom:12px}
   .sheet label{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px;font-weight:700;display:block;margin-bottom:4px}
   .sheet input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
     border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:12px;font-family:inherit}
-  .sheet .apply{width:100%;background:var(--blue);color:#06101f;border:none;border-radius:10px;
+  .sheet .apply{width:100%;background:var(--blue);color:#0b0b0d;border:none;border-radius:10px;
     padding:12px;font-weight:800;font-size:13px;cursor:pointer}
   /* ---- trade view detail ---- */
-  .tv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-  .tv-x{background:none;border:none;color:var(--faint);font-size:16px;cursor:pointer;padding:2px 6px}
+  /* Header stays pinned while the body scrolls, so the close control is always
+     on screen no matter how long the trade timeline is. */
+  .tv-head{display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:2;background:var(--panel);
+    padding:14px 0 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .tv-x{background:var(--chip);border:1px solid var(--chipborder);color:var(--txt);
+    font-size:15px;line-height:1;cursor:pointer;border-radius:9px;
+    min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
+  .tv-x:active{background:var(--panel2)}
+  /* Grab handle: the conventional affordance that a sheet can be dismissed. */
+  .tv-grab{width:36px;height:4px;border-radius:2px;background:var(--dim);
+    margin:8px auto 0;flex:none}
+  /* ---- trade timeline (replaces the raw JSON dump) ---- */
+  .tl-sec{margin-top:14px}
+  .tl-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+  .tl-hd h5{font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--mut)}
+  .tl-hd .n{font-size:10px;color:var(--faint);font-weight:700}
+  .tl{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .tl-row{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;
+    padding:9px 10px;border-top:1px solid var(--line);font-size:12px}
+  .tl-row:first-child{border-top:none}
+  .tl-t{color:var(--faint);font-variant-numeric:tabular-nums;font-size:11px}
+  .tl-main{color:var(--txt);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tl-delta{font-variant-numeric:tabular-nums;font-weight:700;font-size:11px}
+  .tl-act{font-size:9px;font-weight:800;letter-spacing:.4px;padding:2px 6px;border-radius:5px;
+    border:1px solid var(--chipborder);background:var(--chip);color:var(--mut);flex:none}
+  .tl-act.open{color:var(--c-accent);border-color:var(--blueline)}
+  .tl-act.close{color:var(--mut)}
+  .tl-act.trail{color:var(--c-pos);border-color:var(--greenline)}
+  .tl-act.rej{color:var(--c-warn);border-color:var(--amberline)}
+  .tl-arrow{color:var(--faint)}
+  .tl-px{font-variant-numeric:tabular-nums}
+  .tl-why{font-size:10px;color:var(--c-warn);grid-column:2/4}
+  .tl-empty{padding:10px;font-size:11px;color:var(--faint)}
+  .tl-raw{margin-top:10px}
+  .tl-raw summary{font-size:10px;color:var(--faint);cursor:pointer;padding:4px 0}
+  .tl-raw pre{max-height:180px;overflow:auto;background:var(--panel2);border:1px solid var(--line);
+    border-radius:8px;padding:8px;font-size:10px;white-space:pre-wrap;word-break:break-all;color:var(--mut)}
+  /* ---- charts ---- */
+  .ch{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 12px 8px;margin-bottom:12px;position:relative}
+  .ch-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+  .ch-hd h5{font-size:11px;font-weight:800;letter-spacing:.3px;color:var(--mut)}
+  .ch-hd .sub{font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .ch-hero{font-size:23px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;
+    margin:2px 0 8px;line-height:1.1}
+  .ch svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+  .ch-empty{font-size:11px;color:var(--faint);padding:14px 2px}
+  .ch-tip{position:absolute;pointer-events:none;background:var(--panel2);
+    border:1px solid var(--chipborder);border-radius:8px;padding:6px 8px;font-size:11px;
+    color:var(--txt);white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5;
+    box-shadow:0 4px 14px rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+  .ch-tip.on{opacity:1}
+  .ch-tip b{font-weight:800}
+  .ch-tip .d{color:var(--faint);font-size:10px;display:block}
+  /* Table view: the accessible equivalent of every chart above. */
+  .ch-tv{margin-top:6px}
+  .ch-tv summary{font-size:10px;color:var(--faint);cursor:pointer;padding:4px 0}
+  .ch-tv table{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}
+  .ch-tv th,.ch-tv td{text-align:right;padding:4px 6px;border-top:1px solid var(--line);
+    font-variant-numeric:tabular-nums}
+  .ch-tv th:first-child,.ch-tv td:first-child{text-align:left}
+  .ch-tv th{color:var(--faint);font-weight:700}
+  /* ---- open-position cockpit table ---- */
+  .pos-tbl td{vertical-align:top}
+  /* The contract label wraps at spaces, never mid-token, and the column is wide
+     enough that it cannot run under the Entry figure. */
+  .pos-tbl td:first-child,.pos-tbl th:first-child{white-space:normal;min-width:108px}
+  .pos-tbl .pos-symbol{font-size:11px;font-weight:800;color:var(--txt);
+    white-space:normal;overflow-wrap:normal;word-break:keep-all}
+  .pos-tbl .sub{font-size:9px;color:var(--faint);margin-top:1px;font-weight:600}
+  .pos-tbl .sub.trailed{color:var(--c-pos)}
+  .pos-tbl .sl{color:var(--c-neg)}
+  .pos-tbl .tp{color:var(--c-pos)}
+  .pos-tbl .await{color:var(--dim)}
+  .pos-tbl .pps{font-size:8px;font-weight:800;letter-spacing:.3px;padding:1px 4px;border-radius:4px;
+    background:var(--chip);border:1px solid var(--chipborder);color:var(--mut)}
   .tv-sym{font-size:13px;font-weight:800;word-break:break-all;margin:2px 0 12px;color:var(--txt)}
   .tv-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
     border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -211,18 +303,18 @@
   .cfg-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
   .cfg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .cfg-name{font-weight:700;font-size:13px}
-  .cfg-row{display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid #131b2a}
+  .cfg-row{display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid var(--line)}
   .cfg-row:last-child{border:none}
   .cfg-row .k{color:var(--faint)} .cfg-row .v{font-weight:700;font-variant-numeric:tabular-nums}
   .tg{width:40px;height:22px;border-radius:999px;background:#273247;position:relative;flex-shrink:0;
     cursor:pointer;transition:.2s;border:none;-webkit-appearance:none}
   .tg::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
-    background:#6b7a92;transition:.2s}
-  .tg.on{background:#15502f}.tg.on::after{left:20px;background:var(--green)}
+    background:var(--dim);transition:.2s}
+  .tg.on{background:var(--greenbg)}.tg.on::after{left:20px;background:var(--green)}
   .kill-btn{margin:16px 14px 0;width:calc(100% - 28px);background:var(--redbg);border:1px solid var(--redline);
     color:var(--red);font-weight:800;letter-spacing:1px;padding:14px;border-radius:var(--radius);
     font-size:12.5px;cursor:pointer}
-  .kill-btn.active{background:#15502f;border-color:#1c7a48;color:#5bffa0}
+  .kill-btn.active{background:var(--greenbg);border-color:var(--greenline);color:#49d79b}
   .xls-btn{margin:16px 14px 0;width:calc(100% - 28px);background:var(--greenbg);
     border:1px solid var(--greenline);color:var(--green);font-weight:800;letter-spacing:.4px;
     padding:13px;border-radius:var(--radius);font-size:13px;cursor:pointer}
@@ -322,6 +414,9 @@
 
       <!-- PERFORMANCE -->
       <div id="segPerf" style="display:none">
+        <div class="ch" id="chEquity"></div>
+        <div class="ch" id="chDaily"></div>
+        <div class="ch" id="chStrat"></div>
         <div class="sec">Recorded strategies <span class="count-badge" id="stratCount">0</span></div>
         <div class="scroll-wrap"><table class="tbl"><thead><tr><th>Strategy</th><th class="r">Trades</th><th class="r">Win%</th><th class="r">Recorded net</th></tr></thead><tbody id="stratBody"></tbody><tfoot id="stratFoot"></tfoot></table></div>
         <div id="stratNote" class="note"></div>
@@ -386,10 +481,11 @@
 
   <!-- TRADE VIEW detail sheet -->
   <div class="sheet-bg" id="tvBg" onclick="closeTV()"></div>
-  <div class="sheet" id="tvSheet">
+  <div class="sheet" id="tvSheet" role="dialog" aria-modal="true" aria-labelledby="tvTitle">
+    <div class="tv-grab"></div>
     <div class="tv-head">
       <h4 id="tvTitle">Trade View</h4>
-      <button class="tv-x" onclick="closeTV()">✕</button>
+      <button class="tv-x" onclick="closeTV()" aria-label="Close trade details">✕</button>
     </div>
     <div id="tvBody"></div>
   </div>
@@ -456,6 +552,18 @@ const SMAP = {
 function stratShort(n){ const k=String(n||"").toUpperCase().replace(/^S\d+_/,"");
   return SMAP[k] || SMAP[String(n||"").toUpperCase()] || String(n||"").replace(/_/g," ").slice(0,9); }
 // compact option label for tight tables: "SENSEX 83000 PE" -> "83000 PE"
+// Underlying from a contract symbol: NFO:NIFTY_25600_2026-12-22_CE -> NIFTY
+function optUnder(s){
+  const u=String(s||"").replace(/^[A-Za-z]+:/,"").toUpperCase();
+  return ["BANKNIFTY","FINNIFTY","MIDCPNIFTY","SENSEX","BANKEX","NIFTY"].find(k=>u.startsWith(k))||u.split(/[_\s-]/)[0]||"—";
+}
+// Expiry from a contract symbol, as a short day-month.
+function optExpiry(s){
+  const m=String(s||"").match(/(\d{4})-(\d{2})-(\d{2})/);
+  if(!m)return "—";
+  const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2]-1]||"";
+  return m[3]+" "+M;
+}
 function compactSym(s){
   s=String(s||"").replace(/^[A-Za-z]+:/,"");   // strip BFO:/NFO: exchange prefix
   const type=(s.match(/(CE|PE)/i)||[])[0];
@@ -524,26 +632,34 @@ function renderToday(){
   cnt.textContent = pos.length;
   if(pos.length){
     emp.style.display="none";
-    list.innerHTML = pos.map((p,i)=>{
+    // Live trading cockpit: one row per open position. Entry, last traded
+    // price, the current (trailing-updated) stop and target, and the distance
+    // from price to each, so a manual exit decision needs no arithmetic.
+    list.innerHTML = `<div class="scroll-wrap"><table class="tbl pos-tbl"><thead><tr>
+        <th>Position</th><th class="r">Entry</th><th class="r">LTP</th>
+        <th class="r">Stop</th><th class="r">Target</th><th class="r">P&amp;L</th>
+      </tr></thead><tbody>`+pos.map((p,i)=>{
       const live = (p.unrealized_pnl!=null && p.unrealized_pnl!=="") ? Number(p.unrealized_pnl) : null;
       const ltp  = (p.ltp!=null && p.ltp!=="") ? Number(p.ltp) : null;
       const recovery=p.status==="RECOVERY_REQUIRED"||effectiveSessionStatus(d)==="RECOVERY_REQUIRED";
-      const liveRow = (ltp!=null)
-        ? `<span>Last price ${prem(ltp)}</span>`+(!recovery&&live!=null?`<span class="${cls(live)}" style="font-weight:800">${money(live)}</span>`:``)
-        : `<span>Opened ${p.time||"—"}</span>`;
-      return `<div class="pos-card tap" onclick="openPosDetail(${i})">
-        <div class="pos-top">
-          <span class="pos-symbol">${trimSym(p.symbol)}</span>
-          <span class="pos-meta">${p.strategy||"?"} · <span class="pps">${recovery?"RECOVERY REQUIRED":"OPEN"}</span><br>${lotLabel(p.symbol,p.qty)}</span>
-        </div>
-        <div class="pos-grid">
-          <div class="pos-cell"><div class="label">Buy / share</div><div class="value">${prem(p.entry)}</div></div>
-          <div class="pos-cell"><div class="label">Stop loss</div><div class="value sl">${prem(p.sl)}</div></div>
-          <div class="pos-cell"><div class="label">Target</div><div class="value tp">${prem(p.tp)}</div></div>
-        </div>
-        <div class="pos-foot">${liveRow}</div>
-      </div>`;
-    }).join("");
+      const sl=Number(p.sl), tp=Number(p.tp);
+      const moved=Array.isArray(p.stop_updates)?p.stop_updates.filter(u=>!_stopRejected(u)).length:0;
+      // Gap from last price to each level, the number a manual exit turns on.
+      const gap=(lvl)=>(ltp!=null&&Number.isFinite(lvl))?(lvl-ltp):null;
+      const gSL=gap(sl),gTP=gap(tp);
+      const sub=v=>v==null?"":`<div class="sub mono">${(v>0?"+":"−")+Math.abs(v).toFixed(2)}</div>`;
+      return `<tr class="tap" onclick="openPosDetail(${i})">
+        <td><span class="pos-symbol">${_esc(optUnder(p.symbol))} ${_esc(compactSym(p.symbol))}</span>
+          <div class="sub">${_esc(optExpiry(p.symbol))} · ${lotLabel(p.symbol,p.qty)}</div>
+          <div class="sub">${_esc(stratShort(p.strategy||"?"))}</div>
+          <div class="sub"><span class="pps">${recovery?"RECOVERY":"OPEN"}</span> ${_esc(p.time||"")}</div></td>
+        <td class="r mono">${prem(p.entry)}</td>
+        <td class="r mono">${ltp!=null?prem(ltp):`<span class="await" title="Engine does not publish quotes yet">—</span>`}</td>
+        <td class="r mono sl">${prem(p.sl)}${sub(gSL)}${moved?`<div class="sub trailed">trailed ×${moved}</div>`:""}</td>
+        <td class="r mono tp">${prem(p.tp)}${sub(gTP)}</td>
+        <td class="r mono ${!recovery&&live!=null?cls(live):""}">${recovery?"—":live!=null?money(live):"—"}</td>
+      </tr>`;
+    }).join("")+`</tbody></table></div>`;
   } else {
     list.innerHTML="";
     emp.style.display = (d.status==="RUNNING") ? "block" : "none";
@@ -578,6 +694,151 @@ function renderToday(){
   }
 }
 
+// ================= CHARTS =================
+// Inline SVG, no library: the APK ships offline and must not fetch a CDN.
+// Palette comes from the validated --c-* tokens. Positive/negative always carry
+// a second cue beyond hue (side of the zero baseline + a signed label).
+const Chart=(()=>{
+  const R=n=>Math.round(n*10)/10;
+  const nice=v=>{ // round axis bound up to something readable
+    if(!isFinite(v)||v<=0)return 1;
+    const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;
+    return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;
+  };
+  const dayLbl=d=>String(d||"").slice(8,10)+"/"+String(d||"").slice(5,7);
+  function tip(host){
+    let t=host.querySelector(".ch-tip");
+    if(!t){t=document.createElement("div");t.className="ch-tip";host.appendChild(t);}
+    return t;
+  }
+  function showTip(host,x,y,html){
+    const t=tip(host);t.innerHTML=html;t.classList.add("on");
+    const w=host.clientWidth,tw=t.offsetWidth;
+    t.style.left=Math.max(4,Math.min(w-tw-4,x-tw/2))+"px";
+    t.style.top=Math.max(0,y-t.offsetHeight-10)+"px";
+  }
+  const hideTip=host=>{const t=host.querySelector(".ch-tip");if(t)t.classList.remove("on");};
+  function table(cols,rows){
+    return `<details class="ch-tv"><summary>Table view</summary><table><thead><tr>${
+      cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${
+      rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+  }
+  // Cumulative net P&L. One series, so no legend; the final value is the hero
+  // number and is direct-labelled rather than labelling every point.
+  function equity(host,days){
+    if(!host)return;
+    const pts=days.filter(d=>Number.isFinite(Number(d.net_pnl)));
+    if(pts.length<2){host.innerHTML=`<div class="ch-hd"><h5>Equity curve</h5></div>
+      <div class="ch-empty">Needs at least two recorded days.</div>`;return;}
+    let cum=0;const series=pts.map(d=>({date:d.date,net:Number(d.net_pnl),cum:(cum+=Number(d.net_pnl))}));
+    const W=360,H=132,PL=8,PR=8,PT=10,PB=18;
+    // Scale to the data's own range (zero always in view) rather than a
+    // symmetric bound, so the curve fills the plot instead of hugging a flat
+    // band in the middle.
+    const vals=series.map(s=>s.cum),lo=Math.min(0,...vals),hi=Math.max(0,...vals);
+    const pad=((hi-lo)||Math.abs(hi)||1)*0.12;
+    const ylo=lo-pad,yhi=hi+pad,rng=(yhi-ylo)||1;
+    const X=i=>PL+i*(W-PL-PR)/(series.length-1);
+    const Y=v=>PT+(yhi-v)*(H-PT-PB)/rng;
+    const zero=Y(0);
+    const line=series.map((s,i)=>`${i?"L":"M"}${R(X(i))} ${R(Y(s.cum))}`).join(" ");
+    const area=`${line} L${R(X(series.length-1))} ${R(zero)} L${R(X(0))} ${R(zero)} Z`;
+    const last=series[series.length-1],sign=last.cum>=0;
+    host.innerHTML=`<div class="ch-hd"><h5>Equity curve</h5>
+        <span class="sub">${series.length} sessions</span></div>
+      <div class="ch-hero ${cls(last.cum)}">${money(last.cum)}</div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative net profit and loss across ${series.length} sessions, ending at ${money(last.cum)}">
+        <line x1="${PL}" x2="${W-PR}" y1="${R(zero)}" y2="${R(zero)}" stroke="var(--c-axis)" stroke-width="1" stroke-dasharray="3 3"/>
+        <path d="${area}" fill="var(--c-accent)" opacity=".13"/>
+        <path d="${line}" fill="none" stroke="var(--c-accent)" stroke-width="2"
+              stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${R(X(series.length-1))}" cy="${R(Y(last.cum))}" r="4"
+                fill="${sign?"var(--c-pos)":"var(--c-neg)"}" stroke="var(--panel)" stroke-width="2"/>
+        <g id="eqHit"></g>
+      </svg>
+      ${table(["Session","Net","Cumulative"],series.map(s=>[s.date,money(s.net),money(s.cum)]))}`;
+    const svg=host.querySelector("svg"),g=host.querySelector("#eqHit");
+    series.forEach((s,i)=>{
+      const r=document.createElementNS("http://www.w3.org/2000/svg","rect");
+      r.setAttribute("x",X(i)-(W/series.length)/2);r.setAttribute("y",0);
+      r.setAttribute("width",W/series.length);r.setAttribute("height",H);
+      r.setAttribute("fill","transparent");
+      const move=ev=>{ev.preventDefault();
+        const bb=svg.getBoundingClientRect(),sc=bb.width/W;
+        showTip(host,X(i)*sc,Y(s.cum)*sc+svg.offsetTop,
+          `<b>${money(s.cum)}</b><span class="d">${s.date} · day ${money(s.net)}</span>`);};
+      r.addEventListener("pointerenter",move);r.addEventListener("pointerdown",move);
+      g.appendChild(r);
+    });
+    svg.addEventListener("pointerleave",()=>hideTip(host));
+  }
+  // Per-session net P&L. Diverging about zero: side of the baseline carries the
+  // sign as well as the hue, so it survives colour-vision deficiency.
+  function daily(host,days){
+    if(!host)return;
+    const pts=days.filter(d=>Number.isFinite(Number(d.net_pnl))).map(d=>({date:d.date,net:Number(d.net_pnl)}));
+    if(!pts.length){host.innerHTML=`<div class="ch-hd"><h5>Session P&amp;L</h5></div>
+      <div class="ch-empty">No recorded sessions in this range.</div>`;return;}
+    const W=360,H=118,PT=12,PB=20,GAP=2;
+    const mx=nice(Math.max(...pts.map(p=>Math.abs(p.net)))*1.1)||1;
+    const bw=Math.max(3,(W/pts.length)-GAP);
+    const zero=PT+(H-PT-PB)/2,half=(H-PT-PB)/2;
+    const wins=pts.filter(p=>p.net>0).length;
+    const bars=pts.map((p,i)=>{
+      const x=i*(W/pts.length),h=Math.max(2,Math.abs(p.net)/mx*half);
+      const y=p.net>=0?zero-h:zero;
+      const c=p.net>0?"var(--c-pos)":p.net<0?"var(--c-neg)":"var(--c-axis)";
+      return `<rect x="${R(x)}" y="${R(y)}" width="${R(bw)}" height="${R(h)}" rx="2"
+        fill="${c}" data-i="${i}"/>`;
+    }).join("");
+    host.innerHTML=`<div class="ch-hd"><h5>Session P&amp;L</h5>
+        <span class="sub">${wins}W · ${pts.length-wins}L</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Net profit or loss for each of ${pts.length} sessions">
+        ${bars}
+        <line x1="0" x2="${W}" y1="${R(zero)}" y2="${R(zero)}" stroke="var(--c-axis)" stroke-width="1"/>
+        <text x="0" y="${H-4}" fill="var(--c-axis)" font-size="9">${dayLbl(pts[0].date)}</text>
+        <text x="${W}" y="${H-4}" fill="var(--c-axis)" font-size="9" text-anchor="end">${dayLbl(pts[pts.length-1].date)}</text>
+      </svg>
+      ${table(["Session","Net"],pts.map(p=>[p.date,money(p.net)]))}`;
+    const svg=host.querySelector("svg");
+    svg.querySelectorAll("rect").forEach(r=>{
+      const p=pts[+r.dataset.i];
+      const show=ev=>{ev.preventDefault();
+        const bb=svg.getBoundingClientRect(),sc=bb.width/W;
+        showTip(host,(+r.getAttribute("x")+bw/2)*sc,zero*sc+svg.offsetTop,
+          `<b>${money(p.net)}</b><span class="d">${p.date}</span>`);};
+      r.addEventListener("pointerenter",show);r.addEventListener("pointerdown",show);
+    });
+    svg.addEventListener("pointerleave",()=>hideTip(host));
+  }
+  // Net contribution by strategy, ranked. Hue encodes sign only - never rank -
+  // and every bar is direct-labelled, so no legend is needed.
+  function strategies(host,rows){
+    if(!host)return;
+    const d=rows.filter(r=>Number.isFinite(Number(r.net))).map(r=>({name:r.name,net:Number(r.net),trades:r.trades}))
+      .sort((a,b)=>b.net-a.net);
+    if(!d.length){host.innerHTML=`<div class="ch-hd"><h5>By strategy</h5></div>
+      <div class="ch-empty">No strategy results recorded yet.</div>`;return;}
+    const mx=Math.max(...d.map(r=>Math.abs(r.net)))||1;
+    const rowsHtml=d.map(r=>{
+      const pct=Math.abs(r.net)/mx*50,pos=r.net>=0;
+      return `<div style="display:grid;grid-template-columns:76px 1fr 64px;gap:7px;align-items:center;padding:4px 0">
+        <span style="font-size:10px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_esc(r.name)}</span>
+        <span style="position:relative;height:13px;background:var(--panel2);border-radius:3px;overflow:hidden">
+          <i style="position:absolute;top:0;bottom:0;left:${pos?50:50-pct}%;width:${pct}%;
+             background:${pos?"var(--c-pos)":"var(--c-neg)"};border-radius:2px"></i>
+          <i style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--c-axis);opacity:.7"></i>
+        </span>
+        <span class="${cls(r.net)}" style="font-size:11px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums">${money(r.net)}</span>
+      </div>`;
+    }).join("");
+    host.innerHTML=`<div class="ch-hd"><h5>By strategy</h5><span class="sub">${d.length} recorded</span></div>
+      <div style="margin-top:6px">${rowsHtml}</div>
+      ${table(["Strategy","Trades","Net"],d.map(r=>[_esc(r.name),r.trades??"—",money(r.net)]))}`;
+  }
+  return {equity,daily,strategies};
+})();
+
 // ================= TRADE VIEW (Dhansetu-style detail) =================
 function _mins(hhmm){ const m=String(hhmm||"").match(/^(\d{1,2}):(\d{2})/); return m?(+m[1]*60+ +m[2]):null; }
 function _dur(a,b){ const x=_mins(a),y=_mins(b); if(x==null||y==null) return "—"; let d=y-x; if(d<0) d+=1440;
@@ -588,9 +849,29 @@ function _showTV(title, sym, cells){
   document.getElementById("tvBody").innerHTML =
     `<div class="tv-sym">${trimSym(sym)||"—"}</div><div class="tv-grid">${cells.join("")}</div>`;
   document.getElementById("tvBg").classList.add("on");
-  document.getElementById("tvSheet").classList.add("on");
+  const s=document.getElementById("tvSheet");
+  s.classList.add("on");
+  s.scrollTop=0;
+  document.body.style.overflow="hidden";
+  // Register a history entry so Android's back button closes the sheet rather
+  // than navigating away from the app.
+  if(!(history.state&&history.state.tv)) history.pushState({tv:1},"");
 }
-function closeTV(){ document.getElementById("tvBg").classList.remove("on"); document.getElementById("tvSheet").classList.remove("on"); }
+function tvOpen(){ return document.getElementById("tvSheet").classList.contains("on"); }
+function closeTV(){
+  document.getElementById("tvBg").classList.remove("on");
+  const s=document.getElementById("tvSheet");
+  s.classList.remove("on");
+  s.scrollTop=0;
+  document.body.style.overflow="";
+  // Drop the history entry we pushed on open, so the hardware back button that
+  // dismissed the sheet does not also need a second press to leave the screen.
+  if(history.state&&history.state.tv){ _tvPop=false; history.back(); }
+}
+// Every dismissal route: backdrop tap, the ✕, Escape, and Android hardware back.
+let _tvPop=true;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&tvOpen()) closeTV(); });
+window.addEventListener("popstate",()=>{ if(!_tvPop){ _tvPop=true; return; } if(tvOpen()) closeTV(); });
 function openTradeDetail(i){
   const r=_todayTrades[i]; if(!r) return;
   const [xt,strat,sym,ins,out,reason,pnl,ent,qty,status]=r;
@@ -608,11 +889,95 @@ function openTradeDetail(i){
   ]);
   appendTradeTimeline(r[13]||[],r[14]||[],[]);
 }
+// Clock time from any of the timestamp spellings the feed uses.
+function _tlTime(r){
+  const raw=r&&(r.at||r.timestamp||r.ts);
+  if(!raw)return "—";
+  const ms=Date.parse(raw);
+  if(!Number.isFinite(ms))return String(raw).slice(11,16)||"—";
+  return new Date(ms).toLocaleTimeString("en-IN",{timeZone:IST,hour:"2-digit",minute:"2-digit",hour12:false});
+}
+function _esc(s){ return TradeReport.escape(String(s==null?"":s)); }
+// A stop update the engine recorded but did not honour.
+function _stopRejected(u){
+  return u.accepted===false||u.valid===false||u.rejected===true||
+    !!(u.reason||u.rejection_reason||(u.reasons||[]).length);
+}
+function _stopWhy(u){
+  return u.rejection_reason||u.reason||(u.reasons||[])[0]||"";
+}
+// Trailing-stop ladder: every SL move as old -> new with its delta, so the
+// progression is readable at a glance instead of being buried in JSON.
+function _renderStops(stops){
+  if(!stops.length)return "";
+  const rows=stops.map(u=>{
+    const rej=_stopRejected(u);
+    const oldv=Number(u.old_sl), newv=Number(u.new_sl);
+    const d=(Number.isFinite(oldv)&&Number.isFinite(newv))?newv-oldv:null;
+    const why=rej?_stopWhy(u):"";
+    return `<div class="tl-row">
+      <span class="tl-t">${_esc(_tlTime(u))}</span>
+      <span class="tl-main">
+        <span class="tl-act ${rej?"rej":"trail"}">${rej?"NOT APPLIED":"TRAIL"}</span>
+        <span class="tl-px">${Number.isFinite(oldv)?prem(oldv):"—"}</span>
+        <span class="tl-arrow">&rarr;</span>
+        <span class="tl-px">${Number.isFinite(newv)?prem(newv):"—"}</span>
+      </span>
+      <span class="tl-delta ${d==null?"":d>0?"pos":d<0?"neg":""}">${d==null?"":(d>0?"+":"−")+"₹"+Math.abs(d).toFixed(2)}</span>
+      ${why?`<span class="tl-why">${_esc(why)}</span>`:""}
+    </div>`;
+  }).join("");
+  const moved=stops.filter(u=>!_stopRejected(u)).length;
+  return `<div class="tl-sec">
+    <div class="tl-hd"><h5>Trailing stop</h5><span class="n">${moved} applied${moved!==stops.length?` · ${stops.length-moved} not applied`:""}</span></div>
+    <div class="tl">${rows}</div></div>`;
+}
+// Order timeline: one row per lifecycle event, newest last.
+function _renderEvents(events){
+  if(!events.length)return "";
+  const rows=events.map(e=>{
+    const act=String(e.action||e.event||e.type||"EVENT").toUpperCase().replace(/_/g," ");
+    const k=/OPEN|ENTRY/.test(act)?"open":/CLOSE|EXIT/.test(act)?"close":/SL|TRAIL|STOP/.test(act)?"trail":"";
+    const px=[e.price,e.entry_price,e.exit_price,e.new_sl].find(v=>v!=null&&v!=="");
+    const qty=e.qty??e.quantity;
+    const why=e.exit_reason||e.reason||"";
+    return `<div class="tl-row">
+      <span class="tl-t">${_esc(_tlTime(e))}</span>
+      <span class="tl-main">
+        <span class="tl-act ${k}">${_esc(act)}</span>
+        ${px!=null?`<span class="tl-px">${prem(px)}</span>`:""}
+        ${qty!=null&&qty!==""?`<span class="tl-t">× ${_esc(qty)}</span>`:""}
+        ${why?`<span class="tl-t">${_esc(why)}</span>`:""}
+      </span><span></span>
+    </div>`;
+  }).join("");
+  return `<div class="tl-sec">
+    <div class="tl-hd"><h5>Order timeline</h5><span class="n">${events.length} event${events.length>1?"s":""}</span></div>
+    <div class="tl">${rows}</div></div>`;
+}
 function appendTradeTimeline(stops,events,conflicts){
-  if(!stops.length&&!events.length&&!conflicts.length)return;
-  const details=document.createElement("details"),summary=document.createElement("summary"),text=document.createElement("pre");
-  summary.textContent="Stop updates / event timeline";text.textContent=JSON.stringify({stop_updates:stops,event_timeline:events,conflicting_records:conflicts},null,2);text.style.whiteSpace="pre-wrap";
-  details.appendChild(summary);details.appendChild(text);document.getElementById("tvBody").appendChild(details);
+  stops=Array.isArray(stops)?stops:[];events=Array.isArray(events)?events:[];conflicts=Array.isArray(conflicts)?conflicts:[];
+  const body=document.getElementById("tvBody");
+  const wrap=document.createElement("div");
+  let html=_renderStops(stops)+_renderEvents(events);
+  if(!stops.length){
+    html+=`<div class="tl-sec"><div class="tl-hd"><h5>Trailing stop</h5></div>
+      <div class="tl"><div class="tl-empty">No stop movement recorded for this trade.</div></div></div>`;
+  }
+  if(conflicts.length){
+    html+=`<div class="tl-sec"><div class="tl-hd"><h5>Conflicting records</h5>
+      <span class="n">${conflicts.length}</span></div>
+      <div class="tl"><div class="tl-empty">Reconciliation required — totals exclude this trade.</div></div></div>`;
+  }
+  // Raw payload stays available for debugging, but bounded so it can never
+  // stretch the sheet past the screen again.
+  if(stops.length||events.length||conflicts.length){
+    html+=`<details class="tl-raw"><summary>Raw record</summary><pre>${
+      _esc(JSON.stringify({stop_updates:stops,event_timeline:events,conflicting_records:conflicts},null,2))
+    }</pre></details>`;
+  }
+  wrap.innerHTML=html;
+  body.appendChild(wrap);
 }
 function openPosDetail(i){
   const p=_openPos[i]; if(!p) return;
@@ -723,6 +1088,14 @@ function renderStrat(){
   const k=computeKPIs(days);
   foot.innerHTML=rows.length?`<tr><td>RECORDED TOTAL</td><td class="r mono">${k.trades}</td><td></td><td class="r mono ${cls(k.net)}">${TradeReport.money(k.net)}</td></tr>`:"";
   document.getElementById("stratNote").textContent="Recorded results by strategy · reconciliation pending where history is incomplete. These are not qualified performance statistics.";
+  // Charts read the same projected days as the tables above them, so the two
+  // views can never disagree.
+  const chartDays=days.map(d=>{const p=TradeReport.project(d);return {date:p.date,net_pnl:p.net_pnl};})
+    .filter(d=>d.date).sort((a,b)=>a.date.localeCompare(b.date));
+  Chart.equity(document.getElementById("chEquity"),chartDays);
+  Chart.daily(document.getElementById("chDaily"),chartDays);
+  Chart.strategies(document.getElementById("chStrat"),
+    rows.map(r=>({name:stratShort(r.name),net:r.recordedPnl,trades:r.trades})));
 }
 
 // ================= RENDER: OVERALL KPIs (range) =================
@@ -881,7 +1254,7 @@ function renderCalGrid(){
       const net=TradeReport.number(s.net_pnl), inten=Math.min(.82,.18+Math.abs(net)/maxAbs*.6);
       if(net>0){ style=`background:rgba(34,216,126,${inten})`; color="#eafff4"; }
       else if(net<0){ style=`background:rgba(255,90,90,${inten})`; color="#fff0f0"; }
-      else style=`background:#1b2130`;
+      else style=`background:var(--chip)`;
       pTxt=fmtShort(net);
     } else if(s){ pTxt=TradeReport.number(s.net_pnl)===null?"—":"0"; }
     let klass=ds>todayIST()?"cal-cell":"cal-cell tap";
