@@ -15,7 +15,16 @@ class LivePublisher:
     def __init__(self, outbox, session_date: str, *, transport=None, heartbeat=None):
         self.outbox = outbox
         self.session_date = session_date
-        self.transport = transport if transport is not None else EngineTransport.from_environment()
+        if transport is not None:
+            self.transport = transport
+        else:
+            try:
+                self.transport = EngineTransport.from_environment()
+            except (ValueError, TypeError):
+                # Token not configured — run session without D1 push.
+                # Events stay durable in local SQLite outbox for later delivery.
+                print("[live-publisher] CF_ENGINE_INGEST_TOKEN not set — D1 push disabled, local outbox only", flush=True)
+                self.transport = None
         self._stop = threading.Event()
         self._pending = threading.Event()
         self._thread = None
@@ -50,7 +59,7 @@ class LivePublisher:
                     last_push=self._last_push_time, heartbeat_errors=self._heartbeat_errors)
 
     def _do_heartbeat(self, *, force=False):
-        if self.heartbeat is None or not force and time.monotonic() < self._next_heartbeat:
+        if self.transport is None or self.heartbeat is None or not force and time.monotonic() < self._next_heartbeat:
             return
         self._next_heartbeat = time.monotonic() + 30
         try:
@@ -59,6 +68,8 @@ class LivePublisher:
             self._heartbeat_errors += 1
 
     def _do_push(self):
+        if self.transport is None:
+            return 0
         try:
             count = self.outbox.deliver(self.transport)
             self._push_count += count
