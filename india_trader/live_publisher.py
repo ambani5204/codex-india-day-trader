@@ -15,16 +15,11 @@ class LivePublisher:
     def __init__(self, outbox, session_date: str, *, transport=None, heartbeat=None):
         self.outbox = outbox
         self.session_date = session_date
-        if transport is not None:
-            self.transport = transport
-        else:
-            try:
-                self.transport = EngineTransport.from_environment()
-            except (ValueError, TypeError):
-                # Token not configured — run session without D1 push.
-                # Events stay durable in local SQLite outbox for later delivery.
-                print("[live-publisher] CF_ENGINE_INGEST_TOKEN not set — D1 push disabled, local outbox only", flush=True)
-                self.transport = None
+        # Fail closed. D1 is the sole paper-trade authority, so a session that
+        # cannot reach it would trade with no durable record and no monitor
+        # feed. Refusing here surfaces a missing credential at startup instead
+        # of producing a silent, unrecorded session.
+        self.transport = transport if transport is not None else EngineTransport.from_environment()
         self._stop = threading.Event()
         self._pending = threading.Event()
         self._thread = None

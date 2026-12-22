@@ -372,11 +372,19 @@ class SessionRunner:
         phase = ("STOPPED" if self._session_status != "RUNNING" else
                  "DATA_UNAVAILABLE" if not health["data_healthy"] else
                  "WARMING_UP" if health["warming_up"] else "SCANNING")
+        # The ingest contract accepts last_candle_at with exactly NIFTY and
+        # SENSEX (D1 holds one column for each). MARKETS also carries BANKNIFTY
+        # since CHG-0169, and passing health_snapshot's map straight through
+        # added a third key, so every heartbeat was rejected as
+        # INVALID_CANDLE_TIMES and the error was swallowed into a counter.
+        # BANKNIFTY still trades; it simply has no column to report into.
+        candles = health["last_candle_at"] or {}
         return {"schema_version": 1, "paper_only": True,
                 "engine_instance_id": self.engine_instance_id, "session_id": str(self.session_id),
                 "session_date": now.date().isoformat(), "observed_at": now.isoformat(),
                 "status": self._session_status, "phase": phase,
-                "last_candle_at": health["last_candle_at"], "data_healthy": health["data_healthy"]}
+                "last_candle_at": {m: candles.get(m) for m in ("NIFTY", "SENSEX")},
+                "data_healthy": health["data_healthy"]}
 
     def _install_engine_audit(self):
         """Connect audit sinks without allowing notification failures to abort exits."""
