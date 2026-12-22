@@ -2,7 +2,16 @@
 import math,json
 from pathlib import Path
 from deploy.strategy_journal_archive import KINDS,PHASES,ROOT,phase,complete_bytes
-SUITE=("S1_orb","S2_supertrend_sma","S3_utbot_macd","S4_buffer_breakout","S5_sma_rsi","S6_equity_rsima_scanner","S7_reversal_v1","S8_ema9_ema15_v2","S9_three_candle_v2")
+# Derived from the live roster, never restated. This list used to be typed out
+# here and stopped at S9, so S10/S11/S12 were invisible to coverage: observe()
+# returns None for anything outside SUITE, so they never reached the monitor's
+# strategy list however many trades they took. Reading the roster that actually
+# runs keeps the two from drifting again.
+try:
+    from india_trader.strategies.suite_live_sidecar import RISK as _LIVE_ROSTER
+    SUITE=tuple(sorted(_LIVE_ROSTER, key=lambda s:(int(s.split("_")[0][1:]), s)))
+except Exception:  # keep coverage working if the engine package is unavailable
+    SUITE=("S1_orb","S2_supertrend_sma","S3_utbot_macd","S4_buffer_breakout","S5_sma_rsi","S6_equity_rsima_scanner","S7_reversal_v1","S8_ema9_ema15_v2","S9_three_candle_v2","S10_st1_approx","S11_nifty_1000_reversal","S12_st1_v2")
 ROSTER={s:"suite" for s in SUITE}
 ROSTER.update({"S8_ema9_ema15_v2":"ema915","S9_three_candle_v2":"three","EMA9_FIB_V2":"ema9fib"})
 MAIN=("EMA_8_21_CROSS","MEAN_REVERSION","OPENING_RANGE_BREAKOUT","OPENING_RANGE_FAKEOUT","OPENING_RANGE_TRAP")

@@ -1,5 +1,5 @@
 import unittest
-from deploy.journal_calibration import evaluate,apply_filter,FILTERS
+from deploy.journal_calibration import evaluate,apply_filter,FILTERS,STRATEGIES,MARKETS
 class Calibration(unittest.TestCase):
     def test_insufficient_and_holdout_isolation(self):
         days=["2026-12-01","2026-12-02","2026-12-03"]
@@ -10,6 +10,9 @@ class Calibration(unittest.TestCase):
         self.assertEqual(a["train_baseline"]["net_pnl"],-1)
         self.assertEqual(a["holdout_baseline"]["net_pnl"],99999)
         self.assertIsNone(a["selected"]);self.assertFalse(a["deployment_eligible"])
-        self.assertEqual(len(r["strategies"]),30)
+        # One row per strategy-market pair. Derived, not a literal: the roster
+        # grows (S10-S12 were added and this assertion silently pinned the old
+        # size), and the invariant being tested is the pairing, not the count.
+        self.assertEqual(len(r["strategies"]),len(STRATEGIES)*len(MARKETS))
     def test_missing_features_do_not_pass_filter(self):
         self.assertEqual(apply_filter([{"rr":None,"spread":.1}],FILTERS[1]),[])

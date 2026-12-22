@@ -550,7 +550,7 @@ const SMAP = {
   BUFFER_BREAKOUT:"S4 BUFFER", SMA_RSI:"S5 SMA+RSI",
   EQUITY_RSIMA_SCANNER:"S6 RSI-MA", REVERSAL_V1:"S7 REVERSAL",
   EMA9_EMA15_V2:"S8 EMA9/15", THREE_CANDLE_V2:"S9 3-CANDLE",
-  ST1_APPROX:"S10 ST1",
+  ST1_APPROX:"S10 ST1", NIFTY_1000_REVERSAL:"S11 REVERSAL", ST1_V2:"S12 ST1 V2",
   // Legacy names (before normalization / old journals)
   OPENING_RANGE_BREAKOUT:"S1 ORB", OPENING_RANGE_TRANSITION:"S1 ORB", OPENING_RANGE_TRAP:"S1 ORB",
   EMA_8_21_CROSS:"S8 EMA9/15", EMA9_EMA15:"S8 EMA9/15", EMA_9_15:"S8 EMA9/15",
@@ -560,7 +560,16 @@ const SMAP = {
   RSI_MA:"S6 RSI-MA", RSIMA:"S6 RSI-MA", REVERSAL:"S7 REVERSAL",
 };
 function stratShort(n){ const k=String(n||"").toUpperCase().replace(/^S\d+_/,"");
-  return SMAP[k] || SMAP[String(n||"").toUpperCase()] || String(n||"").replace(/_/g," ").slice(0,9); }
+  // No blind truncation: slicing to 9 characters turned an unmapped
+  // "S11_nifty_1000_reversal" into "S11 nifty", which read as a different
+  // strategy from its mapped siblings and looked like a duplicate row.
+  // Fall back to the bare code, which is always unambiguous.
+  if(SMAP[k]) return SMAP[k];
+  const whole=String(n||"").toUpperCase();
+  if(SMAP[whole]) return SMAP[whole];
+  const code=(whole.match(/^S\d+/)||[""])[0];
+  const rest=k.replace(/_/g," ").trim();
+  return code ? (rest.length<=12 ? (code+" "+rest).trim() : code) : (rest||"—"); }
 // compact option label for tight tables: "SENSEX 83000 PE" -> "83000 PE"
 // Underlying from a contract symbol: NFO:NIFTY_25600_2026-12-22_CE -> NIFTY
 function optUnder(s){
