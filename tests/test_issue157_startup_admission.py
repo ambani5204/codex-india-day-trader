@@ -15,17 +15,47 @@ class StartupAdmission(unittest.TestCase):
             with self.subTest(value=value), patch.dict("os.environ", {"ALGOBANI_CAPITAL_INR":value}):
                 with self.assertRaises(ValueError): paper_capital()
 
+    def _today_ist(self):
+        import datetime as dt
+        return dt.datetime.now(dt.timezone(dt.timedelta(hours=5,minutes=30))).strftime("%Y-%m-%d")
+
     def test_unfinished_or_unidentified_prior_sessions_block_start(self):
+        # A session dated today that is still RUNNING may belong to a live
+        # process, so a second session must never start alongside it.
+        with tempfile.TemporaryDirectory() as tmp:
+            with AlgobaniDB(Path(tmp)/"state.sqlite3") as db:
+                today=self._today_ist()
+                session=db.start_session(today,f"{today}T10:00:00+05:30",["S1"],"50000")
+                runner=SessionRunner();runner.db=db
+                with self.assertRaises(RuntimeError):runner._check_startup_admission()
+                db.end_session(session,f"{today}T11:00:00+05:30","COMPLETE")
+                runner._check_startup_admission()
+                for action in ("OPEN","CLOSE"):
+                    db.record_trade(session,action=action,ts=f"{today}T10:01:00+05:30",strategy="S1",market="NIFTY")
+                with self.assertRaises(RuntimeError):runner._check_startup_admission()
+
+    def test_prior_day_orphan_carrying_trades_still_blocks_start(self):
+        # The integrity rule that matters: once a prior session holds trade
+        # rows, reconciling it is a human decision. Retirement must not touch
+        # it, however stale the row is.
         with tempfile.TemporaryDirectory() as tmp:
             with AlgobaniDB(Path(tmp)/"state.sqlite3") as db:
                 session=db.start_session("2026-12-10","2026-12-10T10:00:00+05:30",["S1"],"50000")
+                db.record_trade(session,action="OPEN",ts="2026-12-10T10:01:00+05:30",strategy="S1",market="NIFTY")
                 runner=SessionRunner();runner.db=db
                 with self.assertRaises(RuntimeError):runner._check_startup_admission()
-                db.end_session(session,"2026-12-10T11:00:00+05:30","COMPLETE")
+                self.assertEqual(db.startup_blockers()[0]["status"],"RUNNING")
+
+    def test_prior_day_orphan_without_trades_is_retired(self):
+        # A hard kill leaves a RUNNING row with nothing in it. That must not
+        # wedge every later session, so it is retired as STOPPED and startup
+        # proceeds without anyone editing the database by hand.
+        with tempfile.TemporaryDirectory() as tmp:
+            with AlgobaniDB(Path(tmp)/"state.sqlite3") as db:
+                db.start_session("2026-12-10","2026-12-10T10:00:00+05:30",["S1"],"50000")
+                runner=SessionRunner();runner.db=db
                 runner._check_startup_admission()
-                for action in ("OPEN","CLOSE"):
-                    db.record_trade(session,action=action,ts="2026-12-10T10:01:00+05:30",strategy="S1",market="NIFTY")
-                with self.assertRaises(RuntimeError):runner._check_startup_admission()
+                self.assertEqual(db.startup_blockers(),[])
 
     def test_balanced_identified_completed_session_is_not_a_blocker(self):
         with tempfile.TemporaryDirectory() as tmp:

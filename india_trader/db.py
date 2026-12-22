@@ -215,7 +215,12 @@ class AlgobaniDB:
         owners = {}
         for session in self._conn().execute("SELECT id,date,status FROM sessions ORDER BY id"):
             reason = None
-            if session["status"] != "COMPLETE":
+            # A session blocks startup only while it is still in a non-terminal
+            # state. STOPPED is terminal: the session crashed or was killed and
+            # will never resume, so it must not wedge every later session.
+            # Trade-identity evidence below is still checked for both terminal
+            # states, so this relaxes liveness only, never integrity.
+            if session["status"] not in ("COMPLETE", "STOPPED"):
                 reason = "UNFINISHED_SESSION"
             else:
                 identities = {"OPEN": set(), "CLOSE": set()}

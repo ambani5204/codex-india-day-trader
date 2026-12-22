@@ -221,16 +221,33 @@ class SessionRunner:
         blockers = self.db.startup_blockers()
         if not blockers:
             return
-        # Auto-heal: mark orphaned/crashed sessions as STOPPED so new session can start
+        # A hard kill (taskkill /f, power loss) leaves the session row RUNNING
+        # forever, which wedges every later session until someone edits the
+        # database by hand. Retire such a row automatically, but only when it
+        # is genuinely an orphan with nothing to reconcile:
+        #   * dated before today  - a row dated today may belong to a process
+        #     that is still live, and two concurrent sessions must never run;
+        #   * carrying no trades  - the moment a prior session holds trade rows,
+        #     reconciliation is a human decision and startup stays blocked.
+        # Integrity is untouched: every identity check in startup_blockers()
+        # still runs, and a session with trades still blocks exactly as before.
         import logging
         log = logging.getLogger("session-runner")
+        today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
         healed = False
         for b in blockers:
-            if b["reason"] == "UNFINISHED_SESSION":
-                now_str = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%H:%M:%S")
-                self.db.end_session(b["session_id"], now_str, status="STOPPED")
-                log.warning("Auto-healed orphan session %s (date=%s) → STOPPED", b["session_id"], b["date"])
-                healed = True
+            sid, date = b.get("session_id"), b.get("date")
+            if b.get("reason") != "UNFINISHED_SESSION" or sid is None or not date or date >= today:
+                continue
+            try:
+                if self.db.get_trades(sid):
+                    continue  # has trades: a person must reconcile this one
+            except Exception:
+                continue  # cannot prove it is clean, so leave it blocking
+            now_str = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%H:%M:%S")
+            self.db.end_session(sid, now_str, status="STOPPED")
+            log.warning("Retired orphan session %s (date=%s, no trades) → STOPPED", sid, date)
+            healed = True
         if healed:
             blockers = self.db.startup_blockers()
         if blockers:
