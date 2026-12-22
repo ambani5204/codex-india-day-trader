@@ -82,6 +82,30 @@ class EngineHeartbeatTests(unittest.TestCase):
         runner._session_status='RECOVERY_REQUIRED'
         self.assertEqual(runner._heartbeat()['phase'],'STOPPED')
 
+    def test_heartbeat_candle_times_match_the_ingest_contract(self):
+        # The Worker rejects last_candle_at unless it holds exactly NIFTY and
+        # SENSEX. Adding BANKNIFTY to MARKETS (CHG-0169) added a third key and
+        # silently killed every heartbeat for four sessions, because the
+        # rejection is swallowed into a counter. Pin the shape so a fourth
+        # market cannot do it again.
+        runner = SessionRunner()
+        runner.hub = Mock()
+        runner.session_id = 9
+        runner._session_status = "RUNNING"
+        runner.hub.health_snapshot.return_value = {
+            "data_healthy": True, "warming_up": False,
+            "last_candle_at": {"NIFTY": "2026-12-22T09:30:00+05:30",
+                               "SENSEX": "2026-12-22T09:30:00+05:30",
+                               "BANKNIFTY": "2026-12-22T09:30:00+05:30"}}
+        candles = runner._heartbeat()["last_candle_at"]
+        self.assertEqual(set(candles), {"NIFTY", "SENSEX"})
+        self.assertEqual(candles["NIFTY"], "2026-12-22T09:30:00+05:30")
+        # A market the hub never reported becomes an explicit null, not a
+        # missing key: the contract requires both to be present.
+        runner.hub.health_snapshot.return_value = {
+            "data_healthy": True, "warming_up": False, "last_candle_at": {"NIFTY": None}}
+        self.assertEqual(runner._heartbeat()["last_candle_at"], {"NIFTY": None, "SENSEX": None})
+
     def test_transport_heartbeat_is_authenticated_separate_from_trades(self):
         response=Mock();response.__enter__=Mock(return_value=response);response.__exit__=Mock(return_value=False)
         response.status=200;response.read.return_value=b'{"ok":true,"persisted":true}'

@@ -24,9 +24,12 @@ function app(){
   rangeDates:()=>['2026-12-10','2026-12-10'],rangeText:()=> 'Synthetic range',
   money:n=>n===null?'—':String(n),cls:n=>n<0?'neg':'flat',stratShort:n=>n,fmtDayShort:n=>n,compactSym:n=>n,
   _openPos:[],_showTV:()=>{},_cell:()=>'',lotLabel:()=>'',prem:n=>String(n),effectiveSessionStatus:()=> 'RUNNING',updateXlsBtn:()=>{},document:{getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element},
+  // Charts are SVG presentation over the same projected days the tables use;
+  // the amount assertions below cover the numbers, so the renderer is stubbed.
+  Chart:{equity(){},daily(){},strategies(){}},
   XLSX:{utils:{book_new:()=>({sheets:[]}),aoa_to_sheet:rows=>({rows,'!ref':'A1:T20'}),book_append_sheet:(wb,sheet,name)=>wb.sheets.push({name,...sheet})}}};
  vm.createContext(ctx);
- for(const name of ['istTime','allDays','todayReport','computeKPIs','lotsNum','rangeTradeRows','unresolvedRows','rangeCoverage','buildWorkbook','renderStrat','renderKPIs','renderRangeTrades','updateSummary','todayTradeRows','openPosDetail','appendTradeTimeline'])vm.runInContext(extract(name),ctx);
+ for(const name of ['istTime','allDays','todayReport','computeKPIs','lotsNum','rangeTradeRows','unresolvedRows','rangeCoverage','buildWorkbook','renderStrat','renderKPIs','renderRangeTrades','updateSummary','todayTradeRows','openPosDetail','_esc','_tlTime','_stopRejected','_stopWhy','_renderStops','_renderEvents','appendTradeTimeline'])vm.runInContext(extract(name),ctx);
  vm.runInContext(html.match(/^const TRADE_COLUMNS=.*$/m)[0],ctx);
  return {ctx,e:id=>ctx.document.getElementById(id)};
 }

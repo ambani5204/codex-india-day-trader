@@ -12,4 +12,4 @@ class RangeSingleExport(unittest.TestCase):
         self.assertIn('RECOVERY_REQUIRED',src)
         self.assertIn('if(ds>todayIST())return;',src)
         self.assertIn('CapacitorHttp',src)
-        self.assertIn('const available=_seg==="today"?current:daysInRange().length>0;',src)
+        self.assertIn('let available=_seg==="today"?current:daysInRange().length>0;',src)

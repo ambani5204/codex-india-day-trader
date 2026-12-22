@@ -236,7 +236,14 @@ class PaperExecutionEngine:
             sl_lvl = entry * (1.0 - risk.sl_percent / 100.0)
             tp_lvl = entry * (1.0 + risk.tp_percent / 100.0)
         else:
-            sl_lvl = entry - risk.sl_points
+            # Premium can never trade below zero, so a points stop wider than the
+            # premium itself (e.g. S11 index-stop strategies: 200pt stop on a 97.9
+            # premium) would yield a negative level. That is rejected by
+            # prepare_native(positive=True), which aborts persistence and trips
+            # persistence_unsafe, blocking every later signal in the session.
+            # Clamp to a small positive floor: economically 'no premium stop',
+            # leaving the detector's index stop to do the real work.
+            sl_lvl = max(entry - risk.sl_points, 0.05)
             tp_lvl = entry + risk.tp_points
         trade_id = uuid.uuid4().hex[:12]
         pos = Position(event.strategy, underlying, event.side, q.symbol, q.exchange, entry,

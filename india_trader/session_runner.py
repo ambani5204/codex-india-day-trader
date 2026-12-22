@@ -218,7 +218,39 @@ class SessionRunner:
             self._shutdown(now)
 
     def _check_startup_admission(self):
-        if self.db.startup_blockers():
+        blockers = self.db.startup_blockers()
+        if not blockers:
+            return
+        # A hard kill (taskkill /f, power loss) leaves the session row RUNNING
+        # forever, which wedges every later session until someone edits the
+        # database by hand. Retire such a row automatically, but only when it
+        # is genuinely an orphan with nothing to reconcile:
+        #   * dated before today  - a row dated today may belong to a process
+        #     that is still live, and two concurrent sessions must never run;
+        #   * carrying no trades  - the moment a prior session holds trade rows,
+        #     reconciliation is a human decision and startup stays blocked.
+        # Integrity is untouched: every identity check in startup_blockers()
+        # still runs, and a session with trades still blocks exactly as before.
+        import logging
+        log = logging.getLogger("session-runner")
+        today = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+        healed = False
+        for b in blockers:
+            sid, date = b.get("session_id"), b.get("date")
+            if b.get("reason") != "UNFINISHED_SESSION" or sid is None or not date or date >= today:
+                continue
+            try:
+                if self.db.get_trades(sid):
+                    continue  # has trades: a person must reconcile this one
+            except Exception:
+                continue  # cannot prove it is clean, so leave it blocking
+            now_str = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%H:%M:%S")
+            self.db.end_session(sid, now_str, status="STOPPED")
+            log.warning("Retired orphan session %s (date=%s, no trades) → STOPPED", sid, date)
+            healed = True
+        if healed:
+            blockers = self.db.startup_blockers()
+        if blockers:
             raise RuntimeError("RECONCILIATION_REQUIRED: prior sessions block paper startup")
 
     def _check_original_source_admission(self):
@@ -340,11 +372,19 @@ class SessionRunner:
         phase = ("STOPPED" if self._session_status != "RUNNING" else
                  "DATA_UNAVAILABLE" if not health["data_healthy"] else
                  "WARMING_UP" if health["warming_up"] else "SCANNING")
+        # The ingest contract accepts last_candle_at with exactly NIFTY and
+        # SENSEX (D1 holds one column for each). MARKETS also carries BANKNIFTY
+        # since CHG-0169, and passing health_snapshot's map straight through
+        # added a third key, so every heartbeat was rejected as
+        # INVALID_CANDLE_TIMES and the error was swallowed into a counter.
+        # BANKNIFTY still trades; it simply has no column to report into.
+        candles = health["last_candle_at"] or {}
         return {"schema_version": 1, "paper_only": True,
                 "engine_instance_id": self.engine_instance_id, "session_id": str(self.session_id),
                 "session_date": now.date().isoformat(), "observed_at": now.isoformat(),
                 "status": self._session_status, "phase": phase,
-                "last_candle_at": health["last_candle_at"], "data_healthy": health["data_healthy"]}
+                "last_candle_at": {m: candles.get(m) for m in ("NIFTY", "SENSEX")},
+                "data_healthy": health["data_healthy"]}
 
     def _install_engine_audit(self):
         """Connect audit sinks without allowing notification failures to abort exits."""
