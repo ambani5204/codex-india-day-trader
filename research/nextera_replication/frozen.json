@@ -1,0 +1,124 @@
+{
+ "version_A": {
+  "id": "R0024",
+  "src": "atm",
+  "trig": "cond",
+  "p": [
+   [
+    "p5",
+    ">",
+    6
+   ],
+   [
+    "rvol",
+    ">",
+    1.5
+   ],
+   [
+    "twap",
+    ">",
+    0
+   ],
+   [
+    "brk20",
+    ">",
+    0
+   ]
+  ],
+  "tf": 1,
+  "timing": "close",
+  "filters": [
+   "ema9_21@1"
+  ],
+  "contract": [
+   "prem",
+   175
+  ],
+  "exit": "X2"
+ },
+ "alternatives": [
+  {
+   "id": "R0205",
+   "src": "fut",
+   "trig": "dayhl",
+   "p": [],
+   "tf": 1,
+   "timing": "intrabar",
+   "filters": [
+    "open"
+   ],
+   "window": [
+    10,
+    225
+   ],
+   "cooldown": 5,
+   "contract": [
+    "itm",
+    1
+   ],
+   "exit": "X1"
+  },
+  {
+   "id": "R0010",
+   "src": "straddle",
+   "trig": "relvol",
+   "p": [
+    2
+   ],
+   "tf": 5,
+   "timing": "close",
+   "filters": [
+    "open"
+   ],
+   "window": [
+    10,
+    105
+   ],
+   "contract": [
+    "prem",
+    175
+   ],
+   "exit": "X1"
+  }
+ ],
+ "exits": {
+  "_format": "[tp_pct, tp_pts, sl_pct, sl_pts, trail_start_pts, trail_give_pts, time_min]",
+  "X1": [
+   0,
+   5,
+   0,
+   0,
+   0,
+   0,
+   15
+  ],
+  "X2": [
+   0,
+   10,
+   0,
+   0,
+   8,
+   4,
+   15
+  ],
+  "X3": [
+   0.1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   120
+  ],
+  "X4": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sha256": "2d3075fec00372b11d7817036357c39eab54e8017d67eca3d6ed601bfd43305e"
+}

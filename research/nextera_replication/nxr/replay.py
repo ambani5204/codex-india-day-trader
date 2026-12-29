@@ -50,7 +50,7 @@ def walk(E, opt, ri, ex, max_open, cool, max_day, same_block, w0, w1):
         if m < 64: oe[m] = x; ok[m] = j; oc[m] = cp; m += 1
         else:
             q = int(np.argmin(oe)); oe[q] = x; ok[q] = j; oc[q] = cp
-        out[n] = (s, k, j, cp, f, px, x, p, r); n += 1; cnt += 1; last = k
+        out[n, :] = np.array([float(s), float(k), float(j), float(cp), float(f), float(px), float(x), float(p), float(r)]); n += 1; cnt += 1; last = k
     return out[:n]
 
 
