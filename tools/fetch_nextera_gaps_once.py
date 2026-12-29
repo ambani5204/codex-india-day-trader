@@ -25,33 +25,26 @@ def hist(r, key, unit, n, a, b, step):
     return sorted(out)
 
 def main():
+    """Second pass: contracts still listed today (Dec-2026 future, 29 Dec and 5 Jan options)."""
+    import json, urllib.request
     tok = os.environ['JOURNAL_REPO_TOKEN']
     if call('/repos/' + DEST, tok).get('private') is not True: raise RuntimeError('destination not private')
-    r = UpstoxReader(); D = dt.date; H = ['ts', 'o', 'h', 'l', 'c', 'v', 'oi']
-    save(tok, 'nifty_1m_dec', hist(r, NF, 'minutes', 1, D(2026, 12, 14), D(2026, 12, 29), 20), H)
-    save(tok, 'vix_daily', hist(r, VX, 'days', 1, D(2021, 1, 1), D(2026, 12, 29), 360), H)
-    save(tok, 'vix_1m', hist(r, VX, 'minutes', 1, D(2022, 1, 1), D(2026, 12, 29), 27), H)
-    # options for sessions after the previous download
-    exps = get(r, '/v2/expired-instruments/expiries', {'instrument_key': NF}) or []
-    print('last expired', sorted(exps)[-3:], flush=True)
-    for e in ('2026-12-22', '2026-12-29'):
-        if e not in exps: print(e, 'not listed as expired yet', flush=True); continue
-        cs = get(r, '/v2/expired-instruments/option/contract', {'instrument_key': NF, 'expiry_date': e}) or []
+    r = UpstoxReader(); D = dt.date
+    raw = urllib.request.urlopen('https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz', timeout=60).read()
+    L = [x for x in json.loads(gzip.decompress(raw)) if x.get('segment') == 'NSE_FO' and x.get('name') == 'NIFTY']
+    day = lambda x: (dt.datetime(1970, 1, 1) + dt.timedelta(milliseconds=x['expiry'], hours=5.5)).date().isoformat()
+    print('expiries', sorted({day(x) for x in L})[:6], flush=True)
+    fut = sorted((day(x), x['instrument_key']) for x in L if x['instrument_type'] == 'FUT'); print(fut, flush=True)
+    rows = []
+    for e, k in fut[:2]:
+        h = hist(r, k, 'minutes', 1, D(2026, 11, 24), D(2026, 12, 29), 20); print('fut', e, len(h), flush=True); rows += [[x[0], e, *x[1:]] for x in h]
+    save(tok, 'nifty_fut_1m_dec26', sorted(rows), ['ts', 'expiry', 'o', 'h', 'l', 'c', 'v', 'oi'])
+    for e in ('2026-12-29', '2027-01-05'):
         rows = []
-        for c in cs:
-            if not 25000 <= float(c['strike_price']) <= 26100: continue
-            d = get(r, f"/v2/expired-instruments/historical-candle/{q(c['instrument_key'])}/1minute/{e}/2026-12-14") or {}
-            rows += [[x[0][:16], c['strike_price'], c['instrument_type'], *x[1:7]] for x in d.get('candles') or []]
+        for x in L:
+            if day(x) != e or x['instrument_type'] not in ('CE', 'PE') or not 24900 <= x['strike_price'] <= 26100: continue
+            rows += [[c[0], x['strike_price'], x['instrument_type'], *c[1:]] for c in hist(r, x['instrument_key'], 'minutes', 1, D(2026, 12, 14), D(2026, 12, 29), 20)]
         save(tok, f'opt_{e}', sorted(rows), ['ts', 'strike', 'type', 'o', 'h', 'l', 'c', 'v', 'oi'])
-    # monthly futures (volume -> VWAP hypotheses)
-    fut = []; prev = None
-    for e in sorted(x for x in exps if x >= '2024-10-01'):
-        try: cs = get(r, '/v2/expired-instruments/future/contract', {'instrument_key': NF, 'expiry_date': e}, tries=2) or []
-        except Exception: continue
-        for c in cs[:1]:
-            d = get(r, f"/v2/expired-instruments/historical-candle/{q(c['instrument_key'])}/1minute/{e}/{dt.date.fromisoformat(e) - dt.timedelta(days=34)}") or {}
-            fut += [[x[0][:16], e, *x[1:7]] for x in d.get('candles') or []]; print('fut', e, len(d.get('candles') or []), flush=True)
-    save(tok, 'nifty_fut_1m', sorted(fut), ['ts', 'expiry', 'o', 'h', 'l', 'c', 'v', 'oi'])
     print('ALL DONE', flush=True)
 
 if __name__ == '__main__': main()
