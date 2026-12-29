@@ -1,0 +1,4 @@
+date,kind,amount
+2030-01-06,opening,1000
+2030-01-07,charges,-50
+2030-01-07,closing,1080
