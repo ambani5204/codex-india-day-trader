@@ -65,11 +65,11 @@ RISK = {
     "S4_buffer_breakout":      RiskParams(30, 60, 4, 65, "NFO", trail_start=25, trail_step=15),
     "S5_sma_rsi":              RiskParams(30, 50, 4, 65, "NFO", trail_start=20, trail_step=18),
     "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO", trail_start=25, trail_step=20),
-    "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO", trail_start=20, trail_step=12),
+    "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO", trail_start=25, trail_step=15),
     # 17 Dec 2026: no trailing (5-yr replay NIFTY PF 1.04 -> 1.20; SENSEX unchanged).
     "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO"),
     "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO", trail_start=20, trail_step=12),
-    "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO", trail_start=15, trail_step=10),
+    "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO", trail_start=25, trail_step=15),
     # S11 exits on an INDEX stop emitted by the detector (or flat time); the wide
     # premium SL/TP here are a catastrophe guard only, matching the research.
     "S11_nifty_1000_reversal": RiskParams(200, 1000, 1, 65, "NFO"),

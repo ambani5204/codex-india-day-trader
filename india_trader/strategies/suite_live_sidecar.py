@@ -79,13 +79,13 @@ RISK = {
     "S6_equity_rsima_scanner": RiskParams(30, 50, 1, 65, "NFO",
                                           trail_start=25, trail_step=20),    # daily: widest trail
     "S7_reversal_v1":          RiskParams(30, 60, 3, 65, "NFO",
-                                          trail_start=20, trail_step=12),    # reversal: tighter trail
+                                          trail_start=25, trail_step=15),    # 29 Dec: 5-yr replay, small gain
     "S8_ema9_ema15_v2":        RiskParams(30, 60, 4, 65, "NFO",
                                           trail_start=20, trail_step=18),    # trend: wider step
     "S9_three_candle_v2":      RiskParams(30, 60, 2, 65, "NFO",
                                           trail_start=20, trail_step=12),    # setup: tighter trail
     "S10_st1_approx":          RiskParams(25, 50, 6, 65, "NFO",
-                                          trail_start=15, trail_step=10),    # 1-min scalper: tight trail
+                                          trail_start=25, trail_step=15),    # 29 Dec: 5-yr replay, small gain
     "S11_nifty_1000_reversal": RiskParams(200, 1000, 1, 65, "NFO"),   # index-stop exit in detector
     "S12_st1_v2":              RiskParams(45, 60, 1, 65, "NFO"),      # +60 / -45 premium, 1/day
 }
