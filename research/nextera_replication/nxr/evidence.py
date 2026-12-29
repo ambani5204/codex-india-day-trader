@@ -22,6 +22,10 @@ def main(cfg, paths):
     rec = dict(entries=len(L), closed=int(L.closed.sum()), no_exit=int((~L.closed).sum()), closed_gross=round(L[L.closed].gross.sum()), open_marked_1515=round(L[~L.closed].gross.sum()), gross=round(L.gross.sum()), est_costs=round(L.fee.sum()), net=round((L.gross - L.fee).sum()), over_40000=int((L.outlay > 40000).sum()), median_outlay=round(L.outlay.median()), peak_outlay=round(peak),
                owner_note='On 14 Dec the owner reported a broker loss of about Rs 19,000; no broker P&L file was available to reconcile the rest.', by_day=[[s, round(float(a - b))] for s, a, b in zip(d.index, d.gross, d.fee)])
     e14 = float(d.gross.get('2026-12-14', 0)); rec['gross_with_broker_14dec'] = round(L.gross.sum() - e14 - 19000); rec['net_with_broker_14dec'] = rec['gross_with_broker_14dec'] - rec['est_costs']
+    import os
+    fp = os.path.join(os.path.dirname(paths['events']), 'owner_facts.json'); own = json.load(open(fp)) if os.path.exists(fp) else {}; K = L[L.closed]; x14 = K.session == '2026-12-14'
+    rec.update(owner_says_open_buys_not_taken=own.get('buys_without_sell_taken') is False, closed_net=round((K.gross - K.fee).sum()), closed_net_broker_14dec=round((K.gross - K.fee)[~x14].sum() - 19000), closed_14dec=round((K.gross - K.fee)[x14].sum()), open_14dec_marked=round(L[~L.closed & (L.session == '2026-12-14')].gross.sum()),
+               closed_over_40000=int((K.outlay > 40000).sum()), closed_peak=round(max(K[(K.session == a.session) & (K.k0 <= a.k0) & (K.k1 >= a.k0)].outlay.sum() for a in K.itertuples())))
     u = o.drop_duplicates(['session', 'k']); disc = u[u.session.isin(cfg['sessions']['discovery'])]; rng = np.random.default_rng(cfg['seed']); tim = {}
     for m in (3, 5, 15):
         r = disc.k % m; cnt = r.value_counts().reindex(range(m), fill_value=0); chi = ((cnt - len(r) / m) ** 2 / (len(r) / m)).sum(); sim = [((np.bincount(rng.integers(0, m, len(r)), minlength=m) - len(r) / m) ** 2 / (len(r) / m)).sum() for _ in range(5000)]; tim[f'{m}m'] = dict(minutes_after_bar=[int(x) for x in cnt], p=round(float((np.array(sim) >= chi).mean()), 3))
