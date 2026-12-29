@@ -1,0 +1,26 @@
+name: One-time read-only gap fill for ST1 study (research)
+on:
+  push:
+    branches: [research/nextera-gap-fill]
+    paths:
+      - .github/workflows/nextera-gap-fill-once.yml
+      - tools/fetch_nextera_gaps_once.py
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      JOURNAL_REPO_TOKEN: ${{ secrets.JOURNAL_REPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch missing market data (read-only, no orders)
+        run: |
+          test -n "$UPSTOX_ACCESS_TOKEN"
+          test -n "$JOURNAL_REPO_TOKEN"
+          python -m tools.fetch_nextera_gaps_once
