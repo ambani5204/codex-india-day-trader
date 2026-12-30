@@ -204,16 +204,31 @@
       tradingDays:days.filter(d=>d.trades>0).length,winDays:knownDays.filter(d=>d.net_pnl>0).length,partial:!complete,
       pending:records.filter(r=>r.status!=='CLOSED').length,knownPnl:known.length};
   }
+  // One row per strategy. Records keep the name they were traded under; only the
+  // grouped views use the family, so the original name stays visible in exports.
+  const ROSTER={1:'S1_orb',2:'S2_supertrend_sma',3:'S3_utbot_macd',4:'S4_buffer_breakout',5:'S5_sma_rsi',6:'S6_equity_rsima_scanner',
+    7:'S7_reversal_v1',8:'S8_ema9_ema15_v2',9:'S9_three_candle_v2',10:'S10_st1_approx',11:'S11_nifty_1000_reversal',12:'S12_st1_v2'};
+  const OLD_NAMES={ORB:1,OPENING_RANGE_BREAKOUT:1,OPENING_RANGE_TRANSITION:1,OPENING_RANGE_TRAP:1,SUPERTREND_SMA:2,UTBOT_MACD:3,UT_BOT_MACD:3,
+    BUFFER_BREAKOUT:4,SMA_RSI:5,EQUITY_RSIMA_SCANNER:6,RSI_MA:6,RSIMA:6,REVERSAL_V1:7,REVERSAL:7,MEAN_REVERSION:7,
+    EMA9_EMA15_V2:8,EMA_8_21_CROSS:8,EMA9_EMA15:8,EMA_9_15:8,EMA9_EMA15_20DEG_85BODY:8,THREE_CANDLE_V2:9,THREE_CANDLE:9,THREE_CANDLE_TOP_DOWN_V2:9,
+    ST1_APPROX:10,NIFTY_1000_REVERSAL:11,ST1_V2:12};
+  function family(value){
+    const name=text(value).trim();if(!name)return 'UNATTRIBUTED';
+    const n=name.match(/^S(\d+)(?:_|$)/i),old=name.toUpperCase();
+    return n&&ROSTER[+n[1]]||(Object.hasOwn(OLD_NAMES,old)?ROSTER[OLD_NAMES[old]]:name);
+  }
   function strategyStats(input){
     // Recorded evidence is separate from qualification. Reconcile source views
     // before counting it, and never infer money from an unknown value.
     const recorded=new Map(),recordedDays=selectDays(input);
     const recordedAmbiguous=recordedDays.some(d=>d._aggregate_ambiguous);
     for(const d of recordedDays)for(const r of d.records){
-      const name=r.strategy||'UNATTRIBUTED';
-      const g=recorded.get(name)||{net:[],gross:[],charges:[],wins:0,losses:0,trailing:0};
+      const name=family(r.strategy),source=text(r.strategy)||'UNATTRIBUTED';
+      const g=recorded.get(name)||{net:[],gross:[],charges:[],wins:0,losses:0,trailing:0,sources:new Map()};
+      const part=g.sources.get(source)||{name:source,trades:0,net:[]};g.sources.set(source,part);
+      if(r.status==='CLOSED')part.trades++;
       if(r.status==='CLOSED'&&r.identity_status!=='CONFLICT'){
-        if(number(r.net_pnl)!==null){g.net.push(r.net_pnl);if(r.net_pnl>0)g.wins++;if(r.net_pnl<0)g.losses++;}
+        if(number(r.net_pnl)!==null){g.net.push(r.net_pnl);part.net.push(r.net_pnl);if(r.net_pnl>0)g.wins++;if(r.net_pnl<0)g.losses++;}
         if(number(r.gross_pnl)!==null)g.gross.push(r.gross_pnl);
         if(number(r.charges)!==null)g.charges.push(r.charges);
         if(r.exit_reason==='TRAIL')g.trailing++;
@@ -222,10 +237,10 @@
     }
     const groups=new Map(),ambiguous=input.map(project).some(d=>d._aggregate_ambiguous);
     for(const d of input.map(project)){
-      for(const r of d.records){const name=r.strategy||'UNATTRIBUTED';const g=groups.get(name)||{name,trades:0,pending:0,wins:0,losses:0,known:0,pnl:null,gp:0,gl:0,partial:false};
+      for(const r of d.records){const name=family(r.strategy);const g=groups.get(name)||{name,trades:0,pending:0,wins:0,losses:0,known:0,pnl:null,gp:0,gl:0,partial:false};
         if(r.status==='CLOSED'){g.trades++;if(number(r.net_pnl)!==null&&(r.legacy||r.realized_pnl_eligible===true)){g.known++;g.pnl=(g.pnl??0)+r.net_pnl;if(r.net_pnl>0){g.wins++;g.gp+=r.net_pnl;}if(r.net_pnl<0){g.losses++;g.gl-=r.net_pnl;}}else g.partial=true;}
         else {g.pending++;g.partial=true;}groups.set(name,g);}
-      if(!d.records.length)for(const s of (d.strategies||[])){const name=s.name||'UNATTRIBUTED';const g=groups.get(name)||{name,trades:0,pending:0,wins:0,losses:0,known:0,pnl:null,gp:0,gl:0,partial:true};
+      if(!d.records.length)for(const s of (d.strategies||[])){const name=family(s.name);const g=groups.get(name)||{name,trades:0,pending:0,wins:0,losses:0,known:0,pnl:null,gp:0,gl:0,partial:true};
         g.trades+=count(s.trades)??0;if(number(s.pnl)!==null)g.pnl=(g.pnl??0)+s.pnl;groups.set(name,g);}
     }
     return [...groups.values()].map(g=>{
@@ -233,7 +248,8 @@
       return {...g,pnl:ambiguous?null:g.pnl,partial:ambiguous||g.partial,winRate:ambiguous?'—':!g.partial&&g.trades?Math.round(100*g.wins/g.trades)+'%':'—',
         recordedPnl:recordedAmbiguous?null:sum(r?.net||[]),recordedGross:recordedAmbiguous?null:sum(r?.gross||[]),recordedCharges:recordedAmbiguous?null:sum(r?.charges||[]),
         recordedKnown:recordedAmbiguous?null:r?.net.length||0,recordedWins:known?r.wins:null,recordedLosses:known?r.losses:null,
-        recordedWinRate:known?Math.round(100*r.wins/r.net.length)+'%':'—',trailingTrades:recordedAmbiguous?null:r?.trailing||0};
+        recordedWinRate:known?Math.round(100*r.wins/r.net.length)+'%':'—',trailingTrades:recordedAmbiguous?null:r?.trailing||0,
+        sources:[...(r?.sources.values()||[])].map(x=>({name:x.name,trades:x.trades,recordedPnl:recordedAmbiguous?null:sum(x.net)}))};
     }).sort((a,b)=>(b.pnl??-Infinity)-(a.pnl??-Infinity));
   }
   function notice(input){
@@ -244,5 +260,5 @@
     'Trade ID','Session ID','Engine instance','Identity status','P&L eligible','Record sources','Stop updates','Event timeline','Conflicting records','Gross P&L','Charges'];
   function exportRow(date,r,lots){return [date,r.entry_at||'',r.exit_at||'',r.strategy||'UNATTRIBUTED',r.symbol||'',number(r.entry_price)??'',number(r.exit_price)??'',
     number(r.quantity)??'',lots?lots(r.symbol,r.quantity):'',r.exit_reason||(r.status!=='CLOSED'?'NO_VERIFIED_EXIT':''),r.status,number(r.net_pnl)??'',r.trade_id||'',text(r.session_id),text(r.engine_instance_id),r.identity_status||'MISSING',r.realized_pnl_eligible===true?'YES':'NO',JSON.stringify(r.source_record_ids||[]),JSON.stringify(r.stop_updates||[]),JSON.stringify(r.event_timeline||[]),JSON.stringify(r.conflicting_records||[]),number(r.gross_pnl)??'',number(r.charges)??''];}
-  return {number,money,escape,project,selectDays,metrics,strategyStats,notice,columns,exportRow};
+  return {number,money,escape,project,selectDays,metrics,strategyStats,family,notice,columns,exportRow};
 });

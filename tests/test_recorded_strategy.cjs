@@ -38,3 +38,18 @@ test('provided gross and charges do not require known net or imply qualification
  const s=stats([row('a',null,{gross_pnl:5,charges:0,exit_reason:'TRAIL'})]);
  assert.equal(s.recordedPnl,null);assert.equal(s.recordedGross,5);assert.equal(s.recordedCharges,0);assert.equal(s.trailingTrades,1);assert.equal(s.pnl,null);
 });
+test('old and new names of one strategy become one row and the total does not change',()=>{
+ const rows=[row('a',10,{strategy:'S1_orb'}),row('b',-4,{strategy:'OPENING_RANGE_BREAKOUT'}),row('c',-3,{strategy:'OPENING_RANGE_TRAP'}),
+  row('d',5,{strategy:'S7_reversal_v1'}),row('e',2,{strategy:'MEAN_REVERSION'}),row('f',-1,{strategy:'EMA_8_21_CROSS'}),row('g',7,{strategy:'S8_ema9_ema15_v2'}),
+  row('h',1,{strategy:'S11_nifty_1000_reversal'}),row('i',1,{strategy:'S10_st1_approx'})];
+ const all=report.strategyStats([day(rows)]),by=Object.fromEntries(all.map(s=>[s.name,s]));
+ assert.deepEqual(Object.keys(by).sort(),['S10_st1_approx','S11_nifty_1000_reversal','S1_orb','S7_reversal_v1','S8_ema9_ema15_v2']);
+ assert.equal(by.S1_orb.recordedPnl,3);assert.equal(by.S1_orb.trades,3);assert.equal(by.S1_orb.recordedWinRate,'33%');
+ assert.deepEqual(by.S1_orb.sources.map(s=>[s.name,s.trades,s.recordedPnl]),[['S1_orb',1,10],['OPENING_RANGE_BREAKOUT',1,-4],['OPENING_RANGE_TRAP',1,-3]]);
+ assert.equal(all.reduce((n,s)=>n+s.recordedPnl,0),18);assert.equal(all.reduce((n,s)=>n+s.trades,0),9);
+ assert.equal(report.exportRow('2026-12-10',rows[1])[3],'OPENING_RANGE_BREAKOUT');
+});
+test('unknown strategies keep their own row',()=>{
+ for(const n of ['BRAND_NEW','S99_new','constructor'])assert.equal(report.family(n),n);
+ assert.equal(report.family(null),'UNATTRIBUTED');
+});
