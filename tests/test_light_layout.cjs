@@ -1,0 +1,7 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const W=path.resolve(__dirname,'../mobile/www'),read=f=>fs.readFileSync(path.join(W,f),'utf8'),js=read('light.js'),html=read('index.html');
+test('the light layout is display only',()=>{for(const bad of [/\bfetch\(/,/XMLHttpRequest/,/fetchFeed/,/WebSocket/,/\/exit\//,/\/control/,/killBtn/])assert.doesNotMatch(js,bad);assert.equal((js.match(/loadData\(/g)||[]).length,1);});
+test('it ships no sample prices or results',()=>{assert.doesNotMatch(js,/\d{4,6}[_ ](CE|PE)/);assert.doesNotMatch(js,/(ltp|bid|net_pnl|entry_price)\s*[:=]\s*-?\d/);assert.doesNotMatch(js,/₹\d/);});
+test('the classic layout stays and one saved setting chooses',()=>{assert.ok(html.includes('<div class="phone">'));assert.ok(js.includes("LS.get(KEY, 'light') !== 'classic'"));assert.ok(html.indexOf('loadData();\r\n</script>')>0||html.indexOf('loadData();\n</script>')>0);assert.ok(html.lastIndexOf('light.js')>html.lastIndexOf('showSeg("today")'));});
+test('both files are packed in the APK',()=>{const p=fs.readFileSync(path.resolve(__dirname,'../deploy/prepare_monitor_apk.py'),'utf8');assert.ok(p.includes('"light.css"')&&p.includes('"light.js"'));});
+test('every rule is limited to the light layout',()=>{const css=read('light.css').replace(/\/\*[\s\S]*?\*\//g,'');for(const m of css.matchAll(/(?:^|[}\n])\s*([^@{}\n][^{}]*)\{/g))for(const s of m[1].split(','))assert.match(s.trim(),/^(html\.light|#light|\.l-|\.(gain|loss|late|soft)$)/,s);});

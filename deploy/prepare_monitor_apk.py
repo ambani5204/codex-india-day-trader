@@ -10,7 +10,7 @@ import zipfile
 PACKAGE = "com.algobani.monitor"
 VERSION_NAME = "2026.12.11.192"
 VERSION_CODE = 2026121103
-ASSETS = ("index.html", "trade-report.js", "vendor/xlsx.full.min.js")
+ASSETS = ("index.html", "trade-report.js", "light.css", "light.js", "vendor/xlsx.full.min.js")
 
 
 def prepare(android: Path) -> None:

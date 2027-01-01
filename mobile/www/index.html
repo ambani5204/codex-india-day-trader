@@ -344,6 +344,7 @@
   #tradesBody td:first-child{font-size:11px}.status-pill{max-width:48%;font-size:9px}
   @media(max-width:360px){.tbl td,.tbl th{padding:7px 5px}.sum-main .val{font-size:26px}.brand-text b{font-size:13px}}
 </style>
+<link rel="stylesheet" href="light.css">
 </head>
 <body>
 <div class="phone">
@@ -1597,11 +1598,13 @@ function showSegRefresh(){
   if(_seg==="today"){ renderToday(); updateSummary(); }
   else renderPerf();
   renderSessionStatus();
+  if(typeof LightUI!=="undefined")LightUI.render();
 }
 
 // init
 showSeg("today");
 loadData();
 </script>
+<script src="light.js"></script>
 </body>
 </html>
