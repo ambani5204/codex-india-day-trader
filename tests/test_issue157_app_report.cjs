@@ -29,7 +29,7 @@ function app(){
   Chart:{equity(){},daily(){},strategies(){}},
   XLSX:{utils:{book_new:()=>({sheets:[]}),aoa_to_sheet:rows=>({rows,'!ref':'A1:T20'}),book_append_sheet:(wb,sheet,name)=>wb.sheets.push({name,...sheet})}}};
  vm.createContext(ctx);
- for(const name of ['istTime','allDays','todayReport','computeKPIs','lotsNum','rangeTradeRows','unresolvedRows','rangeCoverage','buildWorkbook','renderStrat','renderKPIs','renderRangeTrades','updateSummary','todayTradeRows','openPosDetail','_esc','_tlTime','_stopRejected','_stopWhy','_renderStops','_renderEvents','appendTradeTimeline'])vm.runInContext(extract(name),ctx);
+ for(const name of ['allDays','todayReport','computeKPIs','lotsNum','rangeTradeRows','unresolvedRows','buildWorkbook'])vm.runInContext(extract(name),ctx);
  vm.runInContext(html.match(/^const TRADE_COLUMNS=.*$/m)[0],ctx);
  return {ctx,e:id=>ctx.document.getElementById(id)};
 }
@@ -85,10 +85,8 @@ test('partial known subtotal retains real losses and leaves distribution unknown
  const k=report.metrics([d]);assert.equal(k.net,-25);assert.equal(k.haveWL,false);assert.equal(k.maxDD,null);assert.match(report.notice([d]),/partial/i);
 });
 test('screen strategy table and workbook share amounts and uncertainty',()=>{
- const {ctx,e}=app();ctx.days=[p({date:'2026-12-10',trades:2,net_pnl:null,trades_detail:[row(-25),row(null)]})];
- ctx.renderStrat();ctx.renderKPIs();ctx.renderRangeTrades();ctx.updateSummary();
- assert.match(e('stratBody').innerHTML,/[−-].*25/);assert.match(e('stratNote').textContent,/partial|reconcil/i);
- assert.match(e('kpiNote').textContent,/partial|reconcil/i);assert.equal(e('sumPnl').textContent,report.money(-25));
+ const {ctx}=app();ctx.days=[p({date:'2026-12-10',trades:2,net_pnl:null,trades_detail:[row(-25),row(null)]})];
+ assert.equal(ctx.computeKPIs(ctx.days).net,-25);assert.equal(report.strategyStats(ctx.days)[0].recordedPnl,-25);assert.match(report.notice(ctx.days),/partial|reconcil/i);
  const result=ctx.buildWorkbook(),overview=result.wb.sheets[0].rows,detail=result.wb.sheets[1].rows;
  assert.equal(overview.find(r=>r[0]==='Recorded net P&L')[1],-25);
  assert.ok(overview.some(r=>r.some(x=>typeof x==='string'&&/reconcil/i.test(x))));
@@ -96,15 +94,14 @@ test('screen strategy table and workbook share amounts and uncertainty',()=>{
  assert.ok(detail[0].includes('Trade ID'));assert.doesNotMatch(JSON.stringify(overview),/Verified closed rows|Reconciled count/);
 });
 test('unknown screen and workbook amounts are blank, not zero',()=>{
- const {ctx,e}=app();ctx.days=[p({date:'2026-12-10',trades:1,net_pnl:null,trades_detail:[row(null)]})];
- ctx.renderStrat();ctx.renderKPIs();ctx.updateSummary();
- assert.equal(e('sumPnl').textContent,'—');assert.doesNotMatch(e('stratBody').innerHTML,/₹0/);
+ const {ctx}=app();ctx.days=[p({date:'2026-12-10',trades:1,net_pnl:null,trades_detail:[row(null)]})];
+ assert.equal(ctx.computeKPIs(ctx.days).net,null);assert.equal(report.strategyStats(ctx.days)[0].recordedPnl,null);
  assert.equal(ctx.buildWorkbook().wb.sheets[0].rows.find(r=>r[0]==='Recorded net P&L')[1],'');
 });
 test('unrecognized legacy status is recovery, not silently closed',()=>{
- const {ctx,e}=app();ctx.days=[p({date:'2026-12-10',trades:1,net_pnl:-8,trades_detail:[row(-8,'CONFLICT')]})];
- ctx.renderRangeTrades();assert.equal(ctx.rangeTradeRows().length,0);assert.equal(ctx.unresolvedRows().length,1);
- assert.ok(e('rangeTradesBody').children.length);assert.match(report.notice(ctx.days),/reconcil/i);
+ const {ctx}=app();ctx.days=[p({date:'2026-12-10',trades:1,net_pnl:-8,trades_detail:[row(-8,'CONFLICT')]})];
+ assert.equal(ctx.rangeTradeRows().length,0);assert.equal(ctx.unresolvedRows().length,1);
+ assert.match(report.notice(ctx.days),/reconcil/i);
 });
 test('compatible explicit close advances recovery for the same ID without stale positions',()=>{
  const {ctx}=app();ctx._hist={days:[canonical(1,[trade('a',null,{status:'RECOVERY_REQUIRED'})])]};
@@ -150,10 +147,6 @@ test('actual XLSX round trip preserves losses, unknown blanks, IDs and timelines
  assert.equal(overview.find(r=>r[0]==='Recorded net P&L')[1],-25);
  assert.equal(detail[1][11],-25);assert.equal(detail[2][11],'');assert.equal(detail[1][12],'loss');assert.equal(detail[1][13],'s');
  assert.match(detail[1][18],/new_sl/);assert.match(detail[1][19],/CLOSE/);
-});
-test('per-record recovery keeps manual exit disabled even if overall feed says running',()=>{
- const {ctx,e}=app();ctx._data={status:'RUNNING'};ctx._openPos=[{status:'RECOVERY_REQUIRED',identity_status:'CONFLICT',symbol:'TEST',strategy:'S1'}];
- ctx.openPosDetail(0);const row=e('tvBody').children.at(-1);assert.equal(row.children.at(-1).disabled,true);
 });
 test('known IDs in legacy detail extension still have one visible execution',()=>{
  const left=[...row(-15),'same','s','e',[],[]],right=[...left];
@@ -221,11 +214,11 @@ test('canonical report_day overrides legacy day zero including unknown-to-zero c
  const [u]=report.selectDays([canonical(1,[trade('morning',-25)]),canonical(2,[trade('unknown',null)],{day:{net_pnl:0},report_day:{net_pnl:null,recorded_net_pnl:0}})]);
  assert.equal(u.records.length,2);assert.equal(u.net_pnl,-25);assert.equal(u.partial,true);
 });
-test('today summary and today export use the same morning/afternoon union as range export',()=>{
- const {ctx,e}=app();ctx._seg='today';ctx._hist={days:[canonical(1,[trade('morning',-20)])]};
+test('today and the range export use the same morning/afternoon union as range export',()=>{
+ const {ctx}=app();ctx._seg='today';ctx._hist={days:[canonical(1,[trade('morning',-20)])]};
  ctx._data={session_date:'2026-12-10',...canonical(2,[trade('afternoon',-30)])};
- ctx.updateSummary();assert.equal(e('sumPnl').textContent,report.money(-50));assert.equal(ctx.todayTradeRows().length,2);
- assert.deepEqual(Array.from(ctx.todayTradeRows(),r=>r[12]).sort(),['afternoon','morning']);
+ ctx.days=ctx.allDays();assert.equal(ctx.computeKPIs([ctx.todayReport()]).net,-50);assert.equal(ctx.rangeTradeRows().length,2);
+ assert.deepEqual(Array.from(ctx.rangeTradeRows(),r=>r[12]).sort(),['afternoon','morning']);
 });
 
 test('aggregate-only legacy loss evidence remains separate when canonical detail arrives',()=>{
@@ -251,7 +244,7 @@ test('different source views with missing-ID recorded closes keep aggregate fina
   assert.equal(d.report_day.net_pnl,null);assert.equal(d.report_day.recorded_net_pnl,null);assert.equal(d.separate_reports.length,2);
   assert.deepEqual(d.separate_reports.map(r=>r.net_pnl).sort((a,b)=>a-b),[-17,-10]);assert.match(report.notice([d]),/ambig|overlap/i);
   assert.equal(report.metrics([d]).net,null);assert.equal(report.metrics([d]).haveWL,false);assert.equal(report.strategyStats([d])[0].pnl,null);
-  const {ctx,e}=app();ctx.days=[d];ctx.renderKPIs();ctx.updateSummary();assert.equal(e('sumPnl').textContent,'—');
+  const {ctx}=app();ctx.days=[d];assert.equal(ctx.computeKPIs(ctx.days).net,null);
   const overview=ctx.buildWorkbook().wb.sheets[0].rows;assert.equal(overview.find(r=>r[0]==='Recorded net P&L')[1],'');
  }
  assert.equal(JSON.stringify([db,journal]),before);
@@ -311,9 +304,8 @@ test('different equal-count legacy closed views are preserved separately without
  for(const snapshots of [[a,b],[b,a],[a,b,JSON.parse(JSON.stringify(b))]]){
   const [d]=report.selectDays(snapshots);assert.equal(d.partial,true);assert.equal(d.separate_reports.length,1);assert.match(report.notice([d]),/legacy|overlap/i);
   assert.deepEqual([d.net_pnl,...d.separate_reports.map(r=>r.net_pnl)].sort((x,y)=>x-y),[-30,-10]);
-  const {ctx,e}=app();ctx.days=[d];ctx.renderRangeTrades();const book=ctx.buildWorkbook();
+  const {ctx}=app();ctx.days=[d];const book=ctx.buildWorkbook();
   const exported=JSON.stringify(book.wb.sheets);assert.match(exported,/LEGACY_A/);assert.match(exported,/LEGACY_B/);
-  assert.match(e('rangeTradesNote').textContent,/Separate/);
  }
 });
 test('legacy primary follows source order rather than greatest count and replay stays idempotent',()=>{

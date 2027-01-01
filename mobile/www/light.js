@@ -1,12 +1,11 @@
-/* Light layout. Display only: it reads what the page has already loaded (_data, allDays, TradeReport) and never fetches,
-   sends an order or changes a record. The classic layout stays in index.html; one saved setting chooses between them. */
+/* The screens. Display only: they read what the page has already loaded (_data, allDays, TradeReport) and never fetch,
+   send an order or change a record. */
 const LightUI = (() => {
   'use strict';
-  const FRESH = 90;                 // seconds: the engine sends a price every 15 s and the app reads once a minute
-  const KEY = 'algobani.ui', T = TradeReport, E = T.escape, $ = id => document.getElementById(id);
-  const on = () => document.documentElement.classList.contains('light');
-  const state = { tab: 'home', index: 'All', strategy: '', reason: '', day: '', sort: 'net', shown: 40, dialog: null };
-  let root, dialog, body, from = null, painted = {};
+  const VERSION = '2027.1.1.194', FRESH = 90;                 // seconds: the engine sends a price every 15 s and the app reads once a minute
+  const T = TradeReport, E = T.escape, $ = id => document.getElementById(id);
+  const state = { tab: 'home', index: 'All', strategy: '', reason: '', day: '', sort: 'net', shown: 40, month: '', dialog: null };
+  let root, dialog, body, from = null, painted = {}, _openPos = [];
 
   // ---------- words and numbers ----------
   const signed = (n, dp = 2) => T.number(n) === null ? 'Not available' : (n < 0 ? '−' : n > 0 ? '+' : '') + rupee(Math.abs(n), dp);
@@ -102,9 +101,11 @@ const LightUI = (() => {
   function trades() {
     let R = inRange(); const f = state.strategy || state.reason || state.day;
     R = R.filter(r => (!state.strategy || code(r.strategy) === state.strategy) && (!state.reason || why(r.exit_reason) === state.reason) && (!state.day || r.date === state.day));
+    const noExit = daysInRange().flatMap(d => d.date === todayIST() && !session().check ? [] : T.project(d).records.filter(r => r.status !== 'CLOSED').map(r => ({ ...r, date: d.date }))).filter(r => state.index === 'All' || optUnder(r.symbol) === state.index);
     let h = controls(`<button class="l-chip ${f ? 'on' : ''}" data-open="filter" aria-haspopup="dialog">${f ? E([state.day && fmtDayShort(state.day), state.strategy, state.reason].filter(Boolean).join(', ')) : 'Filter'}${svg('down')}</button>${f ? '<button class="l-chip" data-go="clear">Clear</button>' : ''}`);
     h += `<div class="l-sec" style="margin-top:4px"><h2>${R.length} trade${R.length === 1 ? '' : 's'}</h2><span class="l-amt ${tone(total(R))}">${R.length ? signed(total(R)) : ''}</span></div>`;
     if (unknown(R)) h += `<p class="l-note late">${unknown(R)} of these have no recorded result and are not in the total.</p>`;
+    if (!f && noExit.length) h += `<details><summary class="late">${noExit.length} more without a confirmed exit, not in the total</summary><div class="l-card l-list">${noExit.map(r => `<div><span><span class="l-name">${E(contract(r.symbol))}</span><br><span class="l-meta">${E(fmtDayShort(r.date))}, ${E(code(r.strategy))}</span></span><span class="late">${r.conflicting_records?.length ? 'Records differ' : 'No exit'}</span></div>`).join('')}</div></details>`;
     if (!R.length) return h + '<div class="l-card l-empty">No trades here. Choose other dates or clear the filter.</div>';
     const byDay = group(R, r => r.date), part = group(R.slice(0, state.shown), r => r.date);
     for (const [d, list] of part) h += `<div class="l-day"><span>${E(fmtDay(d))}</span><span>${signed(total(byDay.find(x => x[0] === d)[1]))}</span></div><div class="l-card l-list">${list.map(r => row(r)).join('')}</div>`;
@@ -126,14 +127,28 @@ const LightUI = (() => {
     const net = total(R), best = [...D].sort((a, b) => b.net - a.net), W = 340, H = 120, lo = Math.min(...pts), hi = Math.max(...pts), X = i => 4 + i * (W - 8) / (pts.length - 1), Y = v => 6 + (H - 12) * (hi - v) / (hi - lo || 1), line = pts.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
     h += `<section class="l-card l-chart"><div class="l-two"><div><div class="l-meta">Net P&L</div><div class="l-amt ${tone(net)}" style="font-size:1.75rem;white-space:normal">${signed(net)}</div></div><div class="l-meta">${R.length} trades<br>${winRate(R)} won<br>${D.length} day${D.length === 1 ? '' : 's'}</div></div>`
       + (D.length > 1 ? `<svg class="c" viewBox="0 0 ${W} ${H}" role="img" aria-label="Running total from zero to ${E(signed(net))} over ${D.length} days"><path d="M4 ${Y(0).toFixed(1)}H${W - 4}" stroke="#abb8d4"/><path d="${line}L${X(pts.length - 1)} ${H}L4 ${H}Z" fill="#2455e9" opacity=".1"/><path d="${line}" fill="none" stroke="#2455e9" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="l-two l-meta"><span>${E(fmtDayShort(D[0].d))}</span><span>${E(fmtDayShort(D[D.length - 1].d))}</span></div>` : '<p class="l-note">A chart needs at least two days.</p>') + '</section>';
+    const W1 = R.filter(r => r.net_pnl > 0), L1 = R.filter(r => r.net_pnl < 0), gp = total(W1), gl = -total(L1), all = unknown(R) ? null : 1, m = T.metrics(daysInRange());
+    if (m.partial) h += '<p class="l-note late">Some days in these dates have missing or different records. Read Data coverage below.</p>';
+    h += '<div class="l-sec"><h2>Trades in numbers</h2></div>' + kv([['Average win', all && W1.length ? signed(gp / W1.length) : 'Not available', all && W1.length ? 'gain' : 'soft'], ['Average loss', all && L1.length ? signed(-gl / L1.length) : 'Not available', all && L1.length ? 'loss' : 'soft'], ['Won for each ₹1 lost', all && gl > 0 ? rupee(gp / gl) : 'Not available']]);
     const few = 'Too few days'; h += '<div class="l-sec"><h2>How steady is it?</h2></div>' + kv([['Biggest fall, day close', rupee(fall)], ['Best day, ' + fmtDayShort(best[0].d), signed(best[0].net), tone(best[0].net)], ['Without the best day', D.length > 1 ? signed(net - best[0].net) : few, D.length > 1 ? tone(net - best[0].net) : 'soft'], ['Without the best two days', D.length > 2 ? signed(net - best[0].net - best[1].net) : few, D.length > 2 ? tone(net - best[0].net - best[1].net) : 'soft'], ['Worst day, ' + fmtDayShort(best[best.length - 1].d), signed(best[best.length - 1].net), tone(best[best.length - 1].net)]]);
-    h += `<div class="l-sec"><h2>Each day</h2><span class="soft">${D.filter(x => x.net > 0).length} of ${D.length} made money</span></div><div class="l-card l-list">${[...D].reverse().map(x => `<button data-go="day" data-v="${x.d}"><span><span class="l-name">${E(fmtDay(x.d))}</span><br><span class="l-meta">${x.n} trades</span></span><span class="l-amt ${tone(x.net)}">${signed(x.net)}</span></button>`).join('')}</div>`;
+    h += calendar(D) + `<div class="l-sec"><h2>Each day</h2><span class="soft">${D.filter(x => x.net > 0).length} of ${D.length} made money</span></div><div class="l-card l-list">${[...D].reverse().map(x => `<button data-go="day" data-v="${x.d}"><span><span class="l-name">${E(fmtDay(x.d))}</span><br><span class="l-meta">${x.n} trades</span></span><span class="l-amt ${tone(x.net)}">${signed(x.net)}</span></button>`).join('')}</div>`;
     const c = T.notice(daysInRange()); return h + `<details><summary>Running total as a table</summary><div class="l-card" style="padding:4px 12px"><table><thead><tr><th>Day</th><th>Net</th><th>Running total</th></tr></thead><tbody>${D.map((x, i) => `<tr><td>${E(fmtDayShort(x.d))}</td><td>${signed(x.net)}</td><td>${signed(pts[i + 1])}</td></tr>`).join('')}</tbody></table></div></details><details><summary>Data coverage</summary><p class="l-note">${E(c)}</p></details>`;
+  }
+  function calendar(D) {
+    const days = new Map(D.map(x => [x.d, x])), first = D[0].d.slice(0, 7), last = D[D.length - 1].d.slice(0, 7), m = state.month >= first && state.month <= last ? state.month : last;
+    const [y, mo] = m.split('-').map(Number), lead = (new Date(Date.UTC(y, mo - 1, 1)).getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, mo, 0)).getUTCDate(), name = new Date(Date.UTC(y, mo - 1, 1)).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const step = k => { const d = new Date(Date.UTC(y, mo - 1 + k, 1)).toISOString().slice(0, 7); return d < first || d > last ? '' : d; }, nav = (k, t, c) => `<button class="l-menu ${c}" data-go="month" data-v="${step(k)}" aria-label="${t}" ${step(k) ? '' : 'disabled'}>${svg('back')}</button>`;
+    let c = ''; for (let i = 1; i <= n; i++) { const d = `${m}-${String(i).padStart(2, '0')}`, x = days.get(d); c += x ? `<button class="${tone(x.net)}" data-go="day" data-v="${d}" aria-label="${E(fmtDay(d))}, ${signed(x.net)}, ${x.n} trades"${i === 1 ? ` style="grid-column-start:${lead + 1}"` : ''}><span>${i}</span><b>${fmtShort(x.net).replace('₹', '')}</b></button>` : `<div${i === 1 ? ` style="grid-column-start:${lead + 1}"` : ''}><span>${i}</span></div>`; }
+    return `<div class="l-sec"><h2>Calendar</h2></div><div class="l-card l-cal"><div class="l-two">${nav(-1, 'Earlier month', '')}<span class="l-name">${E(name)}</span>${nav(1, 'Later month', 'next')}</div><div class="g" aria-hidden="true">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(x => `<small>${x}</small>`).join('')}</div><div class="g">${c}</div></div>`;
   }
   const VIEWS = { home: ['AlgoBani', home], trades: ['Trades', trades], strategies: ['Strategies', strategies], insights: ['Insights', insights] };
 
   // ---------- full-screen details ----------
   const timeline = r => { const n = [...(r.stop_updates || [])].filter(u => !_stopRejected(u)); return n.length ? `<div class="l-sec"><h2>Stop moves</h2><span class="soft">${n.length}</span></div>` + kv(n.map(u => [clock(u.at || u.timestamp || u.ts), `${rupee(num(u.old_sl))} to ${rupee(num(u.new_sl))}`])) : ''; };
+  const STEPS = { OPEN: 'Bought', ENTRY: 'Bought', CLOSE: 'Sold', EXIT: 'Sold', SL_UPDATE: 'Stop moved', TRAIL: 'Stop moved', TRAIL_SL: 'Stop moved' };
+  const events = r => { const V = (r.event_timeline || []).map(e => [String(e.action || e.event || e.type || 'Event').toUpperCase(), e]), t = e => e.at || e.timestamp || e.ts, no = (r.stop_updates || []).filter(_stopRejected);
+    return (V.length ? '<div class="l-sec"><h2>What happened</h2></div>' + kv(V.map(([a, e]) => [clock(t(e)) || 'No time', E(STEPS[a] || why(a)) + (num(e.price ?? e.entry_price ?? e.exit_price) === null ? '' : ' at ' + rupee(num(e.price ?? e.entry_price ?? e.exit_price)))])) : '')
+      + (no.length ? `<p class="l-note late">${no.length} stop move${no.length > 1 ? 's were' : ' was'} recorded but not used: ${E([...new Set(no.map(u => _stopWhy(u) || 'no reason recorded'))].join(', ').replace(/_/g, ' ').toLowerCase())}.</p>` : ''); };
   const original = r => { const u = (r.stop_updates || []).filter(x => !_stopRejected(x))[0]; return u ? num(u.old_sl) : null; };
   const pages = {
     position(i) {
@@ -142,13 +157,13 @@ const LightUI = (() => {
       return [contract(p.symbol), kv([['Price status', q.kind === 'none' ? 'Waiting for price' : q.kind === 'late' ? 'Old price' : 'Fresh', q.kind === 'fresh' ? 'gain' : 'late'], q.at && ['Price time', `${clock(q.at)} IST, <span data-age-only="${E(q.at)}">${ago(q.age)}</span>`], ['Option price, last traded', rupee(q.ltp ?? null)], ['Price if sold now (bid)', rupee(q.bid ?? null)]])
         + '<div class="l-sec"><h2>Trade</h2></div>' + kv([['Strategy', E(title(p.strategy))], ['Rules', CHANGED.includes(code(p.strategy)) ? 'New, from 4 January 2027' : 'Not changed'], ['Entry', `${rupee(e)} at ${E(when(p.time) || '?')}`], ['Quantity', E(p.qty ?? 'Not recorded')], ['Expiry', E(optExpiry(p.symbol))], ['Stop', l.index ? E(l.stop) : rupee(l.sl)], !l.index && o !== null && ['First stop', rupee(o)], ['Target', l.index ? E(l.target) : rupee(l.tp)]])
         + '<div class="l-sec"><h2>Estimated result if sold now</h2></div>' + kv([['Before charges', signed(gross), tone(gross)], ['Charges, estimated', gross !== null && q.net != null ? rupee(gross - q.net) : 'Not available'], ['Net', signed(q.net ?? null), q.kind === 'late' ? 'late' : tone(q.net)]])
-        + `<p class="l-note">${l.index ? 'This trade leaves when the index reaches its level, so there is no stop price on the option. ' : ''}An exit counts only when it is recorded. Engine last seen ${a === null ? 'at an unknown time' : ago(a)}.</p>` + timeline(p)];
+        + `<p class="l-note">${l.index ? 'This trade leaves when the index reaches its level, so there is no stop price on the option. ' : ''}An exit counts only when it is recorded. Engine last seen ${a === null ? 'at an unknown time' : ago(a)}.</p>` + timeline(p) + events(p)];
     },
     trade(v) {
       const [d, id] = [v.slice(0, 10), v.slice(11)], r = rows(allDays().filter(x => x.date === d)).find(x => String(x.trade_id || x._observation_key || x.exit_at) === id); if (!r) return ['Trade', '<div class="l-card l-empty">This trade is not in the loaded records.</div>'];
       const part = num(r.quantity), x = T.indexExit({ ...r, entry: r.entry_price, tp: r.target });
       return [contract(r.symbol), kv([['Net P&L', signed(r.net_pnl), tone(r.net_pnl)], ['Before charges', signed(r.gross_pnl), tone(r.gross_pnl)], ['Charges', rupee(r.charges)]]) + '<div class="l-sec"><h2>Trade</h2></div>'
-        + kv([['Date', E(fmtDay(r.date))], ['Strategy', E(title(r.strategy))], ['Entry', `${rupee(r.entry_price)} at ${E(when(r.entry_at) || '?')}`], ['Exit', `${rupee(r.exit_price)} at ${E(when(r.exit_at) || '?')}`], ['Exit reason', E(why(r.exit_reason))], ['Recorded as', E(r.exit_reason || 'Not recorded')], x && ['Exit rule', E(`Stop: ${x.stop}. Target: ${x.target}`)], ['Quantity', E(part ?? 'Not recorded')], ['Expiry', E(optExpiry(r.symbol))], ['Original rule name', E(r.strategy)], ['Source', r.provenance?.inferred ? 'Recovered record' : r.legacy ? 'Older record' : 'Main engine'], ['Trade ID', E(r.trade_id || 'Not recorded')]]) + timeline(r)];
+        + kv([['Date', E(fmtDay(r.date))], ['Strategy', E(title(r.strategy))], ['Entry', `${rupee(r.entry_price)} at ${E(when(r.entry_at) || '?')}`], ['Exit', `${rupee(r.exit_price)} at ${E(when(r.exit_at) || '?')}`], ['Exit reason', E(why(r.exit_reason))], ['Recorded as', E(r.exit_reason || 'Not recorded')], x && ['Exit rule', E(`Stop: ${x.stop}. Target: ${x.target}`)], ['Quantity', E(part ?? 'Not recorded')], ['Expiry', E(optExpiry(r.symbol))], ['Original rule name', E(r.strategy)], ['Source', r.provenance?.inferred ? 'Recovered record' : r.legacy ? 'Older record' : 'Main engine'], ['Trade ID', E(r.trade_id || 'Not recorded')]]) + timeline(r) + events(r)];
     },
     strategy(id) {
       const R = inRange().filter(r => code(r.strategy) === id); if (!R.length) return [id, '<div class="l-card l-empty">No trades in these dates.</div>'];
@@ -165,21 +180,22 @@ const LightUI = (() => {
     },
     health() {
       const d = _data || {}, open = _openPos.length, q = _openPos.map(quote), newest = q.filter(x => x.at).sort((a, b) => a.age - b.age)[0], hb = age(d.heartbeat_at), gen = age(d.generated_at), c = d.last_candle_at || {}, k = m => c[m] ? `${clock(c[m])} IST` : 'Not received';
-      return ['Feed health', kv([['Session', E(session().text), session().css === 'live' ? 'gain' : ''], ['Newest option price', newest ? ago(newest.age) : open ? 'None received' : 'No open trade'], ['Engine last seen', hb === null ? 'Not received' : ago(hb)], ['Cloud report made', gen === null ? 'Not received' : ago(gen)], ['Connection', _connected ? 'Cloud answered' : 'Showing the saved copy', _connected ? '' : 'late'], ['NIFTY candle', k('NIFTY')], ['SENSEX candle', k('SENSEX')], ['Report date', E(d.session_date || 'None')], ['App build', E($('appVersion')?.textContent || 'Unknown')]])
+      return ['Feed health', kv([['Session', E(session().text), session().css === 'live' ? 'gain' : ''], ['Newest option price', newest ? ago(newest.age) : open ? 'None received' : 'No open trade'], ['Engine last seen', hb === null ? 'Not received' : ago(hb)], ['Cloud report made', gen === null ? 'Not received' : ago(gen)], ['Connection', _connected ? 'Cloud answered' : 'Showing the saved copy', _connected ? '' : 'late'], ['NIFTY candle', k('NIFTY')], ['SENSEX candle', k('SENSEX')], ['Report date', E(d.session_date || 'None')], ['App version', VERSION]])
         + '<p class="l-note">NIFTY and SENSEX prices are not sent to the app yet, so they are not shown. A new cloud report does not mean a new price.</p>'];
     },
     menu() {
-      return ['Menu', `<div class="l-card l-list">${[['refresh', 'Refresh now', 'Read the newest report'], ['health', 'Feed health', 'Price, engine and cloud, each on its own'], ['excel', 'Download Excel', rangeText()], ['tools', 'Strategy settings and kill switch', 'Opens the classic screen'], ['calendar', 'Calendar and full statistics', 'Opens the classic screen'], ['classic', 'Use the classic layout', 'You can come back from More']].map(([k, t, n]) => `<button data-go="${k}"><span><span class="l-name">${t}</span><br><span class="l-meta">${E(n)}</span></span></button>`).join('')}</div><p class="l-note" id="lSaved" role="status"></p><p class="l-note">Paper trading only. This app shows no real orders.</p>`];
+      return ['Menu', `<div class="l-card l-list">${[['refresh', 'Refresh now', 'Read the newest report'], ['health', 'Feed health', 'Price, engine and cloud, each on its own'], ['excel', 'Download Excel', rangeText()]].map(([k, t, n]) => `<button data-go="${k}"><span><span class="l-name">${t}</span><br><span class="l-meta">${E(n)}</span></span></button>`).join('')}</div><p class="l-note" id="lSaved" role="status"></p><p class="l-note">Paper trading only. This app shows no real orders.</p>`];
     },
   };
 
   // ---------- drawing: a part is replaced only when its text changed, so scroll and focus stay ----------
+  // Keeps the keyboard position too.
   function put(el, key, html) { if (painted[key] === html) return; painted[key] = html; const f = el.contains(document.activeElement) ? [...el.querySelectorAll('button,summary')].indexOf(document.activeElement) : -1, opened = [...el.querySelectorAll('details')].map(d => d.open); el.innerHTML = html; el.querySelectorAll('details').forEach((d, i) => { if (opened[i]) d.open = true; }); if (f >= 0) el.querySelectorAll('button,summary')[f]?.focus({ preventScroll: true }); }
   function render() {
-    if (!root || !on()) return;
+    if (!root) return;
     const s = session(); put($('lState'), 'state', `<span class="l-state ${s.css}">${E(s.text)}</span>`);
     const [t, draw] = VIEWS[state.tab]; put($('lTitle'), 'title', E(t) + '<span class="l-paper">PAPER</span>');
-    let html; try { html = draw(); } catch (e) { html = '<div class="l-card l-empty" role="alert">This screen could not be drawn. Open the menu and use the classic layout.</div>'; }
+    let html; try { html = draw(); } catch (e) { html = '<div class="l-card l-empty" role="alert">This screen could not be drawn. Try Refresh now in the menu.</div>'; }
     for (const k of Object.keys(VIEWS)) $('l-' + k).hidden = k !== state.tab;
     put($('l-' + state.tab), state.tab, html);
     root.querySelectorAll('.l-nav button').forEach(b => b.dataset.tab === state.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -188,7 +204,7 @@ const LightUI = (() => {
   function page() { const [n, v] = state.dialog, [t, h] = pages[n](v); put($('lDTitle'), 'dt', E(t)); put(body, 'db', h); }
   // The phone's clock ages prices even when no new answer arrives.
   function tick() {
-    if (!on() || document.hidden) return;
+    if (document.hidden) return;
     root.querySelectorAll('[data-age-only]').forEach(e => { e.textContent = ago(age(e.dataset.ageOnly)); });
     let turned = false; root.querySelectorAll('[data-age]').forEach(e => { const a = age(e.dataset.age), late = a > FRESH; if (late !== e.classList.contains('late')) turned = true; else e.textContent = ageText({ kind: late ? 'late' : 'fresh', age: a, at: e.dataset.age }); });
     if (turned) render();
@@ -208,28 +224,23 @@ const LightUI = (() => {
     more() { state.shown += 40; render(); }, sort() { const k = Object.keys(SORTS); state.sort = k[(k.indexOf(state.sort) + 1) % k.length]; render(); },
     clear() { clear(); close(); render(); }, close() { close(); },
     pick(v, el) { const k = el.dataset.k; state[k] = state[k] === v ? '' : v; state.day = ''; painted.db = null; page(); },
-    range(v) { _range = v; _pendStart = null; _custom = { from: null, to: null }; clear(); close(); render(); $('lMain').scrollTop = 0; },
+    month(v) { if (v) { state.month = v; render(); } },
+    range(v) { _range = v; _custom = { from: null, to: null }; clear(); close(); render(); $('lMain').scrollTop = 0; },
     custom() { const a = $('lFrom').value, b = $('lTo').value; if (!a || !b || a > b || b > todayIST()) { $('lErr').textContent = 'Choose a start date that is not after the end date, and no future date.'; return; } _range = 'custom'; _custom = { from: a, to: b }; clear(); close(); render(); $('lMain').scrollTop = 0; },
     index(v) { state.index = v; clear(); close(); render(); },
-    refresh() { $('lSaved').textContent = 'Reading the newest report.'; const b = $('refreshFeed'); b.disabled ? null : b.click(); const t = setInterval(() => { if (b.disabled) return; clearInterval(t); if ($('lSaved')) $('lSaved').textContent = _connected ? 'Up to date.' : 'The cloud did not answer. Showing the saved copy.'; }, 300); },
+    refresh() { $('lSaved').textContent = 'Reading the newest report.'; refreshNow(); const t = setInterval(() => { if (_loading) return; clearInterval(t); if ($('lSaved')) $('lSaved').textContent = _connected ? 'Up to date.' : 'The cloud did not answer. Showing the saved copy.'; }, 300); },
     health() { show('health'); },
     async excel() { const o = $('lSaved'); o.textContent = 'Preparing the file.'; await exportExcel(); o.textContent = $('xlsStatus').textContent || 'Done.'; },
-    classic() { close(); set('classic'); }, tools() { close(); set('classic', false); document.querySelector('.nav-btn[data-v="more"]').click(); }, calendar() { close(); set('classic', false); document.querySelector('.nav-btn[data-v="res"]').click(); showSeg('perf'); },
   };
-  function set(mode, save = true) {
-    if (save) LS.set(KEY, mode); document.documentElement.classList.toggle('light', mode === 'light');
-    if (mode === 'light') { painted = {}; render(); } else showSeg(_seg);
-  }
   function start() {
     root = document.createElement('div'); root.id = 'light';
     root.innerHTML = `<div class="l-head" role="banner"><h1 id="lTitle"></h1><span id="lState" role="status"></span><button class="l-menu" data-open="menu" aria-label="Menu" aria-haspopup="dialog">${svg('menu')}</button></div><div class="l-main" id="lMain" role="main">${Object.keys(VIEWS).map(k => `<section class="l-view" id="l-${k}" hidden></section>`).join('')}</div><div class="l-nav" role="navigation" aria-label="Main">${[['home', 'Overview'], ['trades', 'Trades'], ['strategies', 'Strategies'], ['insights', 'Insights']].map(([k, t]) => `<button data-tab="${k}">${svg(k)}<span>${t}</span></button>`).join('')}</div><dialog aria-labelledby="lDTitle"><div class="l-dhead"><button class="l-menu" id="lBack" data-go="close" aria-label="Back">${svg('back')}</button><h1 id="lDTitle"></h1></div><div class="l-dbody" id="lDBody"></div></dialog>`;
     document.body.appendChild(root); dialog = root.querySelector('dialog'); body = $('lDBody');
     root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { tab: t, open: o, go, v } = b.dataset; if (t) { clear(); tab(t); } else if (o) show(o, v); else if (go) GO[go](v, b); });
     dialog.addEventListener('cancel', e => { e.preventDefault(); close(); }); window.addEventListener('popstate', () => close(true));
-    const back = document.createElement('button'); back.type = 'button'; back.className = 'xls-btn'; back.id = 'useLight'; back.textContent = 'Use the light layout'; back.onclick = () => set('light'); $('appVersion').before(back);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && on()) { tick(); loadData(); } });
-    setInterval(tick, 5000); _range = 'all'; if (LS.get(KEY, 'light') !== 'classic') set('light', false);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); loadData(); } });
+    setInterval(tick, 5000); _range = 'all'; render(); loadData();
   }
-  return { on, render, start, quote, FRESH };
+  return { render, start };
 })();
 LightUI.start();

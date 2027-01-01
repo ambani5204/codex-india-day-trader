@@ -14,21 +14,12 @@ def git(path,*args):
     return subprocess.run(["git","-C",str(path),*args],check=True,capture_output=True,text=True).stdout.strip()
 
 class ManualExitUi(unittest.TestCase):
-    def test_button_in_open_position_detail_calls_cf_exit(self):
-        s=APP.read_text()
-        open_detail=s.split("function openPosDetail(i){",1)[1].split("// ================= DATE RANGE",1)[0]
-        closed_detail=s.split("function openTradeDetail(i){",1)[1].split("function openPosDetail(i){",1)[0]
-        self.assertIn('btn.textContent="Exit trade"',open_detail)
-        # Non-recovery: button is enabled and calls CF Worker via fetch
-        self.assertIn('btn.disabled=false',open_detail)
-        self.assertIn('fetch(CF.replace("/feed/","")' ,open_detail)
-        self.assertIn('/exit/',open_detail)
-        self.assertIn('document.getElementById("tvBody").appendChild(row)',open_detail)
-        self.assertIn('recovery',open_detail)
-        # Recovery mode: button stays disabled
-        self.assertIn('btn.disabled=true;btn.title=msg.textContent',open_detail)
-        # Closed trade detail should NOT have an exit button
-        self.assertNotIn('Exit trade',closed_detail)
+    def test_app_shows_no_control_that_does_not_reach_the_engine(self):
+        # The Worker refuses exit requests without a key, and a public APK must hold none.
+        # The old switches were saved on the phone only. None of them may come back as a dead button.
+        s=APP.read_text()+(ROOT/"mobile/www/light.js").read_text()
+        for dead in ("/exit/","Exit trade","killBtn","KILL","method:\"PUT\""):
+            self.assertNotIn(dead,s)
     def test_source_rollback_actual_script(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=Path(tmp);git(d,"init","-q")

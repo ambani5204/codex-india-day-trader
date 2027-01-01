@@ -22,7 +22,6 @@ class NativeExcel(unittest.TestCase):
         self.assertIn('await fs.writeFile({path:filename,data:b64,directory:"CACHE"})',src)
         self.assertIn('await fs.getUri({path:filename,directory:"CACHE"})',src)
         self.assertIn('await share.share({title:',src)
-        self.assertIn('async function exportTradeRows(',src)
         self.assertIn('async function exportExcel(',src)
         self.assertIn('XLSX.writeFile(wb,filename)',src)
     def test_actual_source_rollback_in_isolated_git(self):

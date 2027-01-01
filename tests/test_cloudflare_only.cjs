@@ -16,7 +16,7 @@ test('old mixed-source cache cannot populate the Cloudflare-only app',()=>{
   assert.ok(!html.includes('api.github.com/repos/'));
 });
 test('a current D1 read does not establish that the engine is alive',()=>{
-  const source=html.slice(html.indexOf('function effectiveSessionStatus('),html.indexOf('function renderSessionStatus('));
+  const source=html.slice(html.indexOf('function effectiveSessionStatus('),html.indexOf('function isEngineFresh('));
   const context={};vm.createContext(context);vm.runInContext(source,context);
   const report={source:'CLOUDFLARE_D1',session_date:'2026-12-10',status:'RUNNING',open_positions:[{}]};
   assert.equal(context.effectiveSessionStatus(report,new Date('2026-12-10T10:00:00+05:30')),'STATUS_UNCONFIRMED');

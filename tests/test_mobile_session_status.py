@@ -8,7 +8,7 @@ class MonitorStatus(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node required for JS regression")
     def test_effective_status(self):
         html=(Path(__file__).resolve().parents[1]/"mobile/www/index.html").read_text()
-        helper=html.split("function effectiveSessionStatus(",1)[1].split("\nfunction applyStatus(",1)[0]
+        helper=html.split("function effectiveSessionStatus(",1)[1].split("\nfunction isEngineFresh(",1)[0]
         js="function effectiveSessionStatus("+helper+"""
 const assert=require('node:assert/strict');
 const d={status:"RUNNING",session_date:"2026-12-03",open_positions:[{}]};

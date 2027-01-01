@@ -10,6 +10,5 @@ class RangeSingleExport(unittest.TestCase):
         self.assertIn('book_append_sheet(wb,overview,"Overall Performance")',src)
         self.assertIn('book_append_sheet(wb,detail,"Trade Details")',src)
         self.assertIn('RECOVERY_REQUIRED',src)
-        self.assertIn('if(ds>todayIST())return;',src)
         self.assertIn('CapacitorHttp',src)
-        self.assertIn('let available=_seg==="today"?current:daysInRange().length>0;',src)
+        self.assertIn('b > todayIST()',(ROOT/"mobile/www/light.js").read_text())

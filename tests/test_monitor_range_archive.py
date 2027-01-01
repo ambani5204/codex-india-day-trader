@@ -38,4 +38,3 @@ assert.equal(allDays().find(x=>x.date===old.date).trades_detail.length,2);
         self.assertIn("ACTION_CREATE_DOCUMENT",native)
         self.assertIn("out.write(bytes)",native)
         self.assertIn("saver.save(",app)
-        self.assertIn("renderRangeTrades()",app)

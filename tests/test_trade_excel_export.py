@@ -19,11 +19,9 @@ class TradeExcel(unittest.TestCase):
         self.assertNotIn('id="todayXlsBtn"',html)
         self.assertNotIn('event.stopPropagation();exportSingleTrade(',html)
         self.assertNotIn('btn.textContent="↓ Download trade Excel"',html)
-        self.assertIn('function exportTodayTrades()',html)
         self.assertNotIn('function exportSingleTrade(i)',html)
         self.assertIn('const TRADE_COLUMNS=',html)
-        self.assertIn('"Net P&L"',html)
-        self.assertIn('XLSX.utils.aoa_to_sheet([TRADE_COLUMNS].concat(rows))',html)
+        self.assertIn('XLSX.utils.aoa_to_sheet([TRADE_COLUMNS,...trades])',html)
     def test_rollback_rehearsed_real_script(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);git(root,"init","-q")
