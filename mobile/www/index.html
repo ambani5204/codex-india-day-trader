@@ -1069,7 +1069,7 @@ function histDays(){ return (_hist && Array.isArray(_hist.days)) ? _hist.days : 
 // All known days; prefer the per-day archive, else fall back to first_goal_report sessions.
 function todayReport(){
   if(!_data||_data.session_date!==todayIST())return null;
-  return allDays().find(d=>d.date===todayIST())||TradeReport.project(_data);
+  return TradeReport.withMarks(allDays().find(d=>d.date===todayIST())||TradeReport.project(_data),_data);
 }
 function allDays(){
   const snapshots=[...((_fg&&Array.isArray(_fg.sessions))?_fg.sessions:[]),...(histDays()||[])];

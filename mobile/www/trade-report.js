@@ -264,6 +264,21 @@
   // From 4 Jan 2027 S1 to S5, S7 to S10 and S12 trade improved rules that leave on the index. Their recorded
   // premium target is a guard 5,000 points away, which tells them apart from trades made under the old rules.
   const indexExit=p=>{const n=String(p?.strategy||'');return /^S11_/i.test(n)?{stop:'Index 0.2%',target:'None · 15:05',stopNote:'0.2% stop',targetNote:'sells 15:05',t:'None'}:!(p?.tp!==''&&p?.tp!=null&&Number(p.tp)-Number(p.entry)>=4000)?null:/^S1_/i.test(n)?{stop:'Index, other side of range',target:'Index 1:3 or 15:05',stopNote:'range stop',targetNote:'or 15:05',t:'1:3'}:/^S2_/i.test(n)?{stop:'Index, Supertrend line',target:'Index 1:2 or 15:05',stopNote:'trend line',targetNote:'or 15:05',t:'1:2'}:/^S3_/i.test(n)?{stop:'Index, quarter of a normal day',target:'None · 15:05',stopNote:'0.25 day',targetNote:'sells 15:05',t:'None'}:/^S4_/i.test(n)?{stop:'Index, other side of the hour',target:'Index 1:3 or 15:05',stopNote:'hour low/high',targetNote:'or 15:05',t:'1:3'}:/^S5_/i.test(n)?{stop:'Index, distance to the 50 average, then entry price',target:'None · opposite signal or 15:05',stopNote:'50 average',targetNote:'signal or 15:05',t:'None'}:/^S7_/i.test(n)?{stop:'Index, quarter of a normal day, then entry price',target:'Index 1:5 or 15:05',stopNote:'0.25 day',targetNote:'or 15:05',t:'1:5'}:/^S8_/i.test(n)?{stop:'Index, 0.15 of a normal day',target:'None · 15:05',stopNote:'0.15 day',targetNote:'sells 15:05',t:'None'}:/^S9_/i.test(n)?{stop:'Index, last pattern candle, then entry price',target:'Index 1:5 or 15:05',stopNote:'pattern candle',targetNote:'or 15:05',t:'1:5'}:/^S10_/i.test(n)?{stop:'Index, quarter of a normal day, then entry price',target:'None · 15:05',stopNote:'0.25 day',targetNote:'sells 15:05',t:'None'}:/^S12_/i.test(n)?{stop:'Index, 0.4 of a normal day, follows the price',target:'Index 1:3, opposite signal or 15:05',stopNote:'0.4 day, trails',targetNote:'or signal, 15:05',t:'1:3'}:null;};
+  // project() rebuilds open trades from trade_records, which carry no prices. Put the latest price back by trade id.
+  // memory keeps the newest price per trade, so a late or empty answer never replaces a newer one. Closed trades get none.
+  const MARK=['ltp','bid','unrealized_pnl','quote_at','price_stale'];
+  const newest={};
+  function withMarks(report,data,memory=newest){
+    if(!report)return report;
+    for(const p of Array.isArray(data?.open_positions)?data.open_positions:[]){
+      const at=Date.parse(p?.quote_at||''),old=p?.trade_id?memory[p.trade_id]:null;
+      if(!p?.trade_id||number(p.ltp)===null||!Number.isFinite(at)||old&&Date.parse(old.quote_at)>=at)continue;
+      memory[p.trade_id]=Object.fromEntries(MARK.map(k=>[k,p[k]]));
+    }
+    const open=(report.unresolved_positions||[]).map(p=>p.status==='OPEN'&&memory[p.trade_id]?{...p,...memory[p.trade_id]}:p),ids=new Set(open.map(p=>p.trade_id));
+    for(const id of Object.keys(memory))if(!ids.has(id))delete memory[id];
+    return {...report,unresolved_positions:open};
+  }
   const quoteTime=t=>{const d=new Date(t);return Number.isNaN(d.getTime())?'—':d.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});};
-  return {indexExit,quoteTime,number,money,escape,project,selectDays,metrics,strategyStats,family,notice,columns,exportRow};
+  return {indexExit,withMarks,quoteTime,number,money,escape,project,selectDays,metrics,strategyStats,family,notice,columns,exportRow};
 });
