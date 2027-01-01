@@ -286,6 +286,7 @@ async function loadData(){
     render();
   }finally{
     _loading=false;
+    render();   // the first load is over: a failure must not stay on the loading screen
     if(_timer)clearTimeout(_timer);
     _timer=setTimeout(loadData,isMarketHours()?60000:300000);
   }

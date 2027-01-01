@@ -2,7 +2,7 @@
    send an order or change a record. */
 const LightUI = (() => {
   'use strict';
-  const VERSION = '2027.1.1.194', FRESH = 90;                 // seconds: the engine sends a price every 15 s and the app reads once a minute
+  const VERSION = '2027.1.1.195', FRESH = 90;                 // seconds: the engine sends a price every 15 s and the app reads once a minute
   const T = TradeReport, E = T.escape, $ = id => document.getElementById(id);
   const state = { tab: 'home', index: 'All', strategy: '', reason: '', day: '', sort: 'net', shown: 40, month: '', dialog: null };
   let root, dialog, body, from = null, painted = {}, _openPos = [];
@@ -46,16 +46,29 @@ const LightUI = (() => {
     return { kind: a > FRESH ? 'late' : 'fresh', ltp, bid: num(p.bid), net: num(p.unrealized_pnl), age: a, at: p.quote_at };
   }
   function session() {
+    if (waiting() && !_connected) return { text: 'Loading', css: '' };
     const d = _data, [label, kind] = d ? sessionPresentation(d) : ['NO DATA', 'off'];
     const words = { 'RUNNING': 'Running', 'WARMING UP': 'Starting', 'ENDED': 'Session ended', 'NOT STARTED': 'Not started', 'OFFLINE': 'Offline', 'STALE DATA': 'Engine delayed', 'RECOVERY REQUIRED': 'Needs a check', 'UNCONFIRMED': 'Not confirmed', 'NO DATA': 'No data' };
     return { text: words[label] || label, css: kind === 'live' ? 'live' : label === 'RECOVERY REQUIRED' ? 'bad' : kind === 'stale' || label === 'OFFLINE' ? 'late' : '', live: kind === 'live', check: label === 'RECOVERY REQUIRED', ended: label === 'ENDED' };
   }
+
+  // ---------- first start: grey shapes in the size of the real thing, never a blank or a wrong "no trades" ----------
+  const waiting = () => _loading && _n === 1 && !(_hist && _hist.days);
+  const bar = (w, h) => `<i class="l-sk" style="width:${w};height:${h}px"></i>`;
+  const skRows = n => `<div class="l-card l-list">${`<div><span>${bar('128px', 17)}${bar('92px', 13)}</span><span>${bar('76px', 17)}</span></div>`.repeat(n)}</div>`;
+  const loading = html => `<div aria-busy="true"><p class="l-sr" role="status">Loading your trades</p><div aria-hidden="true">${html}</div></div>`;
+  const nothing = (text, button = '') => `<div class="l-card l-empty">${text}${button}</div>`;
+  const offline = () => nothing('<b>Could not reach the cloud.</b><br>Check your internet, then try again.', '<button class="l-btn" data-go="again">Try again</button>');
+  const noData = () => !_connected && !allDays().length;
+  const noTrades = () => nothing('No trades in these dates.', _range === 'all' && state.index === 'All' ? '' : '<button class="l-btn quiet" data-go="everything">Show all trades</button>');
 
   // ---------- screens ----------
   function home() {
     const s = session(), today = todayReport(), open = today ? today.unresolved_positions : [], q = open.map(quote);
     const days = allDays().filter(d => T.project(d).trades > 0 || T.project(d).records.length), last = days[days.length - 1], shown = today && (today.records.length || s.live) ? today : last, old = shown && shown.date !== todayIST();
     _openPos = open;
+    if (waiting() && !(today && (today.records.length || s.live))) return loading(`<p class="l-sub">${bar('96px', 18)}</p><section class="l-sum l-sksum"></section><div class="l-sec"><h2>Open positions</h2></div><div class="l-card l-empty">${bar('60%', 19)}${bar('70%', 19)}</div><div class="l-sec"><h2>Last exits</h2></div>${skRows(4)}`);
+    if (noData()) return offline();
     const closed = shown ? rows([shown]) : [], done = total(closed), lost = unknown(closed), valued = q.filter(x => x.net !== undefined && x.net !== null && x.kind !== 'none'), late = q.some(x => x.kind === 'late'), missing = open.length - valued.length;
     let h = `<p class="l-sub">${shown ? E(fmtDay(shown.date)) + (old ? ', last recorded session' : '') : 'No recorded session yet'}${s.live || open.length ? '' : '. No live prices while no trade is open.'}</p>`;
     if (shown) {
@@ -69,7 +82,7 @@ const LightUI = (() => {
     }
     if (s.check) h += `<div class="l-card l-empty loss" role="alert">A trade is still open after its session. It has no recorded exit. This needs a check.</div>`;
     h += `<div class="l-sec"><h2>Open positions</h2><span class="soft">${open.length}</span></div>`;
-    h += open.length ? open.map((p, i) => card(p, q[i], i)).join('') : `<div class="l-card l-empty">${s.live ? 'No open trade right now.' : 'All positions are closed.'}</div>`;
+    h += open.length ? `<div class="l-grid">${open.map((p, i) => card(p, q[i], i)).join('')}</div>` : nothing(s.live ? 'No open trade right now.<br>A new trade shows here by itself.' : 'All positions are closed.<br>Trading starts next market day, 9:15.');
     if (closed.length) h += `<div class="l-sec"><h2>Last exits</h2><button class="l-link" data-go="session" data-v="${shown.date}">See all ${closed.length}</button></div><div class="l-card l-list">${closed.slice(0, 4).map(r => row(r)).join('')}</div>`;
     return h;
   }
@@ -99,6 +112,8 @@ const LightUI = (() => {
     return `<div class="l-ctl">${chip('range', _range === 'custom' ? rangeText() : RANGES[_range], _range !== 'all')}${chip('index', state.index === 'All' ? 'All indices' : state.index, state.index !== 'All')}${extra}</div>`;
   }
   function trades() {
+    if (waiting()) return controls() + loading(`<div class="l-sec" style="margin-top:4px"><h2>Trades</h2></div><div class="l-day">${bar('84px', 18)}</div>${skRows(8)}`);
+    if (noData()) return offline();
     let R = inRange(); const f = state.strategy || state.reason || state.day;
     R = R.filter(r => (!state.strategy || code(r.strategy) === state.strategy) && (!state.reason || why(r.exit_reason) === state.reason) && (!state.day || r.date === state.day));
     const noExit = daysInRange().flatMap(d => d.date === todayIST() && !session().check ? [] : T.project(d).records.filter(r => r.status !== 'CLOSED').map(r => ({ ...r, date: d.date }))).filter(r => state.index === 'All' || optUnder(r.symbol) === state.index);
@@ -106,30 +121,34 @@ const LightUI = (() => {
     h += `<div class="l-sec" style="margin-top:4px"><h2>${R.length} trade${R.length === 1 ? '' : 's'}</h2><span class="l-amt ${tone(total(R))}">${R.length ? signed(total(R)) : ''}</span></div>`;
     if (unknown(R)) h += `<p class="l-note late">${unknown(R)} of these have no recorded result and are not in the total.</p>`;
     if (!f && noExit.length) h += `<details><summary class="late">${noExit.length} more without a confirmed exit, not in the total</summary><div class="l-card l-list">${noExit.map(r => `<div><span><span class="l-name">${E(contract(r.symbol))}</span><br><span class="l-meta">${E(fmtDayShort(r.date))}, ${E(code(r.strategy))}</span></span><span class="late">${r.conflicting_records?.length ? 'Records differ' : 'No exit'}</span></div>`).join('')}</div></details>`;
-    if (!R.length) return h + '<div class="l-card l-empty">No trades here. Choose other dates or clear the filter.</div>';
+    if (!R.length) return h + (f ? nothing('No trades match this filter.', '<button class="l-btn quiet" data-go="clear">Clear filter</button>') : noTrades());
     const byDay = group(R, r => r.date), part = group(R.slice(0, state.shown), r => r.date);
     for (const [d, list] of part) h += `<div class="l-day"><span>${E(fmtDay(d))}</span><span>${signed(total(byDay.find(x => x[0] === d)[1]))}</span></div><div class="l-card l-list">${list.map(r => row(r)).join('')}</div>`;
     return h + (R.length > state.shown ? `<button class="l-btn quiet" data-go="more">Show ${Math.min(40, R.length - state.shown)} more of ${R.length - state.shown}</button>` : '');
   }
   const SORTS = { net: 'By net', trades: 'By trades', win: 'By win rate', name: 'By number' };
   function strategies() {
+    if (waiting()) return controls() + loading(skRows(8));
+    if (noData()) return offline();
     const G = group(inRange(), r => code(r.strategy)).map(([id, R]) => ({ id, R, net: total(R), win: parseFloat(winRate(R)) || 0, n: +id.slice(1) || 99 }));
     G.sort((a, b) => state.sort === 'trades' ? b.R.length - a.R.length : state.sort === 'win' ? b.win - a.win : state.sort === 'name' ? a.n - b.n : b.net - a.net);
     let h = controls(`<button class="l-chip" data-go="sort" aria-label="Change order, now ${SORTS[state.sort].toLowerCase()}">${SORTS[state.sort]}</button>`);
-    if (!G.length) return h + '<div class="l-card l-empty">No recorded trades in these dates.</div>';
+    if (!G.length) return h + noTrades();
     h += `<div class="l-card l-list">${G.map(g => `<button data-open="strategy" data-v="${E(g.id)}"><span><span class="l-name">${E(title(g.R[0].strategy))}</span><br><span class="l-meta">${g.R.length} trades, ${winRate(g.R)} won</span></span><span class="l-amt ${tone(g.net)}">${signed(g.net)}</span></button>`).join('')}</div>`;
     return h + '<p class="l-note">Recorded paper results only. Ten strategies use new rules from 4 January 2027, so older results are from the old rules. Tests and past-data results are not in this app.</p>';
   }
   function insights() {
+    if (waiting()) return controls() + loading(`<div class="l-card l-chart">${bar('60%', 40)}${bar('100%', 158)}</div><div class="l-sec"><h2>Trades in numbers</h2></div>${skRows(3)}`);
+    if (noData()) return offline();
     const R = inRange(), D = group(R, r => r.date).map(([d, L]) => ({ d, n: L.length, net: total(L) })).sort((a, b) => a.d.localeCompare(b.d)); let h = controls();
-    if (!D.length) return h + '<div class="l-card l-empty">No recorded trades in these dates.</div>';
+    if (!D.length) return h + noTrades();
     let run = 0, top = 0, fall = 0; const pts = [0]; for (const x of D) { run += x.net; pts.push(run); top = Math.max(top, run); fall = Math.max(fall, top - run); }
     const net = total(R), best = [...D].sort((a, b) => b.net - a.net), W = 340, H = 120, lo = Math.min(...pts), hi = Math.max(...pts), X = i => 4 + i * (W - 8) / (pts.length - 1), Y = v => 6 + (H - 12) * (hi - v) / (hi - lo || 1), line = pts.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
     h += `<section class="l-card l-chart"><div class="l-two"><div><div class="l-meta">Net P&L</div><div class="l-amt ${tone(net)}" style="font-size:1.75rem;white-space:normal">${signed(net)}</div></div><div class="l-meta">${R.length} trades<br>${winRate(R)} won<br>${D.length} day${D.length === 1 ? '' : 's'}</div></div>`
       + (D.length > 1 ? `<svg class="c" viewBox="0 0 ${W} ${H}" role="img" aria-label="Running total from zero to ${E(signed(net))} over ${D.length} days"><path d="M4 ${Y(0).toFixed(1)}H${W - 4}" stroke="#abb8d4"/><path d="${line}L${X(pts.length - 1)} ${H}L4 ${H}Z" fill="#2455e9" opacity=".1"/><path d="${line}" fill="none" stroke="#2455e9" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="l-two l-meta"><span>${E(fmtDayShort(D[0].d))}</span><span>${E(fmtDayShort(D[D.length - 1].d))}</span></div>` : '<p class="l-note">A chart needs at least two days.</p>') + '</section>';
     const W1 = R.filter(r => r.net_pnl > 0), L1 = R.filter(r => r.net_pnl < 0), gp = total(W1), gl = -total(L1), all = unknown(R) ? null : 1, m = T.metrics(daysInRange());
-    if (m.partial) h += '<p class="l-note late">Some days in these dates have missing or different records. Read Data coverage below.</p>';
     h += '<div class="l-sec"><h2>Trades in numbers</h2></div>' + kv([['Average win', all && W1.length ? signed(gp / W1.length) : 'Not available', all && W1.length ? 'gain' : 'soft'], ['Average loss', all && L1.length ? signed(-gl / L1.length) : 'Not available', all && L1.length ? 'loss' : 'soft'], ['Won for each ₹1 lost', all && gl > 0 ? rupee(gp / gl) : 'Not available']]);
+    if (m.partial) h += '<p class="l-note late">Some days in these dates have missing or different records. Read Data coverage below.</p>';
     const few = 'Too few days'; h += '<div class="l-sec"><h2>How steady is it?</h2></div>' + kv([['Biggest fall, day close', rupee(fall)], ['Best day, ' + fmtDayShort(best[0].d), signed(best[0].net), tone(best[0].net)], ['Without the best day', D.length > 1 ? signed(net - best[0].net) : few, D.length > 1 ? tone(net - best[0].net) : 'soft'], ['Without the best two days', D.length > 2 ? signed(net - best[0].net - best[1].net) : few, D.length > 2 ? tone(net - best[0].net - best[1].net) : 'soft'], ['Worst day, ' + fmtDayShort(best[best.length - 1].d), signed(best[best.length - 1].net), tone(best[best.length - 1].net)]]);
     h += calendar(D) + `<div class="l-sec"><h2>Each day</h2><span class="soft">${D.filter(x => x.net > 0).length} of ${D.length} made money</span></div><div class="l-card l-list">${[...D].reverse().map(x => `<button data-go="day" data-v="${x.d}"><span><span class="l-name">${E(fmtDay(x.d))}</span><br><span class="l-meta">${x.n} trades</span></span><span class="l-amt ${tone(x.net)}">${signed(x.net)}</span></button>`).join('')}</div>`;
     const c = T.notice(daysInRange()); return h + `<details><summary>Running total as a table</summary><div class="l-card" style="padding:4px 12px"><table><thead><tr><th>Day</th><th>Net</th><th>Running total</th></tr></thead><tbody>${D.map((x, i) => `<tr><td>${E(fmtDayShort(x.d))}</td><td>${signed(x.net)}</td><td>${signed(pts[i + 1])}</td></tr>`).join('')}</tbody></table></div></details><details><summary>Data coverage</summary><p class="l-note">${E(c)}</p></details>`;
@@ -228,6 +247,8 @@ const LightUI = (() => {
     range(v) { _range = v; _custom = { from: null, to: null }; clear(); close(); render(); $('lMain').scrollTop = 0; },
     custom() { const a = $('lFrom').value, b = $('lTo').value; if (!a || !b || a > b || b > todayIST()) { $('lErr').textContent = 'Choose a start date that is not after the end date, and no future date.'; return; } _range = 'custom'; _custom = { from: a, to: b }; clear(); close(); render(); $('lMain').scrollTop = 0; },
     index(v) { state.index = v; clear(); close(); render(); },
+    again() { _connected = false; _hist = null; refreshNow(); render(); },
+    everything() { _range = 'all'; _custom = { from: null, to: null }; state.index = 'All'; clear(); render(); },
     refresh() { $('lSaved').textContent = 'Reading the newest report.'; refreshNow(); const t = setInterval(() => { if (_loading) return; clearInterval(t); if ($('lSaved')) $('lSaved').textContent = _connected ? 'Up to date.' : 'The cloud did not answer. Showing the saved copy.'; }, 300); },
     health() { show('health'); },
     async excel() { const o = $('lSaved'); o.textContent = 'Preparing the file.'; await exportExcel(); o.textContent = $('xlsStatus').textContent || 'Done.'; },
@@ -239,7 +260,7 @@ const LightUI = (() => {
     root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { tab: t, open: o, go, v } = b.dataset; if (t) { clear(); tab(t); } else if (o) show(o, v); else if (go) GO[go](v, b); });
     dialog.addEventListener('cancel', e => { e.preventDefault(); close(); }); window.addEventListener('popstate', () => close(true));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); loadData(); } });
-    setInterval(tick, 5000); _range = 'all'; render(); loadData();
+    setInterval(tick, 5000); _range = 'all'; loadData(); render();
   }
   return { render, start };
 })();

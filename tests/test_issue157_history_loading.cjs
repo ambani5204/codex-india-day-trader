@@ -125,7 +125,7 @@ test('ended session and recovery states survive heartbeat status presentation',a
 });
 test('APK helper pins CHG0192 version and release notes derive both version fields',()=>{
  const helper=fs.readFileSync('deploy/prepare_monitor_apk.py','utf8'),workflow=fs.readFileSync('.github/workflows/build-apk.yml','utf8');
- assert.match(helper,/VERSION_NAME = "2027\.1\.1\.194"/);assert.match(helper,/VERSION_CODE = 2027010102/);
+ assert.match(helper,/VERSION_NAME = "2027\.1\.1\.195"/);assert.match(helper,/VERSION_CODE = 2027010103/);
  assert.ok(workflow.includes('from deploy.prepare_monitor_apk import VERSION_NAME, VERSION_CODE'));
  assert.ok(workflow.includes('--notes "Version ${APK_VERSION}.'));assert.ok(!workflow.includes('Version 2026.12.10.157'));
 });

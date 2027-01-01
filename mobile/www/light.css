@@ -46,6 +46,10 @@ html,body{background:#f3f6fb;color:#11213e}
 #light .l-chip{min-height:48px;padding:0 14px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-weight:600;font-size:.875rem;display:inline-flex;align-items:center;gap:6px}
 #light .l-chip.on{border-color:var(--blue);background:var(--wash);color:var(--blue)}
 #light .l-chip svg.i{width:16px;height:16px}
+.l-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 12px;align-items:start}
+.l-sk{display:block;max-width:100%;margin:2px 0;border-radius:6px;background:#dfe7f2;animation:l-sk 1.4s ease-in-out infinite alternate}.l-empty .l-sk{margin:2px auto 0}.l-list>*>:last-child>.l-sk{margin-left:auto}
+.l-sksum{height:155px;background:#cfdbf7;animation:l-sk 1.4s ease-in-out infinite alternate}@keyframes l-sk{to{opacity:.5}}@media (prefers-reduced-motion:reduce){.l-sk,.l-sksum{animation:none}}
+.l-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .l-empty{padding:26px 18px;text-align:center;color:var(--ink2)}
 .l-chart{padding:16px 16px 12px}.l-chart svg.c{display:block;width:100%;height:auto;margin:10px 0 4px}
 #light .l-btn{width:100%;min-height:52px;border-radius:14px;background:var(--blue);color:#fff;font-weight:650;text-align:center;margin-top:16px}
@@ -67,3 +71,5 @@ html,body{background:#f3f6fb;color:#11213e}
 .l-cal .g span,.l-cal .g b{display:block}.l-cal .g b{font-size:inherit;font-weight:650;letter-spacing:-.02em}
 #light .l-cal .gain{background:#dff3ea;color:var(--gain)}#light .l-cal .loss{background:#fbe5ea;color:var(--loss)}
 @media (max-width:340px){.l-main{padding:0 12px 20px}.l-sum .big{font-size:1.75rem}}
+@media (min-width:700px){#light,#light dialog{max-width:720px}}
+@media (min-width:1000px){#light{max-width:900px}.l-nav{grid-template-columns:repeat(4,160px);justify-content:center}}
