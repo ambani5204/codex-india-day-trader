@@ -550,7 +550,7 @@ const SMAP = {
   BUFFER_BREAKOUT:"S4 BUFFER", SMA_RSI:"S5 SMA+RSI",
   EQUITY_RSIMA_SCANNER:"S6 RSI-MA", REVERSAL_V1:"S7 REVERSAL",
   EMA9_EMA15_V2:"S8 EMA9/15", THREE_CANDLE_V2:"S9 3-CANDLE",
-  ST1_APPROX:"S10 ST1", NIFTY_1000_REVERSAL:"S11 REVERSAL", ST1_V2:"S12 ST1 V2",
+  ST1_APPROX:"S10 ST1", NIFTY_1000_REVERSAL:"S11 REVERSAL", ST1_V2:"S12 ST1 V2", ORB_RETEST:"S13 ORB RETEST",
   // Legacy names (before normalization / old journals)
   OPENING_RANGE_BREAKOUT:"S1 ORB", OPENING_RANGE_TRANSITION:"S1 ORB", OPENING_RANGE_TRAP:"S1 ORB",
   EMA_8_21_CROSS:"S8 EMA9/15", EMA9_EMA15:"S8 EMA9/15", EMA_9_15:"S8 EMA9/15",
@@ -676,8 +676,8 @@ function renderToday(){
           <div class="sub"><span class="pps" style="white-space:nowrap">${recovery?"CHECK":"OPEN"}</span> ${_esc(/T/.test(String(p.time))?TradeReport.quoteTime(p.time).slice(0,5):p.time||"")}</div></td>
         <td class="r mono">${prem(p.entry)}</td>
         <td class="r mono">${ltp!=null?prem(ltp)+`<div class="sub">${p.price_stale?"old "+_esc(TradeReport.quoteTime(p.quote_at).slice(0,5)):_esc(TradeReport.quoteTime(p.quote_at))}</div>`:`<span class="await" title="No price received yet">—</span>`}</td>
-        <td class="r mono sl">${TradeReport.indexExit(p)?`Index<div class="sub">0.2% stop</div>`:prem(p.sl)+sub(gSL)}${moved?`<div class="sub trailed">trailed ×${moved}</div>`:""}</td>
-        <td class="r mono tp">${TradeReport.indexExit(p)?`None<div class="sub">sells 15:05</div>`:prem(p.tp)+sub(gTP)}</td>
+        <td class="r mono sl">${TradeReport.indexExit(p)?`Index<div class="sub">${TradeReport.indexExit(p).stopNote}</div>`:prem(p.sl)+sub(gSL)}${moved?`<div class="sub trailed">trailed ×${moved}</div>`:""}</td>
+        <td class="r mono tp">${TradeReport.indexExit(p)?`${TradeReport.indexExit(p).t}<div class="sub">${TradeReport.indexExit(p).targetNote}</div>`:prem(p.tp)+sub(gTP)}</td>
         <td class="r mono ${!recovery&&live!=null?cls(live):""}">${recovery?"—":live!=null?money(live):"—"}</td>
       </tr>`;
     }).join("")+`</tbody></table></div>`;
