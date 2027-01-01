@@ -207,7 +207,7 @@
   // One row per strategy. Records keep the name they were traded under; only the
   // grouped views use the family, so the original name stays visible in exports.
   const ROSTER={1:'S1_orb',2:'S2_supertrend_sma',3:'S3_utbot_macd',4:'S4_buffer_breakout',5:'S5_sma_rsi',6:'S6_equity_rsima_scanner',
-    7:'S7_reversal_v1',8:'S8_ema9_ema15_v2',9:'S9_three_candle_v2',10:'S10_st1_approx',11:'S11_nifty_1000_reversal',12:'S12_st1_v2',13:'S13_orb_retest'};
+    7:'S7_reversal_v1',8:'S8_ema9_ema15_v2',9:'S9_three_candle_v2',10:'S10_st1_approx',11:'S11_nifty_1000_reversal',12:'S12_st1_v2',13:'S13_orb_retest',14:'S14_supertrend_pullback'};
   const OLD_NAMES={ORB:1,OPENING_RANGE_BREAKOUT:1,OPENING_RANGE_TRANSITION:1,OPENING_RANGE_TRAP:1,SUPERTREND_SMA:2,UTBOT_MACD:3,UT_BOT_MACD:3,
     BUFFER_BREAKOUT:4,SMA_RSI:5,EQUITY_RSIMA_SCANNER:6,RSI_MA:6,RSIMA:6,REVERSAL_V1:7,REVERSAL:7,MEAN_REVERSION:7,
     EMA9_EMA15_V2:8,EMA_8_21_CROSS:8,EMA9_EMA15:8,EMA_9_15:8,EMA9_EMA15_20DEG_85BODY:8,THREE_CANDLE_V2:9,THREE_CANDLE:9,THREE_CANDLE_TOP_DOWN_V2:9,
@@ -261,7 +261,7 @@
   function exportRow(date,r,lots){return [date,r.entry_at||'',r.exit_at||'',r.strategy||'UNATTRIBUTED',r.symbol||'',number(r.entry_price)??'',number(r.exit_price)??'',
     number(r.quantity)??'',lots?lots(r.symbol,r.quantity):'',r.exit_reason||(r.status!=='CLOSED'?'NO_VERIFIED_EXIT':''),r.status,number(r.net_pnl)??'',r.trade_id||'',text(r.session_id),text(r.engine_instance_id),r.identity_status||'MISSING',r.realized_pnl_eligible===true?'YES':'NO',JSON.stringify(r.source_record_ids||[]),JSON.stringify(r.stop_updates||[]),JSON.stringify(r.event_timeline||[]),JSON.stringify(r.conflicting_records||[]),number(r.gross_pnl)??'',number(r.charges)??''];}
   // S11 leaves on the index, not on the option premium; its wide premium levels are only a safety guard.
-  const indexExit=p=>{const n=String(p?.strategy||'');return /^S11_/i.test(n)?{stop:'Index 0.2%',target:'None · 15:05',stopNote:'0.2% stop',targetNote:'sells 15:05',t:'None'}:/^S13_/i.test(n)?{stop:'Index, other side of range',target:'Index 1:3 or 15:05',stopNote:'range stop',targetNote:'or 15:05',t:'1:3'}:null;};
+  const indexExit=p=>{const n=String(p?.strategy||'');return /^S11_/i.test(n)?{stop:'Index 0.2%',target:'None · 15:05',stopNote:'0.2% stop',targetNote:'sells 15:05',t:'None'}:/^S13_/i.test(n)?{stop:'Index, other side of range',target:'Index 1:3 or 15:05',stopNote:'range stop',targetNote:'or 15:05',t:'1:3'}:/^S14_/i.test(n)?{stop:'Index, Supertrend line',target:'Index 1:2 or 15:05',stopNote:'trend line',targetNote:'or 15:05',t:'1:2'}:null;};
   const quoteTime=t=>{const d=new Date(t);return Number.isNaN(d.getTime())?'—':d.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});};
   return {indexExit,quoteTime,number,money,escape,project,selectDays,metrics,strategyStats,family,notice,columns,exportRow};
 });
