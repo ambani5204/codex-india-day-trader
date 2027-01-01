@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T18:55:32+00:00",
+  "generated_at": "2027-01-01T07:23:38+00:00",
   "days": [
     {
       "date": "2026-11-27",
@@ -2679,7 +2679,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:3663a0ea38a257f2daec2bce1092be154bf0facc24baac1652e83b78e824f312"
+            "journal:4bd005151dfb61df3342409071fce8089bcdd19d3586919f28cadf92738afd59"
           ],
           "identity_source": null,
           "session_id": null,
@@ -2705,7 +2705,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:3663a0ea38a257f2daec2bce1092be154bf0facc24baac1652e83b78e824f312"
+              "source_record_id": "journal:4bd005151dfb61df3342409071fce8089bcdd19d3586919f28cadf92738afd59"
             }
           ],
           "stop_updates": [],
@@ -2717,7 +2717,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:6591cc11380769fc0c86151f641d453eb16a86b252b494971d405196003195b1"
+            "journal:eb894b221eabed4a7cc24f935a4aee5448bcbbc518755f166f5be6913b4a3a24"
           ],
           "identity_source": null,
           "session_id": null,
@@ -2743,7 +2743,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:6591cc11380769fc0c86151f641d453eb16a86b252b494971d405196003195b1"
+              "source_record_id": "journal:eb894b221eabed4a7cc24f935a4aee5448bcbbc518755f166f5be6913b4a3a24"
             }
           ],
           "stop_updates": [],
@@ -2755,7 +2755,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:2eee5d23b07ebfb87891fa2fd346646451cbbffa2e15620972b7ee07df88d988"
+            "journal:d976d0d14d7ef5d4a6c362bb7c72268e2f2c648897e292c64bd4cb46cd36051e"
           ],
           "identity_source": null,
           "session_id": null,
@@ -2781,7 +2781,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:2eee5d23b07ebfb87891fa2fd346646451cbbffa2e15620972b7ee07df88d988"
+              "source_record_id": "journal:d976d0d14d7ef5d4a6c362bb7c72268e2f2c648897e292c64bd4cb46cd36051e"
             }
           ],
           "stop_updates": [],
@@ -2793,7 +2793,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:d31ba546cb82dbdee2736edbe17e983145224ed09b36279bdb876d52e546c414"
+            "journal:a9033b370c50d867da615a4264d28eacb0968ce00af811ffe2c3338cfa341865"
           ],
           "identity_source": null,
           "session_id": null,
@@ -2819,7 +2819,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:d31ba546cb82dbdee2736edbe17e983145224ed09b36279bdb876d52e546c414"
+              "source_record_id": "journal:a9033b370c50d867da615a4264d28eacb0968ce00af811ffe2c3338cfa341865"
             }
           ],
           "stop_updates": [],
@@ -2831,7 +2831,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:d042c3951c099ad4fb5fae71cf3395703291086ff0211650d584a5bc90dca659"
+            "journal:e786c8e7fdba510d15e79b2f34a171627b4d0d2a158cc625db05fc89adc98f97"
           ],
           "identity_source": null,
           "session_id": null,
@@ -2857,7 +2857,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:d042c3951c099ad4fb5fae71cf3395703291086ff0211650d584a5bc90dca659"
+              "source_record_id": "journal:e786c8e7fdba510d15e79b2f34a171627b4d0d2a158cc625db05fc89adc98f97"
             }
           ],
           "stop_updates": [],
@@ -2869,7 +2869,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:b62e20d5eb9d73903d06eb287b9d7a7d6a76ff07f6dea137eae85a7f9e95b8c9"
+            "journal:99db8a7e2e328737d68a296db400281e6aab4b2ea168776237988e5f27ab8457"
           ],
           "identity_source": null,
           "session_id": null,
@@ -2895,7 +2895,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:b62e20d5eb9d73903d06eb287b9d7a7d6a76ff07f6dea137eae85a7f9e95b8c9"
+              "source_record_id": "journal:99db8a7e2e328737d68a296db400281e6aab4b2ea168776237988e5f27ab8457"
             }
           ],
           "stop_updates": [],
@@ -2907,7 +2907,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:525e81db129cf0e9e5874f186df4839b25376055a7ac264dce658ecc1f3fda69"
+            "journal:bdc240c886ce775546bf5774de03eccf7f375e5bbfd2059e0f4148e8529fe9ca"
           ],
           "identity_source": null,
           "session_id": null,
@@ -2933,7 +2933,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:525e81db129cf0e9e5874f186df4839b25376055a7ac264dce658ecc1f3fda69"
+              "source_record_id": "journal:bdc240c886ce775546bf5774de03eccf7f375e5bbfd2059e0f4148e8529fe9ca"
             }
           ],
           "stop_updates": [],
@@ -2945,7 +2945,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:a5b1695177675ac4470709738cae915fd40a11d0e1e57a7370748cdf62f1f75a"
+            "journal:2e1d7cdcff772d0c9e1300a8a63dbac08908d10d107284bf2646c73caa4fc636"
           ],
           "identity_source": null,
           "session_id": null,
@@ -2971,7 +2971,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:a5b1695177675ac4470709738cae915fd40a11d0e1e57a7370748cdf62f1f75a"
+              "source_record_id": "journal:2e1d7cdcff772d0c9e1300a8a63dbac08908d10d107284bf2646c73caa4fc636"
             }
           ],
           "stop_updates": [],
@@ -2983,7 +2983,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:7beebf24f9a5d3d91915740a786da17bf1e5029fdb78c8badcfcc7375ad06a8f"
+            "journal:880a7f42044054d064b8053079516fdf019030d230df80bf2bab8a68c2c2515e"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3009,7 +3009,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:7beebf24f9a5d3d91915740a786da17bf1e5029fdb78c8badcfcc7375ad06a8f"
+              "source_record_id": "journal:880a7f42044054d064b8053079516fdf019030d230df80bf2bab8a68c2c2515e"
             }
           ],
           "stop_updates": [],
@@ -3021,7 +3021,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:52e92f6b53441b490f2283fc20e8d56dac71879a8bd24419b5b1a628ce894fca"
+            "journal:242e1318c9e9def989fae92d3973d280733e0bc180fffe494283ac94674cdf0d"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3047,7 +3047,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T11:00:11.552840+05:30",
-              "source_record_id": "journal:52e92f6b53441b490f2283fc20e8d56dac71879a8bd24419b5b1a628ce894fca"
+              "source_record_id": "journal:242e1318c9e9def989fae92d3973d280733e0bc180fffe494283ac94674cdf0d"
             }
           ],
           "stop_updates": [],
@@ -3059,7 +3059,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:b19582f4994ef3209ac85f182571e8d443b504067c182dcff9ee5d3358daf8ec"
+            "journal:050a40a1e44555246b51f56f0f8c899bfccbd05e35ddf380b8d04e755c01d5a9"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3085,7 +3085,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T11:30:12.691310+05:30",
-              "source_record_id": "journal:b19582f4994ef3209ac85f182571e8d443b504067c182dcff9ee5d3358daf8ec"
+              "source_record_id": "journal:050a40a1e44555246b51f56f0f8c899bfccbd05e35ddf380b8d04e755c01d5a9"
             }
           ],
           "stop_updates": [],
@@ -3098,7 +3098,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:cee874a18f2979041f58ab75923f936ef5f923e33c5e5422d1e7b24453ee76b9"
+            "journal:99068d6625a4c1f7615187e6348dc12f69331fe9873ab44ba99c0e78e2c695dc"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3124,7 +3124,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T11:30:12.691310+05:30",
-              "source_record_id": "journal:cee874a18f2979041f58ab75923f936ef5f923e33c5e5422d1e7b24453ee76b9"
+              "source_record_id": "journal:99068d6625a4c1f7615187e6348dc12f69331fe9873ab44ba99c0e78e2c695dc"
             }
           ],
           "stop_updates": [],
@@ -3137,7 +3137,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:6ff5f6023adc7abcf80f18f4061bcd181c914d21d97527473f20867d58d0e65e"
+            "journal:32efe1b5303e1c6638c9f0ab85faad9d546babd61cecd559c7724014c7a5b488"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3163,7 +3163,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T11:35:18.808071+05:30",
-              "source_record_id": "journal:6ff5f6023adc7abcf80f18f4061bcd181c914d21d97527473f20867d58d0e65e"
+              "source_record_id": "journal:32efe1b5303e1c6638c9f0ab85faad9d546babd61cecd559c7724014c7a5b488"
             }
           ],
           "stop_updates": [],
@@ -3176,7 +3176,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:dfca0df5b7f7eebc861fc6c1cd49d0acfc247590f44984eca135f6f56fd58f3a"
+            "journal:56cc01ca028f8c3f2c40a78049512ae539fe7fe8640a54884348fb1678fa6e36"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3202,7 +3202,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T11:35:18.808071+05:30",
-              "source_record_id": "journal:dfca0df5b7f7eebc861fc6c1cd49d0acfc247590f44984eca135f6f56fd58f3a"
+              "source_record_id": "journal:56cc01ca028f8c3f2c40a78049512ae539fe7fe8640a54884348fb1678fa6e36"
             }
           ],
           "stop_updates": [],
@@ -3215,7 +3215,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:d0b6958af87fff8b51cad77d7837332f2aedb932713afe1aecd6348ae233d2d6"
+            "journal:ee594e8159612958e6d448b70f5c545ac96e64a5d8befd3ff7df7e06c49ad71b"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3241,7 +3241,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T11:35:18.808071+05:30",
-              "source_record_id": "journal:d0b6958af87fff8b51cad77d7837332f2aedb932713afe1aecd6348ae233d2d6"
+              "source_record_id": "journal:ee594e8159612958e6d448b70f5c545ac96e64a5d8befd3ff7df7e06c49ad71b"
             }
           ],
           "stop_updates": [],
@@ -3254,7 +3254,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:97da7b3f00e0d6065225bba1934c237049ef0a2cc47c3b15e37edba9f774f82f"
+            "journal:ad520514d343734a25d9b18dabb2b4c28d1091f1263cbb03a5e1baa5284e8305"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3280,7 +3280,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:00:00.104059+05:30",
-              "source_record_id": "journal:97da7b3f00e0d6065225bba1934c237049ef0a2cc47c3b15e37edba9f774f82f"
+              "source_record_id": "journal:ad520514d343734a25d9b18dabb2b4c28d1091f1263cbb03a5e1baa5284e8305"
             }
           ],
           "stop_updates": [],
@@ -3292,7 +3292,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:dd6136446727b2cab4d4dea56a451dcd4882aa55ec6e6a662e06cd5cb558ac84"
+            "journal:140d4734aa6325092574eeb5854195a88bcd54e60ef73f3024e1ec3dffa747b4"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3318,7 +3318,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:05:04.972549+05:30",
-              "source_record_id": "journal:dd6136446727b2cab4d4dea56a451dcd4882aa55ec6e6a662e06cd5cb558ac84"
+              "source_record_id": "journal:140d4734aa6325092574eeb5854195a88bcd54e60ef73f3024e1ec3dffa747b4"
             }
           ],
           "stop_updates": [],
@@ -3331,7 +3331,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:c22c68d5d3a8b9c363fe516762207b20329376e2faa207fdd99261629e990b73"
+            "journal:a50659c0683752ace389a3bbedb147731a290444550db62edcbb9644f281d238"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3357,7 +3357,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:05:04.972549+05:30",
-              "source_record_id": "journal:c22c68d5d3a8b9c363fe516762207b20329376e2faa207fdd99261629e990b73"
+              "source_record_id": "journal:a50659c0683752ace389a3bbedb147731a290444550db62edcbb9644f281d238"
             }
           ],
           "stop_updates": [],
@@ -3370,7 +3370,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:6340aa02d7583b6a68b9dc0d6e3e92e918cb53ee41b8b23d5158fc6947001bda"
+            "journal:2c935972678e726f2d8615561a64dc1463e6f9c3c966863fedc5e473333d5080"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3396,7 +3396,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:05:04.972549+05:30",
-              "source_record_id": "journal:6340aa02d7583b6a68b9dc0d6e3e92e918cb53ee41b8b23d5158fc6947001bda"
+              "source_record_id": "journal:2c935972678e726f2d8615561a64dc1463e6f9c3c966863fedc5e473333d5080"
             }
           ],
           "stop_updates": [],
@@ -3409,7 +3409,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:02a374308fd930fc26906d1bba52de1607a79617ff048b29cc83413b79980e09"
+            "journal:4fe8135741b450372c52f5a1b3c6a2aa967bbee8a3a11ddb289df108f698220b"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3435,7 +3435,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:05:04.972549+05:30",
-              "source_record_id": "journal:02a374308fd930fc26906d1bba52de1607a79617ff048b29cc83413b79980e09"
+              "source_record_id": "journal:4fe8135741b450372c52f5a1b3c6a2aa967bbee8a3a11ddb289df108f698220b"
             }
           ],
           "stop_updates": [],
@@ -3448,7 +3448,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:6523678b77a9c06f8467eac4a66727c6055133a13f22ce1b81bc3b74e8eefe64"
+            "journal:c2840066b39acde8fe9117e5100b2aded2edc76a2a41e98d3d9864ab6f51654c"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3474,7 +3474,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:05:04.972549+05:30",
-              "source_record_id": "journal:6523678b77a9c06f8467eac4a66727c6055133a13f22ce1b81bc3b74e8eefe64"
+              "source_record_id": "journal:c2840066b39acde8fe9117e5100b2aded2edc76a2a41e98d3d9864ab6f51654c"
             }
           ],
           "stop_updates": [],
@@ -3487,7 +3487,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:736c5e52466f77ecafa532e5f64341edfa104d6dccd055f5e3f5eaef18544bfc"
+            "journal:3fad173d7b394443dc1803e40bf99208a9ee428a9dc791665f40d32abc5b800e"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3513,7 +3513,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:05:04.972549+05:30",
-              "source_record_id": "journal:736c5e52466f77ecafa532e5f64341edfa104d6dccd055f5e3f5eaef18544bfc"
+              "source_record_id": "journal:3fad173d7b394443dc1803e40bf99208a9ee428a9dc791665f40d32abc5b800e"
             }
           ],
           "stop_updates": [],
@@ -3525,7 +3525,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:47a8f7a43cc65b4c14e81ce08ff973ca8b2c8bf9fdd57bbfe05d470791150f31"
+            "journal:699b68bd7a6fddb89360ee9cf3eb83c0beabbd1fc8d2667541f1714c9c7dc607"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3551,7 +3551,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:10:09.285028+05:30",
-              "source_record_id": "journal:47a8f7a43cc65b4c14e81ce08ff973ca8b2c8bf9fdd57bbfe05d470791150f31"
+              "source_record_id": "journal:699b68bd7a6fddb89360ee9cf3eb83c0beabbd1fc8d2667541f1714c9c7dc607"
             }
           ],
           "stop_updates": [],
@@ -3563,7 +3563,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:0ca560f9810c43cc87bf0b5d25404947214bc3203ac6c81674770f4c1eb04288"
+            "journal:9c4d9bec7bd1b58f0d6efef6f943a079f2ca3f662a280a22ebf15113000712df"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3589,7 +3589,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:10:09.285028+05:30",
-              "source_record_id": "journal:0ca560f9810c43cc87bf0b5d25404947214bc3203ac6c81674770f4c1eb04288"
+              "source_record_id": "journal:9c4d9bec7bd1b58f0d6efef6f943a079f2ca3f662a280a22ebf15113000712df"
             }
           ],
           "stop_updates": [],
@@ -3601,7 +3601,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:7c5b27650df0f525d45aed0220bbb1753fcecb6ab18509b24ee9801691321fc3"
+            "journal:c9613ffa1cc4b323529a7c5bc29cdc1557556b33a2d61593492f643084e72919"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3627,7 +3627,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:15:12.675311+05:30",
-              "source_record_id": "journal:7c5b27650df0f525d45aed0220bbb1753fcecb6ab18509b24ee9801691321fc3"
+              "source_record_id": "journal:c9613ffa1cc4b323529a7c5bc29cdc1557556b33a2d61593492f643084e72919"
             }
           ],
           "stop_updates": [],
@@ -3640,7 +3640,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:e6bbcc320580f322eea9b32a92458b1f9d849f72c5fd94e58e7a76a0451f4287"
+            "journal:e899b269620f2aa9a11c1964babc993180c6ba268061b71787b2a671ad5e7110"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3666,7 +3666,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:15:12.675311+05:30",
-              "source_record_id": "journal:e6bbcc320580f322eea9b32a92458b1f9d849f72c5fd94e58e7a76a0451f4287"
+              "source_record_id": "journal:e899b269620f2aa9a11c1964babc993180c6ba268061b71787b2a671ad5e7110"
             }
           ],
           "stop_updates": [],
@@ -3679,7 +3679,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:c2a3c5a0cc1803c0feb5f1158d94cd295dc07a2ac88a9580cecae849a45dc51b"
+            "journal:e643dd849734c6048ee574f5ab7f141737ecbce28c7349c53123e51f0345bbe8"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3705,7 +3705,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:15:12.675311+05:30",
-              "source_record_id": "journal:c2a3c5a0cc1803c0feb5f1158d94cd295dc07a2ac88a9580cecae849a45dc51b"
+              "source_record_id": "journal:e643dd849734c6048ee574f5ab7f141737ecbce28c7349c53123e51f0345bbe8"
             }
           ],
           "stop_updates": [],
@@ -3718,7 +3718,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:98c1abe315a1173367be4039e2a60c386cb31c9fb0771bebf398f7a4d536975d"
+            "journal:35e58b54565a7b001d820521793a624aded3f99c0d6f5a410d73e5152f7132da"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3744,7 +3744,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:15:12.675311+05:30",
-              "source_record_id": "journal:98c1abe315a1173367be4039e2a60c386cb31c9fb0771bebf398f7a4d536975d"
+              "source_record_id": "journal:35e58b54565a7b001d820521793a624aded3f99c0d6f5a410d73e5152f7132da"
             }
           ],
           "stop_updates": [],
@@ -3757,7 +3757,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:52aecb898b1e32832fd659fb62f4ce8031aa767443d4ac8654a1eb77a4c6a343"
+            "journal:065c441913353b0991a25dc5005cb4691a3db8de57048cd645b55a2cee1331dc"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3783,7 +3783,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:52aecb898b1e32832fd659fb62f4ce8031aa767443d4ac8654a1eb77a4c6a343"
+              "source_record_id": "journal:065c441913353b0991a25dc5005cb4691a3db8de57048cd645b55a2cee1331dc"
             }
           ],
           "stop_updates": [],
@@ -3795,7 +3795,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:1e302442f81ab05aa4d3ec9b153cb254f2ead87711e0ee68c50b7bed15c4ab8f"
+            "journal:dfcb8094edc225d3acacfa40094b8e96663911b478b41160747dc297ad15c193"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3821,7 +3821,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:1e302442f81ab05aa4d3ec9b153cb254f2ead87711e0ee68c50b7bed15c4ab8f"
+              "source_record_id": "journal:dfcb8094edc225d3acacfa40094b8e96663911b478b41160747dc297ad15c193"
             }
           ],
           "stop_updates": [],
@@ -3833,7 +3833,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:43c44a7c8178cfd431d6f709e46f2245f1abb539ec3a57feca9384658b94f477"
+            "journal:daaaa8ce91cae7b72cf3973749e4a3acc0ea91605f86fd93c83f27457c84abe3"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3859,7 +3859,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:43c44a7c8178cfd431d6f709e46f2245f1abb539ec3a57feca9384658b94f477"
+              "source_record_id": "journal:daaaa8ce91cae7b72cf3973749e4a3acc0ea91605f86fd93c83f27457c84abe3"
             }
           ],
           "stop_updates": [],
@@ -3872,7 +3872,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:8228234bf2686f7e3dbea011baea153b249c977b63d6189e163f958c118aa323"
+            "journal:3bf3bde3670cc3471d2a03c51eb0c3b0a8d6b6cc1d2d2bec53a2d9b3999bffe1"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3898,7 +3898,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:8228234bf2686f7e3dbea011baea153b249c977b63d6189e163f958c118aa323"
+              "source_record_id": "journal:3bf3bde3670cc3471d2a03c51eb0c3b0a8d6b6cc1d2d2bec53a2d9b3999bffe1"
             }
           ],
           "stop_updates": [],
@@ -3910,7 +3910,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:48356bdaa3a7e145fb774c8e6909b9d46ab44be4d6db42b6bc5fdb9f734cdbad"
+            "journal:9c02a6f13f269f25b3f5fbd75a2800d3bfa38813956370ffd82f9852d6512f3c"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3936,7 +3936,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:48356bdaa3a7e145fb774c8e6909b9d46ab44be4d6db42b6bc5fdb9f734cdbad"
+              "source_record_id": "journal:9c02a6f13f269f25b3f5fbd75a2800d3bfa38813956370ffd82f9852d6512f3c"
             }
           ],
           "stop_updates": [],
@@ -3948,7 +3948,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:64e030efb25eb88e0220e3c26a2368d850931a882f19ac756ca3ad88fa3b782f"
+            "journal:3d5ef1520923f38d39538a80646f08e90c34f97a3d5ceb295c53a69de31f5f06"
           ],
           "identity_source": null,
           "session_id": null,
@@ -3974,7 +3974,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:64e030efb25eb88e0220e3c26a2368d850931a882f19ac756ca3ad88fa3b782f"
+              "source_record_id": "journal:3d5ef1520923f38d39538a80646f08e90c34f97a3d5ceb295c53a69de31f5f06"
             }
           ],
           "stop_updates": [],
@@ -3986,7 +3986,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:615602d5998507b0b526f04f82885acd69807228e34c156be10aeb17b2c0e65a"
+            "journal:f3f921ada615a8b65ee92f996f2c43f7fa5735a7958538c925838b781f0f54f2"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4012,7 +4012,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:615602d5998507b0b526f04f82885acd69807228e34c156be10aeb17b2c0e65a"
+              "source_record_id": "journal:f3f921ada615a8b65ee92f996f2c43f7fa5735a7958538c925838b781f0f54f2"
             }
           ],
           "stop_updates": [],
@@ -4024,7 +4024,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:746530981e3e40530e4d34a71ae2980209150d5b4fa6eb06dec43a56b994b771"
+            "journal:94ec80ac6526c742d062d68f950f020e82454f1f1934c8086001e9c3eb65a448"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4050,7 +4050,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:746530981e3e40530e4d34a71ae2980209150d5b4fa6eb06dec43a56b994b771"
+              "source_record_id": "journal:94ec80ac6526c742d062d68f950f020e82454f1f1934c8086001e9c3eb65a448"
             }
           ],
           "stop_updates": [],
@@ -4062,7 +4062,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:f0b24291e8dea7a4facd65e6901b1f1d27e7f0108d39c4f9285d20bc026ec637"
+            "journal:877793fcd2f645eff0e8c7dfdf024bdd926af53b2ef5dc4464e5bf55c30f690f"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4088,7 +4088,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:f0b24291e8dea7a4facd65e6901b1f1d27e7f0108d39c4f9285d20bc026ec637"
+              "source_record_id": "journal:877793fcd2f645eff0e8c7dfdf024bdd926af53b2ef5dc4464e5bf55c30f690f"
             }
           ],
           "stop_updates": [],
@@ -4101,7 +4101,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:4296a1b098e0b52a95f1cc053447dfd18fee3f6010db7d8ac4bf61d80dc4da8f"
+            "journal:76fd47b1cc8ca9899b6b8449a9e02d3bb9739a1259486ec2a70b8b6306c5e7b0"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4127,7 +4127,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:4296a1b098e0b52a95f1cc053447dfd18fee3f6010db7d8ac4bf61d80dc4da8f"
+              "source_record_id": "journal:76fd47b1cc8ca9899b6b8449a9e02d3bb9739a1259486ec2a70b8b6306c5e7b0"
             }
           ],
           "stop_updates": [],
@@ -4139,7 +4139,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:50f937ec702fb23c13ab25d7c52a11182e0fdeee2335f0f93d14ed091d4416b4"
+            "journal:bb6496f261a57ab1e5b60e9ce79c113973b61325ac32e8f570e1a672f57de6fb"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4165,7 +4165,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:50f937ec702fb23c13ab25d7c52a11182e0fdeee2335f0f93d14ed091d4416b4"
+              "source_record_id": "journal:bb6496f261a57ab1e5b60e9ce79c113973b61325ac32e8f570e1a672f57de6fb"
             }
           ],
           "stop_updates": [],
@@ -4177,7 +4177,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:df229f8deb074af067001f306bfe3d03650ddaf2c833229a0cb973a5bd8a9b66"
+            "journal:47f01b727b403a3e333c459103f773d1c15edc402cdcfec0ab9af49faab1d3c8"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4203,7 +4203,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T12:21:21.940942+05:30",
-              "source_record_id": "journal:df229f8deb074af067001f306bfe3d03650ddaf2c833229a0cb973a5bd8a9b66"
+              "source_record_id": "journal:47f01b727b403a3e333c459103f773d1c15edc402cdcfec0ab9af49faab1d3c8"
             }
           ],
           "stop_updates": [],
@@ -4215,7 +4215,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:7fd446dd7a04e1dc7403975abf18016e7d0506a5064be8e65c1c9c96f43c4831"
+            "journal:fba25f9dca83cde0aff8579c98a25c8d1908ff5e09d4c8eecdc1fa9a3875f304"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4241,7 +4241,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T12:30:15.434995+05:30",
-              "source_record_id": "journal:7fd446dd7a04e1dc7403975abf18016e7d0506a5064be8e65c1c9c96f43c4831"
+              "source_record_id": "journal:fba25f9dca83cde0aff8579c98a25c8d1908ff5e09d4c8eecdc1fa9a3875f304"
             }
           ],
           "stop_updates": [],
@@ -4254,7 +4254,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:4a2f6f5f5af18753644632c53207c5884f4f39ec790211cf71282b4a7c5bad6b"
+            "journal:869166f10fb3f60984beac7cba0758532e1d657571ed78d0c0bf70442ca74053"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4280,7 +4280,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T13:05:10.290756+05:30",
-              "source_record_id": "journal:4a2f6f5f5af18753644632c53207c5884f4f39ec790211cf71282b4a7c5bad6b"
+              "source_record_id": "journal:869166f10fb3f60984beac7cba0758532e1d657571ed78d0c0bf70442ca74053"
             }
           ],
           "stop_updates": [],
@@ -4292,7 +4292,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:c8d429e8ad83256f6a199fc54d53840c9000c1c92f3e2a12479cedbe109afd0d"
+            "journal:a9bc3f57bdb64f35cdeb05c5a483602a0a75187a96348a1a530ec9ce8934394e"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4318,7 +4318,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T13:05:10.290756+05:30",
-              "source_record_id": "journal:c8d429e8ad83256f6a199fc54d53840c9000c1c92f3e2a12479cedbe109afd0d"
+              "source_record_id": "journal:a9bc3f57bdb64f35cdeb05c5a483602a0a75187a96348a1a530ec9ce8934394e"
             }
           ],
           "stop_updates": [],
@@ -4331,7 +4331,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:44181b63ba2d521f59424b1b52de6af78cfb6c3e74533b98b78e470b7260cb68"
+            "journal:4003f49f20de0a6339f77730173718e07939cee41559b45acc43599ae6c00d9d"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4357,7 +4357,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T13:10:15.464303+05:30",
-              "source_record_id": "journal:44181b63ba2d521f59424b1b52de6af78cfb6c3e74533b98b78e470b7260cb68"
+              "source_record_id": "journal:4003f49f20de0a6339f77730173718e07939cee41559b45acc43599ae6c00d9d"
             }
           ],
           "stop_updates": [],
@@ -4370,7 +4370,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:f0b50af9314a1bad5eb2b73ac479717f33e8db4b36b654782e653129b162afb5"
+            "journal:664f373079163e9ead5189d71b39641e8ecbc45477e4c28a03c7209f90736c49"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4396,7 +4396,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T13:10:15.464303+05:30",
-              "source_record_id": "journal:f0b50af9314a1bad5eb2b73ac479717f33e8db4b36b654782e653129b162afb5"
+              "source_record_id": "journal:664f373079163e9ead5189d71b39641e8ecbc45477e4c28a03c7209f90736c49"
             }
           ],
           "stop_updates": [],
@@ -4409,7 +4409,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:6df52fb5de2a8ff81527ad01356eff33740db08bb5dab027141da681013e5852"
+            "journal:d04f2b9e689ecada595888fa9936ce1daed6043c4b09b783e8939e9024540f32"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4435,7 +4435,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T13:15:19.679680+05:30",
-              "source_record_id": "journal:6df52fb5de2a8ff81527ad01356eff33740db08bb5dab027141da681013e5852"
+              "source_record_id": "journal:d04f2b9e689ecada595888fa9936ce1daed6043c4b09b783e8939e9024540f32"
             }
           ],
           "stop_updates": [],
@@ -4448,7 +4448,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:25afe4dbd7cc459f51a54a86ba785f6002f64a94e7a28fe1f0a62ed60da45bfc"
+            "journal:8194cd147493af75719070dc07d287960e63e005de48765ee639f486a24c0bbb"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4474,7 +4474,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T13:25:06.736270+05:30",
-              "source_record_id": "journal:25afe4dbd7cc459f51a54a86ba785f6002f64a94e7a28fe1f0a62ed60da45bfc"
+              "source_record_id": "journal:8194cd147493af75719070dc07d287960e63e005de48765ee639f486a24c0bbb"
             }
           ],
           "stop_updates": [],
@@ -4486,7 +4486,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:4058fd93231d3e78b3e07e53e7d8fc3d59f0d7fb8802454daafcc8515493cf7b"
+            "journal:ebd862c52dbed72a34c471686e0960a62c1d2fbec8670745da73edfc137840d2"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4512,7 +4512,7 @@
             {
               "action": "OPEN",
               "at": "2026-12-08T13:30:11.244903+05:30",
-              "source_record_id": "journal:4058fd93231d3e78b3e07e53e7d8fc3d59f0d7fb8802454daafcc8515493cf7b"
+              "source_record_id": "journal:ebd862c52dbed72a34c471686e0960a62c1d2fbec8670745da73edfc137840d2"
             }
           ],
           "stop_updates": [],
@@ -4524,7 +4524,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:696f94f36a1b249a9ac7053db45e233ebe52b4b309ce73d5846623e50eb5c0b5"
+            "journal:e8ad3925a0bdb6fc33f3511d1dd929d9f7c551bad4b0cbf3b107761fc79b96ee"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4550,7 +4550,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T14:30:03.486315+05:30",
-              "source_record_id": "journal:696f94f36a1b249a9ac7053db45e233ebe52b4b309ce73d5846623e50eb5c0b5"
+              "source_record_id": "journal:e8ad3925a0bdb6fc33f3511d1dd929d9f7c551bad4b0cbf3b107761fc79b96ee"
             }
           ],
           "stop_updates": [],
@@ -4563,7 +4563,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:7c12361c70d1546e244160ba2671cb957f602ef2873846445eb236564bbbab11"
+            "journal:c73c75311cdd65741d245768b5438c4001a820d8d79aa9d981c7975e29a8abd0"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4589,7 +4589,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T15:05:11.108647+05:30",
-              "source_record_id": "journal:7c12361c70d1546e244160ba2671cb957f602ef2873846445eb236564bbbab11"
+              "source_record_id": "journal:c73c75311cdd65741d245768b5438c4001a820d8d79aa9d981c7975e29a8abd0"
             }
           ],
           "stop_updates": [],
@@ -4602,7 +4602,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:a56fe762536e1e7b3fd835d90142844b737d0d45bdbe1138eeed24c6573cd3c9"
+            "journal:b3a1b2c5e65bb21724a12ad8833e48582b6977c5e8e7d0951722b6573a9d4291"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4628,7 +4628,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T15:05:11.108647+05:30",
-              "source_record_id": "journal:a56fe762536e1e7b3fd835d90142844b737d0d45bdbe1138eeed24c6573cd3c9"
+              "source_record_id": "journal:b3a1b2c5e65bb21724a12ad8833e48582b6977c5e8e7d0951722b6573a9d4291"
             }
           ],
           "stop_updates": [],
@@ -4641,7 +4641,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:02c1be37a20ce7e9f4d085c5d22631ac228422917463d3bd2c7411c295b90e5a"
+            "journal:76618354fde430b960020816d976bb78c476e72889d77888532a5a23a44bc4bd"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4667,7 +4667,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T15:05:11.108647+05:30",
-              "source_record_id": "journal:02c1be37a20ce7e9f4d085c5d22631ac228422917463d3bd2c7411c295b90e5a"
+              "source_record_id": "journal:76618354fde430b960020816d976bb78c476e72889d77888532a5a23a44bc4bd"
             }
           ],
           "stop_updates": [],
@@ -4680,7 +4680,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:b54e6af3820f261c8f57b1c0b73cc2ae42470451f3c92217c2e8c5ec8d43b277"
+            "journal:7bc4b0580d72944a4b6f74ee037c0490b098ec1825d0095934e94dc19fa3e0c4"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4706,7 +4706,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T15:05:11.108647+05:30",
-              "source_record_id": "journal:b54e6af3820f261c8f57b1c0b73cc2ae42470451f3c92217c2e8c5ec8d43b277"
+              "source_record_id": "journal:7bc4b0580d72944a4b6f74ee037c0490b098ec1825d0095934e94dc19fa3e0c4"
             }
           ],
           "stop_updates": [],
@@ -4719,7 +4719,7 @@
         {
           "trade_id": null,
           "source_record_ids": [
-            "journal:de4c1f01cdab65dd9af9f10e32fe155dbfdbfda668a9cfbc7a60f85ca8c4b3ba"
+            "journal:9dafb48ac49e053c3df98b89e4354d926f20b3ad9bb048d13894e3122d5dcbbd"
           ],
           "identity_source": null,
           "session_id": null,
@@ -4745,7 +4745,7 @@
             {
               "action": "CLOSE",
               "at": "2026-12-08T15:05:11.108647+05:30",
-              "source_record_id": "journal:de4c1f01cdab65dd9af9f10e32fe155dbfdbfda668a9cfbc7a60f85ca8c4b3ba"
+              "source_record_id": "journal:9dafb48ac49e053c3df98b89e4354d926f20b3ad9bb048d13894e3122d5dcbbd"
             }
           ],
           "stop_updates": [],
@@ -4768,7 +4768,7 @@
         "known_pnl_records": 30,
         "unknown_pnl_records": 0
       },
-      "report_digest": "810f8f540b2abe51bdb1480b5b79d3bc2ff14152a80c29c5d5e6967d0af65b7b",
+      "report_digest": "a010ecc404c79a7ef4f8f091de33fb9f1969a2e067a2959a86d64fbc0f63be4e",
       "summary_basis": "RECORDED_PAPER_EXECUTIONS_NOT_RECONCILED_PORTFOLIO",
       "report_events": [
         {
@@ -4882,7 +4882,7 @@
           "qty": 65,
           "sl": 276.95,
           "tp": 376.95,
-          "_source_id": "journal:3663a0ea38a257f2daec2bce1092be154bf0facc24baac1652e83b78e824f312"
+          "_source_id": "journal:4bd005151dfb61df3342409071fce8089bcdd19d3586919f28cadf92738afd59"
         },
         {
           "event": "SUITE_AUDIT",
@@ -4896,7 +4896,7 @@
           "qty": 65,
           "sl": 214.95,
           "tp": 294.95,
-          "_source_id": "journal:6591cc11380769fc0c86151f641d453eb16a86b252b494971d405196003195b1"
+          "_source_id": "journal:eb894b221eabed4a7cc24f935a4aee5448bcbbc518755f166f5be6913b4a3a24"
         },
         {
           "event": "SUITE_AUDIT",
@@ -4910,7 +4910,7 @@
           "qty": 65,
           "sl": 244.3,
           "tp": 334.3,
-          "_source_id": "journal:2eee5d23b07ebfb87891fa2fd346646451cbbffa2e15620972b7ee07df88d988"
+          "_source_id": "journal:d976d0d14d7ef5d4a6c362bb7c72268e2f2c648897e292c64bd4cb46cd36051e"
         },
         {
           "event": "SUITE_AUDIT",
@@ -4924,7 +4924,7 @@
           "qty": 65,
           "sl": 214.95,
           "tp": 294.95,
-          "_source_id": "journal:d31ba546cb82dbdee2736edbe17e983145224ed09b36279bdb876d52e546c414"
+          "_source_id": "journal:a9033b370c50d867da615a4264d28eacb0968ce00af811ffe2c3338cfa341865"
         },
         {
           "event": "SUITE_AUDIT",
@@ -4938,7 +4938,7 @@
           "qty": 65,
           "sl": 81.75,
           "tp": 171.75,
-          "_source_id": "journal:d042c3951c099ad4fb5fae71cf3395703291086ff0211650d584a5bc90dca659"
+          "_source_id": "journal:e786c8e7fdba510d15e79b2f34a171627b4d0d2a158cc625db05fc89adc98f97"
         },
         {
           "event": "SUITE_AUDIT",
@@ -4952,7 +4952,7 @@
           "qty": 20,
           "sl": 717.9,
           "tp": 817.9,
-          "_source_id": "journal:b62e20d5eb9d73903d06eb287b9d7a7d6a76ff07f6dea137eae85a7f9e95b8c9"
+          "_source_id": "journal:99db8a7e2e328737d68a296db400281e6aab4b2ea168776237988e5f27ab8457"
         },
         {
           "event": "SUITE_AUDIT",
@@ -4966,7 +4966,7 @@
           "qty": 20,
           "sl": 471.1,
           "tp": 551.1,
-          "_source_id": "journal:525e81db129cf0e9e5874f186df4839b25376055a7ac264dce658ecc1f3fda69"
+          "_source_id": "journal:bdc240c886ce775546bf5774de03eccf7f375e5bbfd2059e0f4148e8529fe9ca"
         },
         {
           "event": "SUITE_AUDIT",
@@ -4980,7 +4980,7 @@
           "qty": 20,
           "sl": 717.5,
           "tp": 807.5,
-          "_source_id": "journal:a5b1695177675ac4470709738cae915fd40a11d0e1e57a7370748cdf62f1f75a"
+          "_source_id": "journal:2e1d7cdcff772d0c9e1300a8a63dbac08908d10d107284bf2646c73caa4fc636"
         },
         {
           "event": "SUITE_AUDIT",
@@ -4994,7 +4994,7 @@
           "qty": 20,
           "sl": 471.1,
           "tp": 551.1,
-          "_source_id": "journal:7beebf24f9a5d3d91915740a786da17bf1e5029fdb78c8badcfcc7375ad06a8f"
+          "_source_id": "journal:880a7f42044054d064b8053079516fdf019030d230df80bf2bab8a68c2c2515e"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5008,7 +5008,7 @@
           "qty": 20,
           "sl": 239.55,
           "tp": 329.55,
-          "_source_id": "journal:52e92f6b53441b490f2283fc20e8d56dac71879a8bd24419b5b1a628ce894fca"
+          "_source_id": "journal:242e1318c9e9def989fae92d3973d280733e0bc180fffe494283ac94674cdf0d"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5024,7 +5024,7 @@
           "gross_pnl": 1259.0,
           "options_charges": 83.63,
           "net_pnl": 1175.37,
-          "_source_id": "journal:b19582f4994ef3209ac85f182571e8d443b504067c182dcff9ee5d3358daf8ec",
+          "_source_id": "journal:050a40a1e44555246b51f56f0f8c899bfccbd05e35ddf380b8d04e755c01d5a9",
           "fees": 83.63
         },
         {
@@ -5041,7 +5041,7 @@
           "gross_pnl": -672.0,
           "options_charges": 58.25,
           "net_pnl": -730.25,
-          "_source_id": "journal:cee874a18f2979041f58ab75923f936ef5f923e33c5e5422d1e7b24453ee76b9",
+          "_source_id": "journal:99068d6625a4c1f7615187e6348dc12f69331fe9873ab44ba99c0e78e2c695dc",
           "fees": 58.25
         },
         {
@@ -5058,7 +5058,7 @@
           "gross_pnl": 1503.0,
           "options_charges": 84.74,
           "net_pnl": 1418.26,
-          "_source_id": "journal:6ff5f6023adc7abcf80f18f4061bcd181c914d21d97527473f20867d58d0e65e",
+          "_source_id": "journal:32efe1b5303e1c6638c9f0ab85faad9d546babd61cecd559c7724014c7a5b488",
           "fees": 84.74
         },
         {
@@ -5075,7 +5075,7 @@
           "gross_pnl": 1177.0,
           "options_charges": 72.66,
           "net_pnl": 1104.34,
-          "_source_id": "journal:dfca0df5b7f7eebc861fc6c1cd49d0acfc247590f44984eca135f6f56fd58f3a",
+          "_source_id": "journal:56cc01ca028f8c3f2c40a78049512ae539fe7fe8640a54884348fb1678fa6e36",
           "fees": 72.66
         },
         {
@@ -5092,7 +5092,7 @@
           "gross_pnl": 1177.0,
           "options_charges": 72.66,
           "net_pnl": 1104.34,
-          "_source_id": "journal:d0b6958af87fff8b51cad77d7837332f2aedb932713afe1aecd6348ae233d2d6",
+          "_source_id": "journal:ee594e8159612958e6d448b70f5c545ac96e64a5d8befd3ff7df7e06c49ad71b",
           "fees": 72.66
         },
         {
@@ -5107,7 +5107,7 @@
           "qty": 20,
           "sl": 382.95,
           "tp": 472.95,
-          "_source_id": "journal:97da7b3f00e0d6065225bba1934c237049ef0a2cc47c3b15e37edba9f774f82f"
+          "_source_id": "journal:ad520514d343734a25d9b18dabb2b4c28d1091f1263cbb03a5e1baa5284e8305"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5123,7 +5123,7 @@
           "gross_pnl": -2398.5,
           "options_charges": 80.23,
           "net_pnl": -2478.73,
-          "_source_id": "journal:dd6136446727b2cab4d4dea56a451dcd4882aa55ec6e6a662e06cd5cb558ac84",
+          "_source_id": "journal:140d4734aa6325092574eeb5854195a88bcd54e60ef73f3024e1ec3dffa747b4",
           "fees": 80.23
         },
         {
@@ -5140,7 +5140,7 @@
           "gross_pnl": -2726.75,
           "options_charges": 89.65,
           "net_pnl": -2816.4,
-          "_source_id": "journal:c22c68d5d3a8b9c363fe516762207b20329376e2faa207fdd99261629e990b73",
+          "_source_id": "journal:a50659c0683752ace389a3bbedb147731a290444550db62edcbb9644f281d238",
           "fees": 89.65
         },
         {
@@ -5157,7 +5157,7 @@
           "gross_pnl": -2551.25,
           "options_charges": 84.85,
           "net_pnl": -2636.1,
-          "_source_id": "journal:6340aa02d7583b6a68b9dc0d6e3e92e918cb53ee41b8b23d5158fc6947001bda",
+          "_source_id": "journal:2c935972678e726f2d8615561a64dc1463e6f9c3c966863fedc5e473333d5080",
           "fees": 84.85
         },
         {
@@ -5174,7 +5174,7 @@
           "gross_pnl": -2398.5,
           "options_charges": 80.23,
           "net_pnl": -2478.73,
-          "_source_id": "journal:02a374308fd930fc26906d1bba52de1607a79617ff048b29cc83413b79980e09",
+          "_source_id": "journal:4fe8135741b450372c52f5a1b3c6a2aa967bbee8a3a11ddb289df108f698220b",
           "fees": 80.23
         },
         {
@@ -5191,7 +5191,7 @@
           "gross_pnl": 1694.0,
           "options_charges": 69.45,
           "net_pnl": 1624.55,
-          "_source_id": "journal:6523678b77a9c06f8467eac4a66727c6055133a13f22ce1b81bc3b74e8eefe64",
+          "_source_id": "journal:c2840066b39acde8fe9117e5100b2aded2edc76a2a41e98d3d9864ab6f51654c",
           "fees": 69.45
         },
         {
@@ -5206,7 +5206,7 @@
           "qty": 20,
           "sl": 418.0,
           "tp": 498.0,
-          "_source_id": "journal:736c5e52466f77ecafa532e5f64341edfa104d6dccd055f5e3f5eaef18544bfc"
+          "_source_id": "journal:3fad173d7b394443dc1803e40bf99208a9ee428a9dc791665f40d32abc5b800e"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5220,7 +5220,7 @@
           "qty": 20,
           "sl": 428.0,
           "tp": 518.0,
-          "_source_id": "journal:47a8f7a43cc65b4c14e81ce08ff973ca8b2c8bf9fdd57bbfe05d470791150f31"
+          "_source_id": "journal:699b68bd7a6fddb89360ee9cf3eb83c0beabbd1fc8d2667541f1714c9c7dc607"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5234,7 +5234,7 @@
           "qty": 20,
           "sl": 428.0,
           "tp": 508.0,
-          "_source_id": "journal:0ca560f9810c43cc87bf0b5d25404947214bc3203ac6c81674770f4c1eb04288"
+          "_source_id": "journal:9c4d9bec7bd1b58f0d6efef6f943a079f2ca3f662a280a22ebf15113000712df"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5250,7 +5250,7 @@
           "gross_pnl": 975.0,
           "options_charges": 66.03,
           "net_pnl": 908.97,
-          "_source_id": "journal:7c5b27650df0f525d45aed0220bbb1753fcecb6ab18509b24ee9801691321fc3",
+          "_source_id": "journal:c9613ffa1cc4b323529a7c5bc29cdc1557556b33a2d61593492f643084e72919",
           "fees": 66.03
         },
         {
@@ -5267,7 +5267,7 @@
           "gross_pnl": -329.0,
           "options_charges": 67.24,
           "net_pnl": -396.24,
-          "_source_id": "journal:e6bbcc320580f322eea9b32a92458b1f9d849f72c5fd94e58e7a76a0451f4287",
+          "_source_id": "journal:e899b269620f2aa9a11c1964babc993180c6ba268061b71787b2a671ad5e7110",
           "fees": 67.24
         },
         {
@@ -5284,7 +5284,7 @@
           "gross_pnl": -529.0,
           "options_charges": 67.32,
           "net_pnl": -596.32,
-          "_source_id": "journal:c2a3c5a0cc1803c0feb5f1158d94cd295dc07a2ac88a9580cecae849a45dc51b",
+          "_source_id": "journal:e643dd849734c6048ee574f5ab7f141737ecbce28c7349c53123e51f0345bbe8",
           "fees": 67.32
         },
         {
@@ -5301,7 +5301,7 @@
           "gross_pnl": -529.0,
           "options_charges": 67.32,
           "net_pnl": -596.32,
-          "_source_id": "journal:98c1abe315a1173367be4039e2a60c386cb31c9fb0771bebf398f7a4d536975d",
+          "_source_id": "journal:35e58b54565a7b001d820521793a624aded3f99c0d6f5a410d73e5152f7132da",
           "fees": 67.32
         },
         {
@@ -5316,7 +5316,7 @@
           "qty": 65,
           "sl": 234.10000000000002,
           "tp": 334.1,
-          "_source_id": "journal:52aecb898b1e32832fd659fb62f4ce8031aa767443d4ac8654a1eb77a4c6a343"
+          "_source_id": "journal:065c441913353b0991a25dc5005cb4691a3db8de57048cd645b55a2cee1331dc"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5330,7 +5330,7 @@
           "qty": 65,
           "sl": 176.65,
           "tp": 256.65,
-          "_source_id": "journal:1e302442f81ab05aa4d3ec9b153cb254f2ead87711e0ee68c50b7bed15c4ab8f"
+          "_source_id": "journal:dfcb8094edc225d3acacfa40094b8e96663911b478b41160747dc297ad15c193"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5346,7 +5346,7 @@
           "gross_pnl": -35.75,
           "options_charges": 79.04,
           "net_pnl": -114.79,
-          "_source_id": "journal:43c44a7c8178cfd431d6f709e46f2245f1abb539ec3a57feca9384658b94f477",
+          "_source_id": "journal:daaaa8ce91cae7b72cf3973749e4a3acc0ea91605f86fd93c83f27457c84abe3",
           "fees": 79.04
         },
         {
@@ -5361,7 +5361,7 @@
           "qty": 65,
           "sl": 205.7,
           "tp": 295.7,
-          "_source_id": "journal:8228234bf2686f7e3dbea011baea153b249c977b63d6189e163f958c118aa323"
+          "_source_id": "journal:3bf3bde3670cc3471d2a03c51eb0c3b0a8d6b6cc1d2d2bec53a2d9b3999bffe1"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5375,7 +5375,7 @@
           "qty": 65,
           "sl": 179.5,
           "tp": 259.5,
-          "_source_id": "journal:48356bdaa3a7e145fb774c8e6909b9d46ab44be4d6db42b6bc5fdb9f734cdbad"
+          "_source_id": "journal:9c02a6f13f269f25b3f5fbd75a2800d3bfa38813956370ffd82f9852d6512f3c"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5389,7 +5389,7 @@
           "qty": 65,
           "sl": 103.25,
           "tp": 193.25,
-          "_source_id": "journal:64e030efb25eb88e0220e3c26a2368d850931a882f19ac756ca3ad88fa3b782f"
+          "_source_id": "journal:3d5ef1520923f38d39538a80646f08e90c34f97a3d5ceb295c53a69de31f5f06"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5403,7 +5403,7 @@
           "qty": 20,
           "sl": 552.55,
           "tp": 652.55,
-          "_source_id": "journal:615602d5998507b0b526f04f82885acd69807228e34c156be10aeb17b2c0e65a"
+          "_source_id": "journal:f3f921ada615a8b65ee92f996f2c43f7fa5735a7958538c925838b781f0f54f2"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5417,7 +5417,7 @@
           "qty": 20,
           "sl": 347.5,
           "tp": 427.5,
-          "_source_id": "journal:746530981e3e40530e4d34a71ae2980209150d5b4fa6eb06dec43a56b994b771"
+          "_source_id": "journal:94ec80ac6526c742d062d68f950f020e82454f1f1934c8086001e9c3eb65a448"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5433,7 +5433,7 @@
           "gross_pnl": -22.0,
           "options_charges": 64.23,
           "net_pnl": -86.23,
-          "_source_id": "journal:f0b24291e8dea7a4facd65e6901b1f1d27e7f0108d39c4f9285d20bc026ec637",
+          "_source_id": "journal:877793fcd2f645eff0e8c7dfdf024bdd926af53b2ef5dc4464e5bf55c30f690f",
           "fees": 64.23
         },
         {
@@ -5448,7 +5448,7 @@
           "qty": 20,
           "sl": 554.45,
           "tp": 644.45,
-          "_source_id": "journal:4296a1b098e0b52a95f1cc053447dfd18fee3f6010db7d8ac4bf61d80dc4da8f"
+          "_source_id": "journal:76fd47b1cc8ca9899b6b8449a9e02d3bb9739a1259486ec2a70b8b6306c5e7b0"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5462,7 +5462,7 @@
           "qty": 20,
           "sl": 347.5,
           "tp": 427.5,
-          "_source_id": "journal:50f937ec702fb23c13ab25d7c52a11182e0fdeee2335f0f93d14ed091d4416b4"
+          "_source_id": "journal:bb6496f261a57ab1e5b60e9ce79c113973b61325ac32e8f570e1a672f57de6fb"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5476,7 +5476,7 @@
           "qty": 20,
           "sl": 338.85,
           "tp": 428.85,
-          "_source_id": "journal:df229f8deb074af067001f306bfe3d03650ddaf2c833229a0cb973a5bd8a9b66"
+          "_source_id": "journal:47f01b727b403a3e333c459103f773d1c15edc402cdcfec0ab9af49faab1d3c8"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5492,7 +5492,7 @@
           "gross_pnl": -1001.0,
           "options_charges": 62.71,
           "net_pnl": -1063.71,
-          "_source_id": "journal:7fd446dd7a04e1dc7403975abf18016e7d0506a5064be8e65c1c9c96f43c4831",
+          "_source_id": "journal:fba25f9dca83cde0aff8579c98a25c8d1908ff5e09d4c8eecdc1fa9a3875f304",
           "fees": 62.71
         },
         {
@@ -5507,7 +5507,7 @@
           "qty": 20,
           "sl": 386.3,
           "tp": 466.3,
-          "_source_id": "journal:4a2f6f5f5af18753644632c53207c5884f4f39ec790211cf71282b4a7c5bad6b"
+          "_source_id": "journal:869166f10fb3f60984beac7cba0758532e1d657571ed78d0c0bf70442ca74053"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5523,7 +5523,7 @@
           "gross_pnl": -625.0,
           "options_charges": 73.3,
           "net_pnl": -698.3,
-          "_source_id": "journal:c8d429e8ad83256f6a199fc54d53840c9000c1c92f3e2a12479cedbe109afd0d",
+          "_source_id": "journal:a9bc3f57bdb64f35cdeb05c5a483602a0a75187a96348a1a530ec9ce8934394e",
           "fees": 73.3
         },
         {
@@ -5540,7 +5540,7 @@
           "gross_pnl": -824.0,
           "options_charges": 72.2,
           "net_pnl": -896.2,
-          "_source_id": "journal:44181b63ba2d521f59424b1b52de6af78cfb6c3e74533b98b78e470b7260cb68",
+          "_source_id": "journal:4003f49f20de0a6339f77730173718e07939cee41559b45acc43599ae6c00d9d",
           "fees": 72.2
         },
         {
@@ -5557,7 +5557,7 @@
           "gross_pnl": -679.0,
           "options_charges": 62.97,
           "net_pnl": -741.97,
-          "_source_id": "journal:f0b50af9314a1bad5eb2b73ac479717f33e8db4b36b654782e653129b162afb5",
+          "_source_id": "journal:664f373079163e9ead5189d71b39641e8ecbc45477e4c28a03c7209f90736c49",
           "fees": 62.97
         },
         {
@@ -5574,7 +5574,7 @@
           "gross_pnl": -1022.0,
           "options_charges": 64.46,
           "net_pnl": -1086.46,
-          "_source_id": "journal:6df52fb5de2a8ff81527ad01356eff33740db08bb5dab027141da681013e5852",
+          "_source_id": "journal:d04f2b9e689ecada595888fa9936ce1daed6043c4b09b783e8939e9024540f32",
           "fees": 64.46
         },
         {
@@ -5589,7 +5589,7 @@
           "qty": 65,
           "sl": 120.30000000000001,
           "tp": 200.3,
-          "_source_id": "journal:25afe4dbd7cc459f51a54a86ba785f6002f64a94e7a28fe1f0a62ed60da45bfc"
+          "_source_id": "journal:8194cd147493af75719070dc07d287960e63e005de48765ee639f486a24c0bbb"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5603,7 +5603,7 @@
           "qty": 20,
           "sl": 395.15,
           "tp": 475.15,
-          "_source_id": "journal:4058fd93231d3e78b3e07e53e7d8fc3d59f0d7fb8802454daafcc8515493cf7b"
+          "_source_id": "journal:ebd862c52dbed72a34c471686e0960a62c1d2fbec8670745da73edfc137840d2"
         },
         {
           "event": "SUITE_AUDIT",
@@ -5619,7 +5619,7 @@
           "gross_pnl": -973.0,
           "options_charges": 64.62,
           "net_pnl": -1037.62,
-          "_source_id": "journal:696f94f36a1b249a9ac7053db45e233ebe52b4b309ce73d5846623e50eb5c0b5",
+          "_source_id": "journal:e8ad3925a0bdb6fc33f3511d1dd929d9f7c551bad4b0cbf3b107761fc79b96ee",
           "fees": 64.62
         },
         {
@@ -5636,7 +5636,7 @@
           "gross_pnl": -2866.5,
           "options_charges": 82.13,
           "net_pnl": -2948.63,
-          "_source_id": "journal:7c12361c70d1546e244160ba2671cb957f602ef2873846445eb236564bbbab11",
+          "_source_id": "journal:c73c75311cdd65741d245768b5438c4001a820d8d79aa9d981c7975e29a8abd0",
           "fees": 82.13
         },
         {
@@ -5653,7 +5653,7 @@
           "gross_pnl": -2730.0,
           "options_charges": 78.56,
           "net_pnl": -2808.56,
-          "_source_id": "journal:a56fe762536e1e7b3fd835d90142844b737d0d45bdbe1138eeed24c6573cd3c9",
+          "_source_id": "journal:b3a1b2c5e65bb21724a12ad8833e48582b6977c5e8e7d0951722b6573a9d4291",
           "fees": 78.56
         },
         {
@@ -5670,7 +5670,7 @@
           "gross_pnl": -2632.5,
           "options_charges": 74.1,
           "net_pnl": -2706.6,
-          "_source_id": "journal:02c1be37a20ce7e9f4d085c5d22631ac228422917463d3bd2c7411c295b90e5a",
+          "_source_id": "journal:76618354fde430b960020816d976bb78c476e72889d77888532a5a23a44bc4bd",
           "fees": 74.1
         },
         {
@@ -5687,7 +5687,7 @@
           "gross_pnl": 1238.25,
           "options_charges": 70.37,
           "net_pnl": 1167.88,
-          "_source_id": "journal:b54e6af3820f261c8f57b1c0b73cc2ae42470451f3c92217c2e8c5ec8d43b277",
+          "_source_id": "journal:7bc4b0580d72944a4b6f74ee037c0490b098ec1825d0095934e94dc19fa3e0c4",
           "fees": 70.37
         },
         {
@@ -5704,7 +5704,7 @@
           "gross_pnl": 1556.75,
           "options_charges": 73.49,
           "net_pnl": 1483.26,
-          "_source_id": "journal:de4c1f01cdab65dd9af9f10e32fe155dbfdbfda668a9cfbc7a60f85ca8c4b3ba",
+          "_source_id": "journal:9dafb48ac49e053c3df98b89e4354d926f20b3ad9bb048d13894e3122d5dcbbd",
           "fees": 73.49
         }
       ],
