@@ -673,11 +673,11 @@ function renderToday(){
         <td><span class="pos-symbol">${_esc(optUnder(p.symbol))} ${_esc(compactSym(p.symbol))}</span>
           <div class="sub">${_esc(optExpiry(p.symbol))} · ${lotLabel(p.symbol,p.qty)}</div>
           <div class="sub">${_esc(stratShort(p.strategy||"?"))}</div>
-          <div class="sub"><span class="pps">${recovery?"RECOVERY":"OPEN"}</span> ${_esc(p.time||"")}</div></td>
+          <div class="sub"><span class="pps" style="white-space:nowrap">${recovery?"CHECK":"OPEN"}</span> ${_esc(/T/.test(String(p.time))?TradeReport.quoteTime(p.time).slice(0,5):p.time||"")}</div></td>
         <td class="r mono">${prem(p.entry)}</td>
-        <td class="r mono">${ltp!=null?prem(ltp):`<span class="await" title="Engine does not publish quotes yet">—</span>`}</td>
-        <td class="r mono sl">${prem(p.sl)}${sub(gSL)}${moved?`<div class="sub trailed">trailed ×${moved}</div>`:""}</td>
-        <td class="r mono tp">${prem(p.tp)}${sub(gTP)}</td>
+        <td class="r mono">${ltp!=null?prem(ltp)+`<div class="sub">${p.price_stale?"old "+_esc(TradeReport.quoteTime(p.quote_at).slice(0,5)):_esc(TradeReport.quoteTime(p.quote_at))}</div>`:`<span class="await" title="No price received yet">—</span>`}</td>
+        <td class="r mono sl">${TradeReport.indexExit(p)?`Index<div class="sub">0.2% stop</div>`:prem(p.sl)+sub(gSL)}${moved?`<div class="sub trailed">trailed ×${moved}</div>`:""}</td>
+        <td class="r mono tp">${TradeReport.indexExit(p)?`None<div class="sub">sells 15:05</div>`:prem(p.tp)+sub(gTP)}</td>
         <td class="r mono ${!recovery&&live!=null?cls(live):""}">${recovery?"—":live!=null?money(live):"—"}</td>
       </tr>`;
     }).join("")+`</tbody></table></div>`;
@@ -1013,14 +1013,16 @@ function openPosDetail(i){
     _cell("Strategy", p.strategy||"—", "", true),
     _cell("Trade ID", TradeReport.escape(p.trade_id||"Unavailable"), "", true),
     _cell("Session", TradeReport.escape(p.session_id||"Unknown"), "", true),
-    _cell("Signal entry", p.time||"—"), _cell("Signal exit", "— (open)"),
+    _cell("Entry time", /T/.test(String(p.time))?TradeReport.quoteTime(p.time):p.time||"—"), _cell("Exit", "— (open)"),
     _cell("Entry qty", p.qty||"—"), _cell("Lots", lotLabel(p.symbol,p.qty)),
     _cell("Entry price", prem(p.entry)), _cell("Status", recovery?"RECOVERY REQUIRED":"OPEN"),
-    _cell("Stop loss", prem(p.sl), "sl"), _cell("Target", prem(p.tp), "tp"),
-    _cell("SL distance", Number.isFinite(Number(p.entry))&&p.sl!==""&&p.sl!=null?prem(Number(p.entry)-Number(p.sl))+" pts":"—"),
-    _cell("TP distance", Number.isFinite(Number(p.entry))&&p.tp!==""&&p.tp!=null?prem(Number(p.tp)-Number(p.entry))+" pts":"—"),
-    _cell("Last recorded price", ltp!=null?prem(ltp):"—"),
-    _cell(recovery?"Net P&L":"Unrealised P&L", recovery?"—":live!=null?money(live):"—", !recovery&&live!=null?cls(live):"", true),
+    _cell("Stop loss", TradeReport.indexExit(p)?TradeReport.indexExit(p).stop:prem(p.sl), "sl"), _cell("Target", TradeReport.indexExit(p)?TradeReport.indexExit(p).target:prem(p.tp), "tp"),
+    _cell("SL distance", TradeReport.indexExit(p)?"—":Number.isFinite(Number(p.entry))&&p.sl!==""&&p.sl!=null?prem(Number(p.entry)-Number(p.sl))+" pts":"—"),
+    _cell("TP distance", TradeReport.indexExit(p)?"—":Number.isFinite(Number(p.entry))&&p.tp!==""&&p.tp!=null?prem(Number(p.tp)-Number(p.entry))+" pts":"—"),
+    _cell("Last traded price", ltp!=null?prem(ltp):"—"),
+    _cell("Price if sold now (bid)", p.bid!=null?prem(p.bid):"—"),
+    _cell("Quote time", p.quote_at?TradeReport.quoteTime(p.quote_at)+(p.price_stale?" · old":""):"—"),
+    _cell(recovery?"Net P&L":"Unrealised P&L after charges", recovery?"—":live!=null?money(live):"—", !recovery&&live!=null?cls(live):"", true),
   ]);
   appendTradeTimeline(p.stop_updates||[],p.event_timeline||[],p.conflicting_records||[]);
   // Manual exit: request the running paper engine to close this position.

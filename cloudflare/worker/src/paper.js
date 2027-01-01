@@ -1,5 +1,6 @@
 import {recoveryQueries,recoveryRecords} from './recovery.js';
 import {heartbeatState,annotateHeartbeat} from './heartbeat.js';
+import {addMarks} from './marks.js';
 /* D1 is the sole financial-data authority. Never fall back to KV or infer fills. */
 export class PaperError extends Error {
   constructor(code,status=422){super(code);this.status=status;}
@@ -210,5 +211,5 @@ export async function feed(name,url,env){
     const report={...empty,data_epoch,history_start,status:'NO_SESSION',report_status:'NO_SESSION',summary_basis:'NO_RECORDED_SESSION_SINCE_RESET'};
     return state?annotateHeartbeat(report,state):report;
   }
-  return state&&chosen.date===today?annotateHeartbeat(chosen,state):chosen;
+  return state&&chosen.date===today?annotateHeartbeat(await addMarks(chosen,env),state):chosen;
 }

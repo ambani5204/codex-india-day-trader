@@ -14,6 +14,7 @@
  */
 
 import {ingestHeartbeat} from './heartbeat.js';
+import {ingestMarks} from './marks.js';
 import {ingest,feed as d1Feed,PaperError} from './paper.js';
 
 const ALLOWED_FEEDS = new Set([
@@ -64,9 +65,9 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    if (path === '/api/engine/events'||path === '/api/engine/heartbeat') {
+    if (path === '/api/engine/events'||path === '/api/engine/heartbeat'||path === '/api/engine/marks') {
       if(request.method!=='POST')return jsonResponse({error:'method not allowed'},405);
-      try{return jsonResponse(await (path.endsWith('/heartbeat')?ingestHeartbeat:ingest)(request,env));}
+      try{return jsonResponse(await (path.endsWith('/heartbeat')?ingestHeartbeat:path.endsWith('/marks')?ingestMarks:ingest)(request,env));}
       catch(error){return jsonResponse({ok:false,persisted:false,error:error instanceof PaperError?error.message:'D1_UNAVAILABLE'},error instanceof PaperError?error.status:503);}
     }
 

@@ -260,5 +260,8 @@
     'Trade ID','Session ID','Engine instance','Identity status','P&L eligible','Record sources','Stop updates','Event timeline','Conflicting records','Gross P&L','Charges'];
   function exportRow(date,r,lots){return [date,r.entry_at||'',r.exit_at||'',r.strategy||'UNATTRIBUTED',r.symbol||'',number(r.entry_price)??'',number(r.exit_price)??'',
     number(r.quantity)??'',lots?lots(r.symbol,r.quantity):'',r.exit_reason||(r.status!=='CLOSED'?'NO_VERIFIED_EXIT':''),r.status,number(r.net_pnl)??'',r.trade_id||'',text(r.session_id),text(r.engine_instance_id),r.identity_status||'MISSING',r.realized_pnl_eligible===true?'YES':'NO',JSON.stringify(r.source_record_ids||[]),JSON.stringify(r.stop_updates||[]),JSON.stringify(r.event_timeline||[]),JSON.stringify(r.conflicting_records||[]),number(r.gross_pnl)??'',number(r.charges)??''];}
-  return {number,money,escape,project,selectDays,metrics,strategyStats,family,notice,columns,exportRow};
+  // S11 leaves on the index, not on the option premium; its wide premium levels are only a safety guard.
+  const indexExit=p=>/^S11/i.test(String(p?.strategy||''))?{stop:'Index 0.2%',target:'None · 15:05'}:null;
+  const quoteTime=t=>{const d=new Date(t);return Number.isNaN(d.getTime())?'—':d.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});};
+  return {indexExit,quoteTime,number,money,escape,project,selectDays,metrics,strategyStats,family,notice,columns,exportRow};
 });
